@@ -415,6 +415,7 @@ your-project/
     │   ├── naming.md
     │   ├── naming.log.md           # Narrative moved out of compacted rules (optional, outside gate loading)
     │   ├── structure.md
+    │   ├── principles.md           # The reasons rules share — rules link to them, no severity, read on a trigger
     │   └── ...
     ├── skills/                     # Project technology knowledge
     │   ├── _index.yaml
