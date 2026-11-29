@@ -408,7 +408,7 @@ your-project/
     ├── todos/                      # Deferred future work filed by `todo`
     │   └── _index.md
     ├── proto/                      # Working prototypes kept for your verdict (gitignored worktrees)
-    ├── backups/                    # Recovery-point backups per task + sha256 manifest (gitignored, removed on your word)
+    ├── backups/                    # Recovery-point backups per task + sha256 manifest (gitignored, removed after the task's last commit)
     ├── session_history/            # Archived completed tasks
     ├── rules/                      # Project coding rules — directive-first units, `## Contents` digest, `applies_to` selectors
     │   ├── _index.yaml             # Derived router (category summary + selector + rules[])

@@ -29,7 +29,7 @@ An operation needs a recovery point for every path in its right column. The list
 | `in-place run` — a tool that rewrites existing files: a formatter, a codemod, `sed -i`, a generator over existing files, a package manager's rewrite of a manifest, a project tool with declared writes | every file it may rewrite, listed before the run (its dry run, file list or declared writes) |
 | `vcs discard` — a vcs command that removes or overwrites content no commit holds: working-tree or index changes, untracked files, stash entries — for example `reset --hard`, `reset --merge`, `checkout -- <path>`, `checkout -f`, `switch --discard-changes`, `restore`, `stash drop`, `stash clear`, `clean`, `hg revert`, `hg update -C`, `svn revert`, `jj restore`, `jj abandon`. A vcs command whose effect on uncommitted content is not known counts as one | every file whose content it discards; a stash entry is held by a ref (see [Backups](#backups) → Store). A discard of changes the task did not write is also on the [hard floor](#relation-to-the-hard-floor) |
 
-Not an operation: a read; a new file at a path where nothing exists; a write inside a place the task created (its prototype worktree, a scratch directory); the removal of a task's backup store and its `refs/dev-flow/<task_id>/` refs on the developer's word ([Backups](#backups) → Removal).
+Not an operation: a read; a new file at a path where nothing exists; a write inside a place the task created (its prototype worktree, a scratch directory); the removal of a task's backup store and its `refs/dev-flow/<task_id>/` refs at the task's closure or on the developer's word ([Backups](#backups) → Removal).
 
 ## Recovery point
 
@@ -112,7 +112,7 @@ A backup of a file that holds a secret is a write to a git-ignored place outside
 
 **Restore** — on the developer's request, or to undo the task's own failed operation: copy the backup back and compare its sha256 with the manifest. The current content first gets its own point, unless the task wrote all of it.
 
-**Removal** — only on the developer's word; it removes the store and the task's `refs/dev-flow/<task_id>/` refs. The task completion report names the store with its file count and size, and the refs, and offers removal ([status → On task completion](../phases/status.md#on-task-completion)).
+**Removal** — at the task's closure, without a question, after its last commit succeeds ([status → On task completion](../phases/status.md#on-task-completion)). It removes the store and the task's `refs/dev-flow/<task_id>/` refs; the completion report names them with the store's file count and size. The store stays when the developer asked to keep the task's backups, when the closure's clean check names a leftover file that has a copy in the store, or when the task closes with no commit — a change nobody accepted; the report names the store and the reason, and offers removal. Any other removal — a kept store, the store of an open task — only on the developer's word.
 
 ## Refusal
 

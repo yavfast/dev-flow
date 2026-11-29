@@ -14,7 +14,7 @@
 - [Procedures](#procedures) — Finding (cache-first gate + cheap currency check), Saving, Updating, Removing (check `refs` first)
 - [Auto-Save Triggers](#auto-save-triggers) — Trigger → action table (Figma fetch, research download, doc link, verify baseline); helper vs task-delegated writes
 - [Session Working Memory (L1)](#session-working-memory-l1) — Area path and layout, the content kinds (note/parameter/reminder/read/run), resolve/write/read/promote, write-moments table
-- [Temporary Workspace (`/tmp`) Discipline](#temporary-workspace-tmp-discipline) — `/tmp/{project-slug}/` tree, timestamp-suffix naming, project-scoped disposability, helper-subagent write boundary
+- [Temporary Workspace (`/tmp`) Discipline](#temporary-workspace-tmp-discipline) — `/tmp/{project-slug}/` tree, timestamp-suffix naming, project-scoped disposability, removal at a task's closure, helper-subagent write boundary
 - [Git](#git) — `.dev_flow/cache/` is gitignored by default; how to commit a curated subdirectory deliberately
 - [Relation to Phases](#relation-to-phases) — Per-phase table: how research, skill, verify, fix, subtask and audit each use the cache and workspace
 - [Anti-Patterns](#anti-patterns) — Checklist of cache misuse: `/tmp` links, re-fetching cached items, missing index entries, numeric suffixes, personal data, etc.
@@ -35,7 +35,7 @@ Session state by lifetime:
 | Tier | What it is | Lifetime | Holds |
 |------|-----------|----------|-------|
 | **L0 — live context** | The working transcript the agent reasons over | Dies on compact | Everything in attention right now |
-| **L1 — session scratch** | Scratch stores below L2 | Survive compact; non-durable — working memory dies on restart, the data cache is cleared on reboot | **Working memory** (session-UUID-keyed: distilled notes/params/reminders/reads/runs) + the **data cache** (project-slug `/tmp` workspace: raw artifacts staged this session) |
+| **L1 — session scratch** | Scratch stores below L2 | Survive compact; non-durable — working memory dies on restart, the data cache is cleared on reboot, a task's own transients at its closure | **Working memory** (session-UUID-keyed: distilled notes/params/reminders/reads/runs) + the **data cache** (project-slug `/tmp` workspace: raw artifacts staged this session) |
 | **L2 — durable** | The project's `.dev_flow/` store | Survives compact *and* restart | Task files, the resource cache, rules/skills — the source of truth |
 
 The north star: keep durable task state complete in **L2** so that when L0 is lost (compact) or the session ends (restart), work resumes deterministically from files — which beats riding a lossy context-summary. **L1 is the bridge**: it survives a compact so the agent can re-attend without a durable write on every step, yet it is *acceptably lost* on restart because anything that must outlive the session has been promoted to L2.
@@ -44,7 +44,7 @@ L1 has a **memory** half and a **data** half, treated differently:
 - **Working memory** — small, distilled, re-read *whole* (notes, parameters, reminders, reads, runs). Defined in [Session Working Memory](#session-working-memory-l1) below.
 - **Data cache** — raw, bulky artifacts (logs, downloads, captures) referenced *by path*, never inlined. This is the project workspace under `/tmp` (see [Temporary Workspace Discipline](#temporary-workspace-tmp-discipline)). Raw data lives here, never in working memory.
 
-The halves are **keyed differently**, so their lifetimes differ: working memory is **session-UUID-keyed** (it dies on a session restart), while the data cache is **project-slug-keyed** (`/tmp/{project-slug}/` — shared per-repo, cleared only on reboot, with timestamped names preventing cross-session collisions). Both survive a compact; neither is durable — anything that must outlive its tier is promoted to L2.
+The halves are **keyed differently**, so their lifetimes differ: working memory is **session-UUID-keyed** (it dies on a session restart), while the data cache is **project-slug-keyed** (`/tmp/{project-slug}/` — shared per-repo, a task's own transients removed at its closure and the rest on reboot, with timestamped names preventing cross-session collisions). Both survive a compact; neither is durable — anything that must outlive its tier is promoted to L2.
 
 The **resource cache** (`.dev_flow/cache/`, the bulk of this document) is the durable **L2 data** store: an L1 data-cache artifact that proves worth keeping is *promoted* into it.
 
@@ -263,13 +263,14 @@ Two lines written now save re-reading several files after a compaction; left emp
 This is the **L1 data cache** — the *data* half of session scratch (see [Memory & Data Tiers](#memory--data-tiers-l0l1l2)): raw artifacts staged this session, referenced by path and disposable, the counterpart to the distilled working memory above. All transient artifacts — and the per-session working-memory area — go under **one project root** — `/tmp/{project-slug}/` (slug = the repository directory name, kebab-case) — never scattered loose in `/tmp`:
 
 ```
-/tmp/{project-slug}/                  # project workspace — survives a session restart, wiped on reboot
+/tmp/{project-slug}/                  # project workspace — survives a session restart; a task's own transients go at its closure, the rest on reboot
 ├── logs/         # test / build / run output                            ┐ data cache (data half):
 ├── screenshots/  # transient captures                                   │ project-scoped, shared by
 ├── downloads/    # staging for fetched resources                        │ every session on this repo
 ├── scratch/      # spike prototypes, throwaway harnesses                │
 │   └── tests/<task-id>/  # temporary tests (references/test-economy.md) │
 ├── tools/        # tool drafts, sample work copies, output              │
+├── tasks/<task-id>/  # one task's review and delegate inputs, scratch   │
 ├── agents/       # delegate progress records, inboxes, the watcher      ┘ (references/supervision.md)
 └── sessions/
     └── {session-uuid}/
@@ -279,6 +280,7 @@ This is the **L1 data cache** — the *data* half of session scratch (see [Memor
 
 - **Timestamp suffixes, not numeric indexes.** When the same artifact recurs, name it `{name}_YYYYMMDD_HHMMSS.{ext}` (`test-run_20260610_143205.log`) — the same compact format task files use.
 - The workspace is **disposable** and **project-scoped, not session-scoped** — it is shared by concurrent sessions on the same repo (timestamped names avoid collisions), it *survives* a session restart, and a reboot may wipe it at any time. Anything that must survive is promoted to the cache the moment that becomes clear.
+- **At a task's closure** — after its last commit succeeds, or when a route with no commit is done ([status → On task completion](../phases/status.md#on-task-completion)) — the agent removes the task's transients without a question: `tasks/<task-id>/` once no run of the task is live; `scratch/tests/<task-id>/`; the subtree `agents/<run id>.*` of each top-level run of the task once every record in it ends with `end`; the files in `logs/`, `screenshots/` and `tools/` the task's own steps wrote and the agent can name — the output of its tool runs, the `log` of its run records that passed (a failed record's `log` stays while a row of the session's `runs` file names it: the failure a `known-failure` verdict leaves standing is fixed from its failing lines — [Run Economy → Reuse](run-economy.md#reuse)); the files its delegates reported writing in the workspace, outside the areas that stay. What proved durable is promoted to the cache first. It stays until a reboot: a file the agent cannot tie to the task (a restarted session lost the names); `downloads/` (staging for the cache); `sessions/`; `agents/watch.sh`; a live run's subtree, and `tasks/<task-id>/` while a run of the task is live; a prototype place (its own verdicts — [research](../phases/research.md#prototype-in-the-project)). The completion report names what was removed, and each live run of the task whose records stay.
 - **Helper subagents write only here** — and a researcher in a project prototype place its brief names. A subagent doing one noisy step inside its initiator's phase run (researcher, tester — including its Verify duty; see [Delegation for Focus](delegation.md)) stages its downloads, logs, and captures in the workspace and reports the paths; the **calling agent** promotes what is durable to `.dev_flow/cache/`. A **task-delegated** subagent ([subtask phase](../phases/subtask.md)) executes the owning phase's protocol itself — including cache writes with their index discipline — and lists what it persisted in its report.
 
 ## Git
