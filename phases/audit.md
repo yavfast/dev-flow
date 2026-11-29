@@ -238,7 +238,7 @@ Apply the derived/index fixes directly; **propose** status changes, reciprocal-l
 
 Report-only; never sanction, narrow, suspend, or revoke a channel ([Access Channels](../references/access-channels.md)).
 
-1. **Journal chain** — each line of `journal.log` carries the `sha256` of the previous one; a break is a finding. `journal.log` is git-ignored by effect.
+1. **Journal chain** — each line of `journal.log` carries the `sha256` of the previous one; a break is a finding. `journal.log` is git-ignored by effect, in each repository that could track it ([Access Channels](../references/access-channels.md)).
 2. **Manifest ↔ sanctions** — walk the git history of `channels.yaml`: every change of permission fields is either a sanction with its quote or a removal of whole operations, targets, or roles; anything else is a finding (an edit with a recomputed hash).
 3. **Stored secrets** — no secret in the project tree; a `masked-store` path lies outside it with mode `0700`.
 4. **Unused channels** — a `sanctioned` channel with no journal line for the task retention window (~30 days, [tasks index](../templates/tasks_index.md)); propose that the developer narrows or revokes it.

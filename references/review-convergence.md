@@ -101,11 +101,13 @@ A repeat round reviews the fixes, not the whole task again.
 
 It prints the tree hash; untracked files are in it, ignored files are not. The next round takes its own snapshot and reads the delta as `git diff <baseline> <snapshot>`.
 
+**Several repositories.** With two or more [repositories of the task](../SKILL.md#git-workflow-integration), each takes its own snapshot by the command above run in it, and every diff of this section is read in each; `baseline` holds one tree hash per repository, as `<path>=<hash>` — `<path>` its top level relative to the project root, `.` for the project repository — the project repository first. A file the project repository ignores and a nested one does not ignore is in the nested one's snapshot. A repository with no entry in the baseline reads `git diff HEAD <snapshot>` as its delta (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`).
+
 Round 1 reads everything, and so does a round with no reachable baseline (no git, or the baseline object is gone) — its one full reason.
 
 Otherwise the round reads **delta ∪ carry-over**:
 
-- **delta** — everything changed since the baseline: the fixes and any other edit since, so a regression introduced into an already-reviewed file stays in scope. A changed spec, plan or rule is in the delta like any other file; one the snapshot does not hold (a git-ignored `docs/` or `.dev_flow/`) that changed since the baseline is named in the brief with its changed sections, and code it breaks is in scope like code a changed function breaks.
+- **delta** — everything changed since the baseline: the fixes and any other edit since, so a regression introduced into an already-reviewed file stays in scope. A changed spec, plan or rule is in the delta like any other file; one no snapshot holds (a `docs/` or `.dev_flow/` that every repository of the task ignores) that changed since the baseline is named in the brief with its changed sections, and code it breaks is in scope like code a changed function breaks.
 - **carry-over** — previously open findings, whether or not their file changed, so moving code cannot close a finding.
 
 The reviewer reads unchanged code only as the context of the delta. It raises a finding only in the delta, or in unchanged code the delta breaks (a caller of a changed function). One exception: a `must` defect or a real-risk security finding it sees outside the delta is still reported, and classified as usual.

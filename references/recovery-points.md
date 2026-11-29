@@ -90,7 +90,7 @@ The baseline commit and a commit of pre-existing paths that the developer approv
 - the paths are known before the operation — an operation whose path set cannot be listed first does not fit;
 - each is a regular file — not a device, a socket or a FIFO, not a database file a running process holds open — or a stash entry of a repository that can hold a ref;
 - the task's backups stay within `backup_max` = 100 MB, or the developer allowed a larger one for the task;
-- the store is protected: `.dev_flow/backups/.gitignore` holding `*` is written when the store is created, in every project — a new file where nothing was, no point needed; in a repository, `git check-ignore -q .dev_flow/backups/<task_id>/manifest.md` confirms it; with no repository, an existing file protects the store when it holds `*`; an existing one that does not ignore the store leaves it unprotected;
+- the store is protected: `.dev_flow/backups/.gitignore` holding `*` is written when the store is created, in every project — a new file where nothing was, no point needed; in a repository, `git check-ignore -q .dev_flow/backups/<task_id>/manifest.md` confirms it — in `.dev_flow/`'s own repository too when it is one (`git -C .dev_flow check-ignore -q backups/<task_id>/manifest.md`); with no repository, an existing file protects the store when it holds `*`; an existing one that does not ignore the store leaves it unprotected;
 - the developer has not declined backups for the task.
 
 A backup is made without a question; the report of the step names it.

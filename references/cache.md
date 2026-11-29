@@ -285,7 +285,7 @@ This is the **L1 data cache** — the *data* half of session scratch (see [Memor
 
 ## Git
 
-Add `.dev_flow/cache/` to the project's `.gitignore` by default — it is a per-machine store of (often binary) artifacts; the goal is surviving reboots, not versioning. A project may deliberately commit a curated subdirectory (e.g. design baselines the whole team compares against) — record that decision and narrow the ignore rule accordingly.
+Add `.dev_flow/cache/` by default to the `.gitignore` of its owning repository — the project's, or `.dev_flow/`'s own when `.dev_flow/` is a repository of its own (verify by effect, as for the profile — [Adaptation Profile](adaptation-profile.md)) — it is a per-machine store of (often binary) artifacts; the goal is surviving reboots, not versioning. A project may deliberately commit a curated subdirectory (e.g. design baselines the whole team compares against) — record that decision and narrow the ignore rule accordingly.
 
 ## Relation to Phases
 

@@ -37,7 +37,7 @@ role Reviewer {
     - "Codebase for traceable ID reference checking and for the callers of changed symbols"
     - ".dev_flow/rules/ — project coding rules (if exists)"
     - ".dev_flow/skills/ — for detecting reintroduced pitfalls (if exists)"
-    - "Git diff of all changes, untracked files included (pre-commit review, round 1 or a full round); in a delta round only the delta diff and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round)"
+    - "Git diff of all changes in each repository of the task (SKILL.md → Git Workflow Integration), untracked files included (pre-commit review, round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
     - "Review level line of the brief (pre-commit review)"
     - "Relevant specification and plan (for pre-commit review)"
     - "references/solid-architecture.md — default architecture principles"
@@ -50,7 +50,7 @@ role Reviewer {
     - "Rules compliance report (if .dev_flow/rules/ exists)"
     - "Pre-commit review report (PASS / FAIL / WARNINGS) with round number, level, scope mode, round mode, routed contested records, and suppressed checks — the checks not opened at the level included"
     - "Review level row written to the task file when the developer named a level the row does not hold yet (phases/review.md step 1)"
-    - "Round state written to the task file: baseline (snapshot tree hash), the level of a full round with its reason, carry_over (identity, severity, recurrence, prescribed fix in full, bypassed list); a recurred observation in the ledger entry of each project rule marked fail (once per rule per task)"
+    - "Round state written to the task file: baseline (snapshot tree hash — one <path>=<hash> per repository of the task when there are two or more, the project repository first), the level of a full round with its reason, carry_over (identity, severity, recurrence, prescribed fix in full, bypassed list); a recurred observation in the ledger entry of each project rule marked fail (once per rule per task)"
     - "Stage row rewritten when the facts make the stage production (phases/review.md step 0)"
     - "A fired 'before the first external exposure' record marked promoted with the task's id, in the task's commit (phases/review.md step 3)"
 
@@ -81,7 +81,7 @@ role Reviewer {
   pre_commit_review:
     description: "Code review performed before commit by a subagent with clean context"
     inputs:
-      - "Git diff of all changes, untracked files included (round 1 or a full round); in a delta round only the delta diff and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round)"
+      - "Git diff of all changes in each repository of the task (SKILL.md → Git Workflow Integration), untracked files included (round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
       - "Review level line of the brief — Review level: <level> — <reason>; the level trims the inputs below to what its checks need (phases/review.md step 1)"
       - "The effective criticality of the changed area — read by the main agent from the owning concept and spec; unstated when none declares it (references/review-convergence.md → Functional criticality)"
       - "The stage written in the task file — the Security check opens by it and a security finding's risk reads it; kept at every level (references/security-scope.md → Security work by phase and stage)"
@@ -126,7 +126,7 @@ role Reviewer {
         severity: "must"
         level: "quick and up"
       docs_in_sync:
-        description: "The documents the change reaches describe what the diff now does (phases/propagate.md → Docs sync at task end) — at standard, the spec and plan of the brief, docs/_index.md, docs/_glossary.md and docs/_framework.md; at deep, also the area's concept and the dependents of the Impact Walk radius; a needed edit left out of the diff — or, when docs/ is ignored by git, out of the working tree — is a finding"
+        description: "The documents the change reaches describe what the diff now does (phases/propagate.md → Docs sync at task end) — at standard, the spec and plan of the brief, docs/_index.md, docs/_glossary.md and docs/_framework.md; at deep, also the area's concept and the dependents of the Impact Walk radius; a needed edit left out of the diff — or, when the project repository ignores docs/ and no repository of its own holds it, out of the working tree — is a finding"
         severity: "should"
         level: "standard and up"
       no_leftover_artifacts:
@@ -174,7 +174,7 @@ role Reviewer {
       values: ["formal", "quick", "standard", "deep — only on the developer's request"]
       choosing: "The main agent chooses the level of a full round by the change's complexity and reach, the reason naming the facts read; doubt → the higher level; a level the developer names wins over the choice, either way; the raise still lifts a later round above it, and a level the developer names later wins over both; a later round runs at the highest of the previous full round's level, the raised level and the level its delta would get on its own — the last only when the developer named no level; a level the developer names after the previous full round takes the place of all three"
       never_narrows: "A must defect or a real-risk security finding seen at any level, outside its checks or the diff included, is reported; materiality, round mode and gate criteria do not depend on the level"
-      raise: "A finding at formal or quick that has severity must, is a real-risk security finding (references/security-scope.md → Risk), or comes from the No regressions check raises the next full round one step (formal → quick → standard); never to deep; a level never goes down within the task unless the developer names a lower one; the checks the raise opens read the whole diff (git diff HEAD <snapshot> of this round), the others delta UNION carry-over"
+      raise: "A finding at formal or quick that has severity must, is a real-risk security finding (references/security-scope.md → Risk), or comes from the No regressions check raises the next full round one step (formal → quick → standard); never to deep; a level never goes down within the task unless the developer names a lower one; the checks the raise opens read the whole diff (git diff HEAD <snapshot> of this round in each repository of the task), the others delta UNION carry-over"
     tripwire:
       name: "review-non-convergence"
       condition: "A non-must blocking finding that is not a real-risk security finding, raised a second time unresolved (identity = normalized location + type)"
@@ -186,7 +186,7 @@ role Reviewer {
       closes: "A path change: the case takes a route where the list is not the defence, or the decision derives from the operation itself, not from a declared field, and an unrecognised case falls into the stricter branch"
       never_closes: "A fix whose only change to the decision is a list member added or removed — the finding stays open under the same identity"
       no_path: "Upstream escalation; a fix adding the member that covers the case closes the finding only after the owning document (the task file when there is none) records the list as the defence"
-    close_round: "Write baseline (the round's snapshot tree hash, taken when its input was captured — references/review-convergence.md → Incremental round scope), round mode, the level of a full round with its reason, and carry_over (identity, severity, recurrence, prescribed fix in full, bypassed list) into the task file; for each project rule marked fail in the Rules Compliance table, append recurred to the rule's ledger entry — once per rule per task, a later round extends its note (phases/review.md step 6)"
+    close_round: "Write baseline (the round's snapshot tree hash, taken when its input was captured — one <path>=<hash> per repository of the task when there are two or more, the project repository first — references/review-convergence.md → Incremental round scope), round mode, the level of a full round with its reason, and carry_over (identity, severity, recurrence, prescribed fix in full, bypassed list) into the task file; for each project rule marked fail in the Rules Compliance table, append recurred to the rule's ledger entry — once per rule per task, a later round extends its note (phases/review.md step 6)"
 
   conflict_resolution:
     step_1: "Identify conflicting documents and list contradictions"

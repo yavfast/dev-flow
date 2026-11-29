@@ -355,7 +355,7 @@ Work state is persisted in a **collaborative per-task** model so multiple AI age
 - `.dev_flow/active_context.md` — lightweight dashboard listing active tasks and recently completed ones (links to the task files).
 - `.dev_flow/tasks/_index.md` — directory catalog with conventions and lists.
 
-A finished task is closed inside its last commit: on your yes at the commit sign-off the agent marks the task done, moves its dashboard and catalog rows, and stages those files with the code — no state file trails the commit, and the agent ends by checking that the task left nothing uncommitted.
+A finished task is closed inside its last commit: on your yes at the commit sign-off the agent marks the task done, moves its dashboard and catalog rows, and stages those files with the code — in every repository the task changed, a nested one such as `docs/` or `.dev_flow/` kept as a repository of its own included; no state file trails the commit, and the agent ends by checking that the task left nothing uncommitted.
 
 Inspect state with `/dev-flow status` (lists active tasks) or `/dev-flow status <task_id>` (details for one task); pick the work back up with `/dev-flow resume`.
 

@@ -12,7 +12,7 @@ Cross-cutting sub-procedure of **every phase**. Not a pipeline stage, no command
 
 Created lazily — the first file appears at the first write that passed its rule, never up front. Absent store → the gate is a no-op.
 
-**`.dev_flow/profile/` is ignored by git before the first write.** Test the *effect* (`git check-ignore .dev_flow/profile/`), not the presence of a line; a broader existing pattern counts. Not ignorable → **write nothing at all**, say why, continue without a profile. Not a git repo → writing is allowed, and the report says so.
+**`.dev_flow/profile/` is ignored by git before the first write.** Test the *effect*, not the presence of a line, in each repository that could track it: `git check-ignore .dev_flow/profile/` in the project repository, and `git -C .dev_flow check-ignore profile/` when `.dev_flow/` is a repository of its own — that test by hand, since the shipped card `phase-start` tests the project repository only; a broader existing pattern counts. Not ignorable → **write nothing at all**, say why, continue without a profile. Not a git repo → writing is allowed, and the report says so.
 
 ## Categories — the closed catalogue
 

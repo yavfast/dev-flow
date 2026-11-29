@@ -69,9 +69,10 @@ A subtask is a thread of work claimed by one contributor. To join this task, add
 <!-- Written by the review phase at the CLOSE of each round, so the next round can
      scope from it instead of re-reading the whole diff. Omit the section until a
      first round has closed. See `references/review-convergence.md` (dev-flow skill).
-     Baseline: the snapshot tree hash taken when the round's input was captured, written at
-     its close; the next round
-     reads only `git diff <baseline> <snapshot>` + carry-over (§ Incremental round scope);
+     Baseline: the snapshot tree hash taken when the round's input was captured (one
+     `<path>=<hash>` per repository of the task when there are two or more), written at
+     its close; the next round reads only `git diff <baseline> <snapshot>` + carry-over
+     (§ Incremental round scope);
      a raised round also reads the whole diff for the checks the raise opens (§ Raise).
      Mode: `full` (clean-context reviewer) or `confirm` (mechanical check of a contained,
      prescribed fix). Round 1 is always `full`, and a `must` or real-risk security finding never

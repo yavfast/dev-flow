@@ -34,7 +34,7 @@ A channel lives in the manifest `.dev_flow/access/channels.yaml`: committed, no 
 
 **Permission fields:** `resource`, `source`, `operations`, `roles`, `probe`. The other fields carry no permission. Every hash of permission fields is over their canonical form: keys sorted, no comments.
 
-The journal `.dev_flow/access/journal.log` lies beside the manifest and is git-ignored (verify by effect). A stored secret never lies in the project tree ([Credential sources](#credential-sources)).
+The journal `.dev_flow/access/journal.log` lies beside the manifest and is git-ignored (verify by effect, in each repository that could track it, as for the profile — [Adaptation Profile](adaptation-profile.md)). A stored secret never lies in the project tree ([Credential sources](#credential-sources)).
 
 ## Operations
 
