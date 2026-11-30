@@ -68,7 +68,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
    - Any intent other than list / show / find on a `developer-word` entry (the privileged runner) → refused (`PTL_RUNNER`) with a pointer to [Proportionate Caution](../references/proportionate-caution.md#privileged-commands).
    - `fix` or `extend` on a seeded tool (`seeded_from` set) → refused (`RTE_SEEDED_BEHAVIOR`): nothing changes; a bypass `broken` and an `improvement` todo for the skill maintainer ([Project Tools → Adapt](../references/project-tools.md#adapt)).
    - A procedure error (`PTL_*` or `RTE_*` in [Project Tools](../references/project-tools.md)) → report it with its guidance; a failed promotion or adaptation writes nothing.
-4. **Report.** Name every tool created, seeded, changed, verified or retired, its new state, and what awaits audit; offer `/dev-flow tool verify <names>` or `/dev-flow audit tools` for tools left `unverified`. `.dev_flow/` may be ignored by git — name the tools in the commit message when the change is committed.
+4. **Report.** Name every tool created, seeded, changed, verified or retired, its new state, the `Check:` line and the `answered` observations a promotion wrote ([Promote](../references/project-tools.md#promote) step 7), and what awaits audit; offer `/dev-flow tool verify <names>` or `/dev-flow audit tools` for tools left `unverified`. `.dev_flow/` may be ignored by git — name the tools, and those lines, in the commit message when the change is committed.
 5. **Task context.** A command that writes runs inside a task like any other phase (task file, Subtask block, activity); list / show / find need none.
 
 ## Relation to Other Phases

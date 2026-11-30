@@ -82,7 +82,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 {code}
 \```
 
-**Check:** {tool name — a `mixed` class, or a rule an audit `tool-candidate` covered; omit otherwise}
+**Check:** {the `check` tool promoted against the rule's class — a `mixed` class, an audit `tool-candidate`, the task's request ([Promote](../references/project-tools.md#promote) step 6); omit otherwise}
 
 **Provenance:** {task file / ticket / commit / `{category}.log.md` entry}
 ```
@@ -106,9 +106,9 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 
    Editing a principle never changes its id; removing one is a dissolution — a confirmed `principle-precedents` proposal or the developer's request, through an independent clean-context review ([Executing Confirmed Audit Proposals](#executing-confirmed-audit-proposals)).
 
-6. **Update the derived layers in the same edit** — the `## Contents` digest line of the category file (`- [{RuleId}](#{RuleId}) ({severity}) — {directive}`; create the digest when the file holds more than `digest_min` rules) and the entry in `categories[].rules` of `_index.yaml` (see [Index Format](#index-format)); when a `**Derives from:**` line or a principle is added, changed or removed — the principle's `**Precedents:**` line, the `principles.md` digest line (`- [{PrincipleId}](#{PrincipleId}) — {statement}`, the digest created above `digest_min` principles), the rule's `derives_from` and the `principles` block of `_index.yaml`.
+6. **Update the derived layers in the same edit** — the `## Contents` digest line of the category file (`- [{RuleId}](#{RuleId}) ({severity}) — {directive}`; create the digest when the file holds more than `digest_min` rules) and the entry in `categories[].rules` of `_index.yaml` (see [Index Format](#index-format)); when a `**Derives from:**` line or a principle is added, changed or removed — the principle's `**Precedents:**` line, the `principles.md` digest line (`- [{PrincipleId}](#{PrincipleId}) — {statement}`, the digest created above `digest_min` principles), the rule's `derives_from` and the `principles` block of `_index.yaml`. An edit made in answer to the rule's recurrences — the `recurred` observations of its ledger entry — appends an `answered` observation to that entry, `note` what changed ([Evidence Discipline](../references/evidence-discipline.md#consumer-3--the-intervention-ledger)).
 
-7. **Confirm** — report what was done: rule id, category, severity, action taken.
+7. **Confirm** — report what was done: rule id, category, severity, action taken, and an `answered` observation step 6 appended.
 
 ## Index Format
 
@@ -162,8 +162,8 @@ The [audit](audit.md) `rules` scope proposes; this phase executes — **only wit
 - **Consolidation is not a proposal** — a `skill-candidate` cluster is the agent's call, executed through the [skill phase](skill.md); folding a rule into the skill body (removing it, `moved_to` alias) is a deletion and passes an independent clean-context review first.
 - **Compact** (`unit-verbosity`): keep heading · Applies to · Derives from · Why (within `rationale_max`) · Examples · Check · Provenance; move the rest verbatim to `{category}.log.md` under `## {id} — {date}`; link it from Provenance. Directive, the `Derives from` link, examples, and provenance never change (`CONTENT_LOSS` refusal).
 - **Split** (`split-planned` / `split-required`): move rules verbatim into a new category file with its own selector; regenerate digests and index blocks; fix the path part of every `<file>#<id>` reference; the set of anchors before = after. No umbrella — the index is the router.
-- **Example** (`example-candidate`): add the recurrences the proposal names to the rule's `### Examples` (Incorrect, real file path) and its Provenance; directive and severity unchanged.
-- **Check** (`tool-candidate`, once the [tool phase](tool.md) promoted the tool): add the `Check:` line naming it — to the rule, or to the principle whose class the tool covers.
+- **Example** (`example-candidate`): add the recurrences the proposal names to the rule's `### Examples` (Incorrect, real file path) and its Provenance; directive and severity unchanged; the `answered` observation is step 6's, `note` the examples added.
+- **Check** (`tool-candidate`): the [tool phase](tool.md) promotes the tool with the rule or principle the proposal names; [Promote](../references/project-tools.md#promote) step 6 writes the `Check:` line and the `answered` observations.
 - **Dissolve** (`principle-precedents`): the principle's reason goes back into the remaining rule's `Why`; the rule's `**Derives from:**` line, the principle's block, its digest line and its index entry go. A deletion — an independent clean-context review first (`REVIEW_REQUIRED` otherwise); never an id change.
 - **Overload remedies** (`knowledge-overload`): narrow selectors · split the category by selector · consolidate the cluster into a skill · merge duplicates · lower to `prefer` — never a `must`.
 
