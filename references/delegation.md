@@ -115,7 +115,9 @@ End your report with `Friction:` — one item per case, with its cause: a file o
 found only by the third search, or not at all; a returned result the harness cut or saved
 aside; a decision whose facts took more rounds than their dependencies needed; a result you
 took for an answer that turned out to be a failure, a cut, or an answer to another question;
-information behind access you did not have; a fact this brief should have carried.
+information behind access you did not have; a fact this brief should have carried; a
+defect of a skill, plugin, tool or script you went around — the artifact, what you asked
+of it, what happened with a short excerpt, the way around.
 None → `Friction: none`.
 ```
 

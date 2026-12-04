@@ -217,7 +217,7 @@ When the subagent escalates, answer with the same care as an Interview-Mode repl
 2. The subagent has already updated **its own** Subtask block and any shared entries it owns — verify the task file reflects reality; do not rewrite the subagent's block. (A read-only subtask made no context writes — record its outcome yourself in step 3.)
 3. Record the outcome in **your own** Subtask block / Shared Activity Log: `subtask completed (<phase>): <one line> — <key result>`.
 4. Carry *Open items* into the main flow: answer, escalate to the developer, or convert to tracked items (backlog with trigger, Blocking Issue, DEC record).
-5. Write each `Friction:` item as an Activity line of your task; no line after a run that ended `blocked` or `stopped`, wrapped up, went down a step of the stall ladder, passed its run bounds, named a fact or an access it lacked, or was the third run of the same kind in the task → continue the subagent once and ask for it ([Delay watch → A delegate's run](../references/delivery-focus.md#a-delegates-run)).
+5. Write each `Friction:` item as an Activity line of your task, and name each `workaround` item to the developer in your next message; no line after a run that ended `blocked` or `stopped`, wrapped up, went down a step of the stall ladder, passed its run bounds, named a fact or an access it lacked, or was the third run of the same kind in the task → continue the subagent once and ask for it ([Delay watch → A delegate's run](../references/delivery-focus.md#a-delegates-run)).
 6. Continue the main task using the results.
 
 ## Full Report Contract

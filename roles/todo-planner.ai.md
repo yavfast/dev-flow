@@ -40,6 +40,9 @@ role TodoPlanner {
        follow-up, trigger `after task_<ID>`; an active plan owns the area → bind
        to its backlog; docs/tasks show it is urgent (must-rule violation, blocking
        defect, a phase waiting on it) → do NOT defer, recommend running it now;
+       an `improvement` for an owner outside the project, filed by the harvest →
+       a `candidate` with the trigger references/experience-capture.md →
+       Defects of what the work uses names, no YAGNI-gate;
        none of these → a `candidate` deferred to preserve focus, soft revisit
        trigger. Never a bare "later".
     4. Unless the verdict was "act now", file ONE record: an owning plan exists →
