@@ -62,10 +62,10 @@ Describe the *nature* of the task and let the orchestrator map it to whatever mo
 |--------------|-----------|------------------|------|
 | Write / edit code (implement) | No — core | — | main agent |
 | Decisions at gates, task state | No — core | — | main agent |
-| Run the task's tests + parse failures (test, fix) | Yes | failing tests + reasons, log path, a [run record](run-economy.md#run-record) per run | fast / cheap |
-| Build / verify run (verify) | Yes | pass/fail + failures that matter, log path, a [run record](run-economy.md#run-record) per run | fast / cheap |
-| Regression / integration / live (verify) | Yes | verdict + failures, artifact paths | fast / cheap |
-| Diagnosis: reproduce + instrument (fix) | Yes | confirmed cause + evidence, log path | fast / cheap |
+| Run the task's tests + parse failures (test, fix) | Yes | failing tests + reasons, log path, a [run record](run-economy.md#run-record) per run; each heavy run not started — the command, the kinds, the cost, the question, why the light form does not answer it ([Heavy runs](run-economy.md#heavy-runs)) | fast / cheap |
+| Build / verify run (verify) | Yes | pass/fail + failures that matter, log path, a [run record](run-economy.md#run-record) per run; each heavy run not started — the command, the kinds, the cost, the question, why the light form does not answer it ([Heavy runs](run-economy.md#heavy-runs)) | fast / cheap |
+| Regression / integration / live (verify) | Yes | verdict + failures, artifact paths; each heavy run not started — the command, the kinds, the cost, the question, why the light form does not answer it ([Heavy runs](run-economy.md#heavy-runs)) | fast / cheap |
+| Diagnosis: reproduce + instrument (fix) | Yes | confirmed cause + evidence, log path; each heavy run not started — the command, the kinds, the cost, the question, why the light form does not answer it ([Heavy runs](run-economy.md#heavy-runs)) | fast / cheap |
 | Spike investigation (research) — one researcher, or a parallel **panel** (one per perspective) for a many-sided topic | Yes | verdict + findings + recommendation; raw material stays in the spike file. A panel fans the same questions across lenses; each returns conclusion-not-dump and the main agent synthesizes — see [research Step 2b](../phases/research.md#step-2b-perspective-panel-optional) | standard / strong — weighing sources and trade-offs needs judgment |
 | Read an external repository / assess its ideas against this project (adopt) | Yes | the extracted concepts, or the relevance verdicts — never the files read; launched from the target root, the source addressed by absolute path; see [External Repo Adoption](repo-adoption.md) | standard — judging relevance needs judgment |
 | Broad code search ("where is X used?") | Yes | findings + file:line list | fast / cheap |

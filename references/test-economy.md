@@ -69,6 +69,8 @@ a main case left unchecked -> record the criterion unobserved with its reason
 
 A temporary test that exposes `complex` behaviour moves into the project tree as a permanent test with reason `complex`.
 
+A check that runs takes its light form — the smallest input, the fewest calls and the shortest run that answer its question; a heavy one waits for the developer's go ([Run Economy → Heavy runs](run-economy.md#heavy-runs)).
+
 ## Temporary tests
 
 | Place | When | Duty |
@@ -114,6 +116,7 @@ Never:
 
 - run the full suite in `implement`, `test` or `fix` without the developer's request;
 - run a test again when the code it covers did not change;
+- start a heavy run (a kind `data`, `memory`, `cpu` or `quota`) without the developer's go for that run ([Run Economy → Heavy runs](run-economy.md#heavy-runs));
 - delete a failing test in `implement`, `test` or `fix` to get a pass — restore it, then update the test or report the failure.
 
 ## Regression test after a fix

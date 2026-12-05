@@ -8,14 +8,14 @@
 - [Role Responsible](#role-responsible) — The Tester role, here at the regression/integration/live levels
 - [Activation Condition](#activation-condition) — the triggers that activate the phase; skip recorded as `unobserved`, never clean
 - [Verification Categories](#verification-categories) — levels 1–3 table (regression/integration/live), live-test kinds, design compliance check for UI
-- [Start Checklist](#start-checklist) — activation, the plan phase's `Verify:` and the intent, safe testing, the run map
+- [Start Checklist](#start-checklist) — activation, the plan phase's `Verify:` and the intent, safe testing, heavy runs, the run map
 - [Context Loading](#context-loading) — skill/rule/profile gates for the verified area plus per-burst re-activation with Pre-Action Marker
 - [Safe Testing Principle](#safe-testing-principle) — never damage user data: test accounts/entities, ask before real data, what counts as destructive
 - [Verification Workflow](#verification-workflow) — level-by-level procedure, fix cycle with `confirm`-scoped re-runs, upstream escalation, manual checklist
 - [Reflection — harvest verification lessons](#reflection--harvest-verification-lessons) — Transition Checkpoint: auto-apply rules/skills/tools from failure modes, gotchas and hand-rolled checks, never a `must`
 - [Verification Result Reporting](#verification-result-reporting) — report table (levels, counts, unobserved, intent verdict, fix cycles); evidence discipline
 - [Gate Check (Verify -> Commit)](#gate-check-verify---commit) — checklist before commit, incl. reflection run and explicit commit sign-off
-- [Anti-Patterns](#anti-patterns) — skipping verification, partial fix cycles, coding around a disproved spec, unasked new scenarios
+- [Anti-Patterns](#anti-patterns) — skipping verification, partial fix cycles, coding around a disproved spec, unasked new scenarios, a heavy scenario without the developer's go
 
 ## Purpose
 
@@ -76,6 +76,8 @@ If none apply — skip directly to commit approval, recording the skip as `unobs
 - Running database migrations against a real database instance
 - Verifying deployment configurations or environment-specific behavior
 
+A live scenario takes its light form — the smallest input, the fewest calls and the shortest run that answer its question. A heavy one (a kind `data`, `memory`, `cpu` or `quota`) runs only on the developer's go for that run ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs)).
+
 ### Design Compliance (UI changes)
 
 When the verified change affects visual UI **and** a design source of truth exists (design-tool link, design tokens, mockups, style guide), live verification includes a **design compliance check**: a read-only clean-context validator compares the implementation against the design property by property — layout, color, typography, effects, and **every variant/state the design defines** (not just the ones visible in the handed node) — and returns a compliance report whose deviations enter the fix cycle below. The full procedure, per-app-type inspection guidance (web/mobile/desktop/TUI), and report format live in **[Design Compliance](../references/design-compliance.md)**.
@@ -87,6 +89,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 - [ ] **Activation** — the condition that holds; none → skip directly to commit approval, recording the skip as `unobserved` with the reason ([Activation Condition](#activation-condition))
 - [ ] **`Verify:` and intent** — the implemented plan phase's `Verify:` field and the task file's `## Intent` ([Verification Workflow](#verification-workflow) step 1)
 - [ ] **Safe testing** — the test account and test entities to use; real user data only after the user's explicit confirmation ([Safe Testing Principle](#safe-testing-principle))
+- [ ] **Heavy runs** — the scenarios a heavy kind applies to, each with its light form or the developer's answer, or `—` ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs))
 - [ ] **Run map** — `.dev_flow/skills/build/run-map.md`, read before the first build or test run of a phase: its commands for the touched modules, or `absent` ([Run Economy → Run map](../references/run-economy.md#run-map))
 
 ## Context Loading
@@ -135,7 +138,7 @@ When in doubt, treat the operation as destructive.
 
 1. Determine which verification levels the changes need — start from the implemented plan phase's `Verify:` field: it names the spec Verification Criteria (`SP_XXX_05_*`) and acceptance checks for this phase, and is the reusable basis for live scenarios and the manual checklist below. Beside those criteria, re-read the task file's `## Intent`: the bar is "the recorded expected result is observable", not merely "tests pass" ([Task Intent](../references/task-intent.md)).
 2. Ask user permission before creating new integration/live test scenarios.
-3. Run verification level by level (regression → integration → live).
+3. Run verification level by level (regression → integration → live); a heavy run — a suite that includes a known heavy test too — only on the developer's go ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs)).
 4. If any verification fails:
    - Analyze the failure — a code bug, a config issue, an environment problem, or a spec/plan defect? The last one → escalate upstream first, see [Upstream Escalation](../references/escalation.md).
    - Fix the root cause.
@@ -201,7 +204,7 @@ For integration and live tests that require setup:
 
 1. **Check prerequisites** — required services, test databases, API keys. A missing key reaches the tool by an [input route](../references/proportionate-caution.md#secret-input). A privileged or remote command can go through the [privileged runner](../references/proportionate-caution.md#privileged-commands), in channel mode for an operation of a sanctioned [access channel](../references/access-channels.md#roles) (a subagent passes the role its brief sets).
 2. **Prepare test environment** — fixtures, seed data, mock servers.
-3. **Run the scenario** — capture output, logs, timing.
+3. **Run the scenario** — capture output, logs, timing; a heavy one only on the developer's go ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs)).
 4. **Verify results** — compare against spec expectations.
 5. **Clean up** — tear down test fixtures, restore state.
 
@@ -213,7 +216,7 @@ Once verification passes, run the [Transition Checkpoint](../references/experien
 - **Skill from a verification gotcha.** A non-obvious environment setup, a sandbox/seed-data trick, a known-pitfall in a live integration — write/update a skill through the [skill phase](skill.md) non-triviality filter — never a fact about the developer or the machine, which belongs to `.dev_flow/profile/` under its consent regime ([Adaptation Profile](../references/adaptation-profile.md)) — a machine's own tooling and devices are profile facts, not skills.
 - **Tool to keep.** A script written in the session workspace that you judge worth reusing — and, as a must-consider, a deterministic check or operation hand-rolled in this and at least one earlier task, or hand-rolled wrong — is [promoted](../references/project-tools.md#promote) to a project tool: header contract, real acceptance samples, your own run of every sample; it stays `unverified` until the audit tools step verifies it. A covering tool you did not use is recorded as a bypass with its reason ([Experience Capture](../references/experience-capture.md#applying-experience--auto-apply-through-structural-gates)).
 - **Pointer or access from friction.** A cause the [Delay watch](../references/delivery-focus.md#delay-watch) recorded — the agent's own or a delegate's `Friction:` item — becomes a lesson by its step 3: a `pointer` for a file or fact found late, an `access` proposal for information no channel reached, a run-map line or an `improvement` for a wide or slow run ([Run Economy](../references/run-economy.md#process-improvement)), its owner's route or an `improvement` for its owner for a workaround ([Experience Capture → Defects of what the work uses](../references/experience-capture.md#defects-of-what-the-work-uses)).
-- **Run map.** Update `.dev_flow/skills/build/run-map.md` by [Run Economy → Run map](../references/run-economy.md#run-map): absent → write it from the commands this task ran; a narrower or faster command, the first one for a module, a newer duration; a command that fails on the current tree fixed or removed.
+- **Run map.** Update `.dev_flow/skills/build/run-map.md` by [Run Economy → Run map](../references/run-economy.md#run-map): absent → write it from the commands this task ran; a narrower or faster command, the first one for a module, a heavy test or scenario the task met, a newer duration; a command that fails on the current tree fixed or removed.
 - **Sweep question from a spec escalation.** A gap escalated to a specification in the closing segment is routed by the sweep questions its Activity entry names ([Sweep gaps](../references/experience-capture.md#sweep-gaps)): a question of the six → `none`; a project rule → `recurred` on the rule's ledger entry, `ref` the task file, once per rule per task; `no sweep question` → `rule`, a new sweep question in the category `spec-sweep`. Any other escalation to a specification — an ambiguity, a wrong value, a change of a published contract — carries no sweep name and goes through the [owner menu](../references/experience-capture.md#applying-experience--auto-apply-through-structural-gates) like any lesson.
 - **Observation for a covered lesson.** A lesson an existing rule, skill, or tool already covers is not dropped: when its problem class recurred or the artifact was breached, append a `recurred` observation to that artifact's ledger entry (a hand-rolled check a covering tool covers: a [bypass](../references/project-tools.md#use-accounting) instead, unless one is already recorded for this check — by a failed run or an earlier rung — never a second); when the artifact fired on its sanctioned path and left a non-model by-product, append `exercised`; an `owner_kind: rule` entry that received a `recurred` in this task and now has two or more `recurred` dated after its newest `answered` (all of them while it has none) is named in the phase report, once per rule per task (`Remedy not holding`) ([Experience Capture](../references/experience-capture.md#applying-experience--auto-apply-through-structural-gates)).
 
@@ -233,7 +236,7 @@ After running verification, report:
 | Unobserved | Levels/criteria this environment could not verify + the missing observation boundary (no CI, no service access, no credentials, no device) |
 | Intent verdict | Outcome vs the task's recorded expected result: `met / partially met / diverged (+why)` ([Task Intent](../references/task-intent.md)); a result that shows only after the commit is the intent's [Outcome check](../references/task-intent.md#outcome-check), reported `outcome pending` — not an `unobserved` criterion |
 | Fix cycles | Number of fix → test → review → verify iterations |
-| Runs | The run records reused in place of a run; the checks the fast variant turned off and where they ran; the full or release build — run, CI, or `unobserved`; the local switches turned on ([Run Economy](../references/run-economy.md)) |
+| Runs | The run records reused in place of a run; the checks the fast variant turned off and where they ran; the full or release build — run, CI, or `unobserved`; the local switches turned on; each heavy run — run on the go, run by the developer, skipped (`unobserved`), or not started under `Autonomy: full` (`unobserved`, with its steps for the developer) ([Run Economy](../references/run-economy.md)) |
 
 No claim outruns its evidence — "verified" / "clean" only for what actually ran; everything else is `unobserved` with a named reason. See [Evidence Discipline](../references/evidence-discipline.md).
 
@@ -260,5 +263,6 @@ On the yes at the task's last commit: [close the task](status.md#on-task-complet
 - Bending code to a spec the failure just disproved — escalate upstream instead (see [Upstream Escalation](../references/escalation.md))
 - Not providing manual verification steps when no automated tests exist
 - Creating new integration/live test scenarios without asking the user first
+- Starting a heavy scenario (a kind `data`, `memory`, `cpu` or `quota`) without the developer's go for that run, or a heavy one where its light form answers ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs))
 - Committing after review without running verification
 - Running a build or a test again on an unchanged state, a full or release build its condition does not call for, or a `clean`, a cache wipe or a daemon stop when neither stale output was observed nor the build configuration or the toolchain changed ([Run Economy](../references/run-economy.md#build-scope))

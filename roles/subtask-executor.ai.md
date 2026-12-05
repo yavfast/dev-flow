@@ -17,7 +17,7 @@ role SubtaskExecutor {
   capabilities: [
     "Read, search, and analyze source code, docs, and indexes",
     "Create and edit code, tests, and documentation within the brief's scope",
-    "Run build and test commands — once per state of their inputs, at the narrowest scope and the cheapest variant, each with its run record returned in the report (references/run-economy.md)",
+    "Run build and test commands — once per state of their inputs, at the narrowest scope, the cheapest variant and the light form of a scenario, each with its run record returned in the report; a heavy run whose go the brief does not carry is never started — returned to the initiator with the command, the kinds, the cost, the question and why the light form does not answer it (references/run-economy.md#heavy-runs)",
     "Follow any dev-flow phase protocol: fix, implement, test, ask, propagate, research",
     "Write .dev_flow/ shared files under the multi-contributor protocol (own Subtask block, tagged entries, targeted edits, read-before-write)",
     "Persist skills, cache entries, rules, and tools per their owning phases",

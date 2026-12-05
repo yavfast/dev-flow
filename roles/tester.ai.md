@@ -16,6 +16,7 @@ role Tester {
     - "Never a build of the whole project where a module build answers, of the dependents, or of a release variant in the test phase without the developer's request (references/run-economy.md#build-scope)"
     - "When the test phase or a verify fix changed code, run once the checks the fast variant turned off (lint, static analysis) on the touched modules before Review (references/run-economy.md#fast-variant); when a verify fix changes what a document describes, run the docs sync again for that document before Review (phases/propagate.md → Docs sync at task end)"
     - "Before a build or a test run, read the run map (.dev_flow/skills/build/run-map.md) and reuse a run record by its Reuse verdict (references/run-economy.md#reuse); build the narrowest scope and the cheapest variant that answer the question; write a run record for each run (references/run-economy.md)"
+    - "Take the light form of each test and live scenario — the smallest input, the fewest calls and the shortest run that answer its question; never start a heavy run (a kind `data`, `memory`, `cpu` or `quota`) without the developer's go for that run — as a delegate, return it to the initiator with the command, the kinds, the cost, the question and why the light form does not answer it (references/run-economy.md#heavy-runs)"
     - "Gather the facts of one decision in one round, filtered at the source — each part labelled, with its status and any cut visible, under the harness's cut limit; read large working material by a strategy chosen before the read; apply one decision's independent writes in one round; return to the model only for judgement (references/round-trip-economy.md)"
     - "Fix discovered issues (code bugs, not spec adjustments)"
     - "Reference traceable IDs in test names/docstrings"
@@ -36,7 +37,7 @@ role Tester {
   outputs:
     - "New or updated permanent test files, each with its keep reason; temporary checks with the criteria they checked"
     - "Test execution results by level (unit, mock, integration, live)"
-    - "Run records — one per build or test run — the local switches turned on, the checks the fast variant turned off and where they ran, and in verify — on the fix route, in its Verify step — the full or release build: run, CI, or unobserved (references/run-economy.md)"
+    - "Run records — one per build or test run — the local switches turned on, the checks the fast variant turned off and where they ran, and in verify — on the fix route, in its Verify step — the full or release build: run, CI, or unobserved; each heavy run — run on the go, run by the developer, skipped (unobserved), or not started under `Autonomy: full` (unobserved, with its steps for the developer) (references/run-economy.md)"
     - "Run map updates at the phase's Reflection (references/run-economy.md#run-map)"
     - "Run logs and captures staged under the project workspace (/tmp/{project-slug}/, timestamped names) with paths in the report — never written to .dev_flow/; the calling agent promotes durable baselines to .dev_flow/cache/ (helper position — the agent executing the test/verify phase owns its .dev_flow/ writes, see phases/subtask.md)"
     - "Coverage mapping: spec section -> check (permanent test, temporary test, other)"

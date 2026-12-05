@@ -104,7 +104,9 @@ Before running tests, verify:
    check; no permission needed
 4. Run the task test set once (unit + mock) — never the full suite; a test
    whose run record answers is not run again, and each run writes its record
-   (Run Economy: ../references/run-economy.md)
+   (Run Economy: ../references/run-economy.md); a heavy test (a kind `data`,
+   `memory`, `cpu` or `quota`) runs only on the developer's go for that run
+   (Run Economy → Heavy runs)
 5. If any test fails:
    a. Analyze the failure — a code bug, a test bug, or a spec problem?
    b. Code or test bug → fix the root cause (code must satisfy the spec,
@@ -133,7 +135,7 @@ When the `test` command targets test creation or modification:
    - Group permanent tests by contract or entity.
    - Check the main path and the errors a user meets in normal use; an edge case only when it is `complex` logic or named by the developer, a rule, a `keep` mark or a skill's pitfalls ([What gets a test](../references/test-economy.md#what-gets-a-test)).
    - Include traceable ID references.
-4. **Run the new/updated tests** to verify they pass.
+4. **Run the new/updated tests** to verify they pass — a heavy one only on the developer's go ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs)).
 
 ## Test Result Reporting
 
@@ -148,6 +150,7 @@ After running tests, report:
 | Unobserved | Contracts/criteria this environment could not verify + the missing observation boundary (no harness / no fixture / no service) |
 | Permanent tests added | Each test with its keep reason and traceable ID; the commit carries a `Keep-Test` trailer per test |
 | Temporary checks | Number of temporary tests and the criteria they checked |
+| Heavy runs | Each heavy run — run on the go, run by the developer, skipped (`unobserved`), or not started under `Autonomy: full` (`unobserved`, with its steps for the developer) ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs)) |
 | Tests updated | List with change description |
 
 The report claims no more than the evidence supports — "covered" only where a test actually ran; an unverifiable criterion is `unobserved` with a named reason, never silence. See [Evidence Discipline](../references/evidence-discipline.md).
@@ -174,6 +177,7 @@ At the phase boundary, run the [Transition Checkpoint](../references/experience-
 - Writing tests without traceable ID references
 - Running the full test suite outside Verify, or a test again when the code it covers did not change — at a gate, a sign-off or after a subagent's report too ([Run Economy](../references/run-economy.md#reuse))
 - Running integration/live tests in this phase (those belong in Verify)
+- Starting a heavy test without the developer's go for that run, or a heavy one where its light form answers ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs))
 - Asking permission for a unit or mock test
 - A permanent test without a keep reason
 - Deleting a failing test to get a pass

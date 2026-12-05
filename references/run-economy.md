@@ -1,15 +1,16 @@
 # Run Economy — A Build or Test Runs Once per State, at the Narrowest Scope and the Cheapest Variant
 
-Cross-cutting sub-procedure of [implement](../phases/implement.md), [test](../phases/testing.md), [fix](../phases/fix.md), [review](../phases/review.md) (the `confirm` round, the fix of a failed round), [verify](../phases/verify.md) and of every delegate that builds or tests. Not a pipeline stage and no command. Which tests run is [Test Economy](test-economy.md#task-test-set); this file decides when a build or a test run repeats, how wide a build is and which variant it builds. A project rule in `.dev_flow/rules/` overrides its defaults.
+Cross-cutting sub-procedure of [implement](../phases/implement.md), [test](../phases/testing.md), [fix](../phases/fix.md), [review](../phases/review.md) (the `confirm` round, the fix of a failed round), [verify](../phases/verify.md) and of every delegate that builds or tests. Not a pipeline stage and no command. Which tests run is [Test Economy](test-economy.md#task-test-set); this file decides when a build or a test run repeats, how wide a build is, which variant it builds, and when a heavy run may start. A project rule in `.dev_flow/rules/` overrides its defaults.
 
 ## Contents
 
 - [Why this exists](#why-this-exists) — a run on an unchanged state repeats a known answer; a full build answers a question nobody asked
-- [The rule](#the-rule) — once per state, the narrowest scope, the cheapest variant, a record read in place of a run
+- [The rule](#the-rule) — once per state, the narrowest scope, the cheapest variant, a record read in place of a run, the light form of a scenario, a heavy run only on the developer's go
 - [Run record](#run-record) — what each run writes to the session working memory
 - [Reuse](#reuse) — when a record answers in place of a run; gates, sign-offs and delegates read it; a failure is not re-run on the same state
 - [Build scope](#build-scope) — the question picks the build; when the full or release build runs
 - [Fast variant](#fast-variant) — what a test or debug build turns off, and where those checks run
+- [Heavy runs](#heavy-runs) — a run that spends much data, memory, CPU or a limited quota beyond the light form: its light form first, a heavy run only on the developer's go
 - [Run map](#run-map) — the project's commands per module, a procedural project skill
 - [Local switches](#local-switches) — speed switches the agent turns on without asking, and what is not one
 - [Process improvement](#process-improvement) — a wide or slow run becomes a run-map line, a tool, or an `improvement` for the developer
@@ -17,12 +18,12 @@ Cross-cutting sub-procedure of [implement](../phases/implement.md), [test](../ph
 
 ## Why this exists
 
-A build or a test run costs the developer minutes and the context the tokens of its output. A run on a state that has already passed repeats a known answer. A full or release build after a change in one module answers a question the change did not ask. Neither adds quality; both delay the result.
+A build or a test run costs the developer minutes and the context the tokens of its output. A run on a state that has already passed repeats a known answer. A full or release build after a change in one module answers a question the change did not ask. Neither adds quality; both delay the result. A heavy scenario — a large file downloaded to a device, a load run, a loop of calls on a metered account — spends what the developer pays for or has little of, to answer a question a light one answers.
 
 ## The rule
 
 - A build or a test runs only when no result is recorded, something the run reads changed since its last result, or the outside cause a failed result named changed ([Reuse](#reuse)).
-- A run answers one question: take the narrowest scope that answers it ([Build scope](#build-scope)) and the cheapest variant ([Fast variant](#fast-variant)).
+- A run answers one question: take the narrowest scope that answers it ([Build scope](#build-scope)), the cheapest variant ([Fast variant](#fast-variant)) and the light form of a scenario; a heavy run starts only on the developer's go ([Heavy runs](#heavy-runs)).
 - Each run writes a [run record](#run-record). A gate, a sign-off, a report, a `confirm` round and a delegate's claim read the record; none of them is a reason to run again.
 - A run the economy leaves out is named where it runs instead (verify, CI) or written `unobserved` with its reason ([Evidence Discipline](evidence-discipline.md)).
 
@@ -100,6 +101,36 @@ Use what the build already offers — a debug variant, a one-flavor task, a task
 
 **Checks turned off run after the last code edit.** Lint and static analysis run once on the touched modules, after the last code edit and before the review; a failure is fixed like a failing test. A fix of a review or a verify finding that edits code runs them again on the modules it touched, unless their record's [Reuse](#reuse) verdict is `reuse`. Shrinking and obfuscation run with the full build when [it runs](#when-the-full-build-runs). A check with no run is named in the verify report — on the `fix` route, its result report — with CI as its place, or `unobserved` with its reason.
 
+## Heavy runs
+
+A **heavy run** is a test or a verification run — a test, a live scenario, a script, the fixture it generates — of one of these kinds:
+
+| Kind | The run |
+|------|---------|
+| `data` | Downloads, uploads, generates, stores or processes a large volume of data: a large file, a large data set, many files |
+| `memory` | Holds a large share of the memory of the machine or the device it runs on |
+| `cpu` | Keeps the processors busy for long: a load, stress, soak or fuzzing run, a benchmark |
+| `quota` | Spends a limited resource of an account, a device or a service — storage, traffic, API calls, messages, paid usage — beyond its light form |
+
+This file fixes no number. Before the run, name the cost of each kind against the machine, the device and the account the run uses — what it moves, holds or spends, and the limit you know — and judge it. A cost you cannot judge before the run — the size of what it downloads, a limit of the account or the device you cannot rule out — makes its kind apply. A project rule in `.dev_flow/rules/` may set thresholds or add a kind; the rule wins. A build is not a heavy run: [Build scope](#build-scope) sets its width.
+
+**Light form first.** A scenario takes the smallest input, the fewest calls and the shortest run that answer its question — a small file when the question is "does the download work", one request when it is "does the call succeed". A heavier form only when the question is about the scale itself: a size limit, the resume of a large transfer, a memory ceiling, behaviour under load.
+
+**Only on the developer's go.** A heavy run the question needs never starts by default. Before it, ask the developer in the options dialog of [Interview Mode → Ask](interview-mode.md#4-ask--and-how-to-ask), naming the run (the command or the scenario), its kinds with their cost, the question it answers, and why the light form does not answer it:
+
+| Answer | Then |
+|--------|------|
+| run it | You run it — that run only |
+| I'll run it | Give the steps of [verify → Manual Verification](../phases/verify.md#manual-verification), its cost among the prerequisites, and wait for the developer's result |
+| skip | Not run: its criterion is `unobserved` — "heavy run skipped by the developer" ([Evidence Discipline](evidence-discipline.md)) |
+
+- The go covers the run it names; a repeat, after a fix too, asks again unless the go named repeats. A request of the developer that names the run is its go.
+- A suite or a test task that includes a known heavy test — its tag, its name, the run map's `heavy` column — is a heavy run: exclude that test by the runner's selector and ask for it on its own.
+- A delegate never starts a heavy run whose go its brief does not carry: it returns the run — the command, the kinds, the cost, the question, why the light form does not answer it — to its initiator, who asks.
+- Under `Autonomy: full` a heavy run with no go does not start: its criterion is `unobserved`, and the final report gives its steps for the developer.
+- A run that triggers a payment, a subscription, or billing is `money` on the [hard floor](proportionate-caution.md#hard-floor): asked there, under any `Autonomy`.
+- Write one Activity line per heavy run — the run, its kinds with their cost, the question it answers, why the light form does not answer it, and the developer's answer; the phase report names each heavy run — run on the go, run by the developer, skipped, or not started under `Autonomy: full` (with its steps for the developer).
+
 ## Run map
 
 The project's commands, so that no task works them out again: a procedural project skill `.dev_flow/skills/build/run-map.md` ([Procedural Skills](procedural-skills.md)), domain `build/` in `.dev_flow/skills/_index.yaml` with topics `build`, `test`, `run` and `applies_to: { phases: [implement, test, fix, verify] }`. It is project-specific usage, not build-tool basics ([Non-Triviality Filter](../phases/skill.md#non-triviality-filter)). One row per module:
@@ -112,12 +143,13 @@ The project's commands, so that no task works them out again: a procedural proje
 | `test` | The test command, with a placeholder for the test paths |
 | `full` | The full or release build command |
 | `off` | The checks the fast variant turns off, and where each runs |
+| `heavy` | The module's tests and scenarios that are [heavy runs](#heavy-runs), their kinds and cost, and the runner's selector that excludes them |
 | `time` | The duration of each command from the run records, with the date |
 
 Its `version_or_context_scope` names the build tool and its version.
 
 - **Read** before the first build or test run of a phase; the skills gate finds it by its phases.
-- **Write** at the [Transition Checkpoint](experience-capture.md#transition-checkpoint--the-primary-cadence), without asking, as owner `skill`: a command narrower or faster than the map holds, or the first one for a module; a newer duration replaces an older one; a command that fails on the current tree is fixed or removed.
+- **Write** at the [Transition Checkpoint](experience-capture.md#transition-checkpoint--the-primary-cadence), without asking, as owner `skill`: a command narrower or faster than the map holds, or the first one for a module; a heavy test or scenario the task met; a newer duration replaces an older one; a command that fails on the current tree is fixed or removed.
 - **Absent** → the first task that builds or tests writes it from the commands it ran; no separate pass.
 
 ## Local switches
@@ -138,14 +170,14 @@ The run records measure the process. Two [Delay watch](delivery-focus.md#delay-w
 
 | Signal | Correction now | Lesson at the Transition Checkpoint |
 |--------|----------------|--------------------------------------|
-| `wide-run` | Narrow the run by [Build scope](#build-scope) and [Fast variant](#fast-variant) | The narrow command → the run map |
+| `wide-run` | Narrow the run by [Build scope](#build-scope) and [Fast variant](#fast-variant); a scenario heavier than its question → its light form; a heavy run started with no go → stop it and delete the large files it created ([Heavy runs](#heavy-runs)) | The narrow command → the run map; a heavy test or scenario → its `heavy` column |
 | `slow-run` | Look for a faster route the build offers — a narrower task, a fast variant, a [local switch](#local-switches); found → use it | Found → the run map; changed paths mapped to commands by hand in this task and an earlier one → a `tool` of kind `operation` ([Promote](project-tools.md#promote)); a route that needs a committed change → `improvement` |
 
 **`improvement`** — a change of the project's committed build, test or CI setup that removes a measured delay: a debug variant without obfuscation, module-level tasks, a build cache, test sharding. A todo names the change, its measured cost (duration × `count`, from the records) and the expected saving; the phase report and the commit sign-off name it ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). It is built only after the developer's yes, as its own task through the pipeline.
 
 ## Boundaries
 
-- A run with a path in its reach changed that the `reuse` row does not exempt is never skipped; a run a project rule requires runs; no gate criterion and no developer checkpoint moves.
-- The scope follows the question, never the cost: a question the narrow run cannot answer gets the wider run.
-- A missing fact favours the run: a fresh session with no records runs once.
-- A [diagnosis loop](../phases/fix.md#diagnosis-optional) runs its reproduction on one state as often as the diagnosis needs — the reuse verdict and the failed-run rule do not apply to it.
+- A run with a path in its reach changed that the `reuse` row does not exempt is never skipped; a run a project rule requires runs; a heavy one of either waits for the developer's go ([Heavy runs](#heavy-runs)); no gate criterion and no developer checkpoint moves.
+- The scope follows the question, never the cost: a question the narrow run cannot answer gets the wider run — a heavy one on the developer's go ([Heavy runs](#heavy-runs)).
+- A missing fact favours the run: a fresh session with no records runs once. Not a heavy run: a cost you cannot judge makes its kind apply ([Heavy runs](#heavy-runs)).
+- A [diagnosis loop](../phases/fix.md#diagnosis-optional) runs its reproduction on one state as often as the diagnosis needs — the reuse verdict and the failed-run rule do not apply to it; a heavy reproduction still waits for the developer's go ([Heavy runs](#heavy-runs)).

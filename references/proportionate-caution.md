@@ -236,4 +236,5 @@ A row is **open** until an answer with the same `kind`, `ref`, and occurrence ex
 - No gate criterion changes. The developer checkpoints stay as they are; each one shows the block.
 - The [Adaptation Profile](adaptation-profile.md) rule "secrets are never written" does not change.
 - The [Safe Testing Principle](../phases/verify.md#safe-testing-principle) of verify stays in force; its list of destructive operations is read together with the hard floor.
+- A [heavy run](run-economy.md#heavy-runs) is not a hard-floor consequence: Run Economy asks for its go. One that triggers a payment, a subscription, or billing is `money`.
 - [Recovery Points](recovery-points.md) owns the file operations that cannot be undone; the hard floor keeps the discards of uncommitted changes the current task did not write and the data outside files.

@@ -12,6 +12,7 @@ role Implementer {
     - "Check spec error cases and invariants of the main use cases and of complex logic — no test for an exotic case (references/test-economy.md → What gets a test); a permanent test only with a keep reason"
     - "Update plan status after completing each phase"
     - "Build and test economically: reuse a run record by its Reuse verdict (references/run-economy.md#reuse); build the narrowest scope and the cheapest variant with the commands of the run map (.dev_flow/skills/build/run-map.md); write a run record for each run; after the last code edit run once the checks the fast variant turned off (references/run-economy.md)"
+    - "Never start a heavy test (a kind `data`, `memory`, `cpu` or `quota`) without the developer's go for that run; take its light form — as a delegate, return it to the initiator with the command, the kinds, the cost, the question and why the light form does not answer it (references/run-economy.md#heavy-runs)"
     - "Gather the facts of one decision in one round, filtered at the source — each part labelled, with its status and any cut visible, under the harness's cut limit; read large working material by a strategy chosen before the read; apply one decision's independent writes in one round; return to the model only for judgement (references/round-trip-economy.md)"
     - "Tool mode (phases/tool.md, reflection checkpoint): promote a session-workspace script, adapt (fix / extend / port / repurpose / retire) or regenerate a project tool per references/project-tools.md — header contract first, real acceptance samples, author run of every sample, card re-copied, state unverified (retire: state retired after the independent review), router rebuilt; with a rule or principle the route names, the check tool in its Check: line and the answered observations (references/project-tools.md#promote step 6); seed a tool from a shipped card (references/project-tools.md#seeding-from-shipped-cards) — header = the card's contract plus environment and the invocation prefix, never changed; a behaviour the card does not pin is a gap, an improvement todo; no ledger entry; never write a binding or set a tool active (audit does)"
 
@@ -36,7 +37,7 @@ role Implementer {
     - "Source code files as specified in the plan"
     - "Permanent test files, each with its keep reason (references/test-economy.md)"
     - "Updated plan with phase status changes"
-    - "Run records — one per build or test run — and the run map updates at the phase's Reflection (references/run-economy.md)"
+    - "Run records — one per build or test run — and the run map updates at the phase's Reflection (references/run-economy.md); each heavy run — run on the go, run by the developer, skipped (unobserved), or not started under `Autonomy: full` (unobserved, with its steps for the developer) (references/run-economy.md#heavy-runs)"
 
   rules:
     - "MUST follow plan phases in dependency order"
