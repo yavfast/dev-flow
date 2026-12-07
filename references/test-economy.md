@@ -9,7 +9,7 @@ Cross-cutting sub-procedure of [test](../phases/testing.md), [implement](../phas
 - A permanent test is maintained code. Create one only with a [keep reason](#keep-reasons).
 - Check every main-case criterion the change touches. A main-case criterion that is not checked is `unobserved` with its reason ([Evidence Discipline](evidence-discipline.md)). Never drop a main-case criterion to save a test.
 - No unit or mock test needs the developer's permission.
-- Run only the [task's tests](#task-test-set). The full suite runs only in [verify](../phases/verify.md) or on the developer's request.
+- Run only the [task's tests](#task-test-set) — narrow when the runner takes no test paths too ([When the runner takes no test paths](#when-the-runner-takes-no-test-paths)). The full suite runs only in [verify](../phases/verify.md) or on the developer's request.
 
 ## What gets a test
 
@@ -102,6 +102,16 @@ A golden ends with its task, like every temporary test; one that exposes complex
 
 Find `covering` from traceable IDs in tests, code↔test file pairs and imports. No source gives a test → use the tests of the same module. No module → `unobserved` "no tests found". The full suite is never `covering`.
 
+## When the runner takes no test paths
+
+The task set runs narrow when the runner takes only a directory, a package or a project too. Take the first way that works:
+
+1. **Its own selector** — a filter by name or tag, an environment variable, a configuration that lists the files.
+2. **A temporary run place** — `/tmp/{project-slug}/tasks/<task-id>/run/` ([Resource Cache](cache.md#temporary-workspace-tmp-discipline)): links to the code under test and to the task set's test files only — copies where the runner does not follow links — run by the same command. It goes with the task's transients at its closure.
+3. **Neither works** — the full suite runs only on the developer's request: ask in the options dialog of [Interview Mode → Ask](interview-mode.md#4-ask--and-how-to-ask) — run the full suite, that run · I'll run the set — its steps · skip — the criterion is `unobserved`: "no narrow run for the runner" ([Evidence Discipline](evidence-discipline.md)). Under `Autonomy: full` the full suite does not start: the criterion is `unobserved` with that reason, and the final report gives the steps. A full suite that includes a known heavy test (the run map's `heavy` column) is a heavy run: the question names its kinds and cost as [Run Economy → Heavy runs](run-economy.md#heavy-runs) asks, and the answer is its go. A delegate does not ask: it returns the case — the runner, the ways tried, the full-suite command — to its initiator, who asks.
+
+The way found goes to the run map's `test` column ([Run Economy → Run map](run-economy.md#run-map)); the next task takes it from there.
+
 ## When to run
 
 | Moment | Runs |
@@ -112,9 +122,11 @@ Find `covering` from traceable IDs in tests, code↔test file pairs and imports.
 
 A test that passed after the last change to the code it covers is not run again: its [run record](run-economy.md#reuse) answers, at a gate and a sign-off too ([Verification Economy](verification-economy.md)).
 
+**The set named before the run.** Before each test run in `implement`, `test` or `fix`, one line in the chat names the set: `Test set: <files> — <source: temp / own / traceable IDs / file pairs / imports of <modules> / the tests of the same module>`; the run record's `inputs` takes the files ([Run Economy → Run record](run-economy.md#run-record)). A command that names no test file and no selector, and does not run in the task's temporary run place, is not the task set: it runs the full suite.
+
 Never:
 
-- run the full suite in `implement`, `test` or `fix` without the developer's request;
+- run the full suite in `implement`, `test` or `fix` without the developer's request — under a runner that takes no test paths too ([When the runner takes no test paths](#when-the-runner-takes-no-test-paths));
 - run a test again when the code it covers did not change;
 - start a heavy run (a kind `data`, `memory`, `cpu` or `quota`) without the developer's go for that run ([Run Economy → Heavy runs](run-economy.md#heavy-runs));
 - delete a failing test in `implement`, `test` or `fix` to get a pass — restore it, then update the test or report the failure.

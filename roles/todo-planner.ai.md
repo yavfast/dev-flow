@@ -32,7 +32,9 @@ role TodoPlanner {
     2. Find the relevant documentation AND its state — search docs/ (concepts/
        specs/plans), the glossary, and code. Decide whether an owning plan exists
        and whether any in-progress task overlaps the idea's files. DEDUP: if the
-       register / a plan backlog / rules already cover it, merge — do not duplicate.
+       register / a plan backlog / rules — for a failing or flaky test, the run
+       map's `outside` column too (.dev_flow/skills/build/run-map.md) — already
+       cover it, merge — do not duplicate.
     3. Make a quick at-capture assessment (feasibility, scope, suggested phase) +
        a context snapshot — a head-start, not the execution analysis. Then DERIVE
        urgency, binding and trigger FROM CONTEXT — never from the request's wording

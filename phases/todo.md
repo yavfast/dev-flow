@@ -87,7 +87,7 @@ Eligibility for an agent-initiated `todo`: the problem is **not part of the curr
 
 Search `docs/` (concepts `*.concept.md`, specs `*.sp.md`, plans `*.plan.md`), `docs/_glossary.md`, and the code for what the idea touches. Reuse the [Impact Walk](../references/impact.md) to bound the radius — do not re-derive it. Also read the **state** of what it touches: is there an **active plan** for the area (and an open phase/backlog that would absorb it)? Is there an **in-progress task** whose files/area **overlap** the idea?
 
-**Dedup.** Check the existing `.dev_flow/todos/` register, plan backlogs, and `.dev_flow/rules/` for a matching item. If one exists, update/merge it instead of filing a duplicate; if it is already a known rule, do not file at all.
+**Dedup.** Check the existing `.dev_flow/todos/` register, plan backlogs, and `.dev_flow/rules/` for a matching item — for a failing or flaky test, the `outside` column of the run map too (`.dev_flow/skills/build/run-map.md`, [Run Economy → Run map](../references/run-economy.md#run-map)): a test it lists is merged into the record its row names. If one exists, update/merge it instead of filing a duplicate; if it is already a known rule, do not file at all.
 
 Output: the linked relevant docs, the owning-plan question, the overlap question, and any existing record to merge into.
 

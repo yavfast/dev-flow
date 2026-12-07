@@ -48,7 +48,7 @@ This phase covers **functional tests only** — fast, isolated checks of the cha
 | 1 | **Unit tests** | Verify individual functions/methods in isolation | After a change to the code they cover |
 | 2 | **Functional / Mock tests** | Verify behavior with mocked dependencies | When code interacts with external services or complex subsystems |
 
-**Rule:** Run only the task's tests, at the moments of [Test Economy](../references/test-economy.md#when-to-run). Do not run the full test suite — that is the job of regression testing in the Verify phase.
+**Rule:** Run only the task's tests, at the moments of [Test Economy](../references/test-economy.md#when-to-run). Do not run the full test suite without the developer's request — that is the job of regression testing in the Verify phase.
 
 ## Rules
 
@@ -69,7 +69,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 - [ ] **Activation** — both conditions met → `active`; otherwise skip directly to Review and record the skip as `unobserved` with the reason ([Activation Condition](#activation-condition))
 - [ ] **Target** — the `[target]`, or the tests determined from the current active context ([Command](#command))
 - [ ] **Plan phase's `Verify:`** — the spec Verification Criteria (`SP_XXX_05_*`) and acceptance checks the implemented plan phase's `Verify:` field names ([Testing Workflow](#testing-workflow) step 1)
-- [ ] **Run map** — `.dev_flow/skills/build/run-map.md`, read before the first build or test run of a phase: its test commands for the touched modules, or `absent` ([Run Economy → Run map](../references/run-economy.md#run-map))
+- [ ] **Run map** — `.dev_flow/skills/build/run-map.md`, read before the first build or test run of a phase: its test commands for the touched modules and the `outside` rows of every module whose tests the phase runs, or `absent` ([Run Economy → Run map](../references/run-economy.md#run-map))
 - [ ] **Recovery points** — before the first operation on each existing file the change touches: its recovery point, or the route that gives one ([Recovery Points](../references/recovery-points.md#routes))
 
 ## Context Loading
@@ -88,7 +88,7 @@ Before running tests, verify:
 - [ ] Every main-case criterion the change touches is checked; an unchecked one is `unobserved` with its reason; no test for an exotic case
 - [ ] A criterion marked `keep` has a permanent test; every other new permanent test names its keep reason
 - [ ] Trivial checks leave no permanent test
-- [ ] Only the task's tests are run (unit + mock) — never the full suite
+- [ ] Only the task's tests are run (unit + mock) — never the full suite without the developer's request
 
 ## Testing Workflow
 
@@ -102,13 +102,21 @@ Before running tests, verify:
    (../references/test-economy.md#choosing-the-form): a permanent test only with
    a keep reason, a main case without one as a temporary test or another
    check; no permission needed
-4. Run the task test set once (unit + mock) — never the full suite; a test
-   whose run record answers is not run again, and each run writes its record
+4. Run the task test set once (unit + mock) — never the full suite without
+   the developer's request; a test whose run record answers is not run
+   again, and each run writes its record
    (Run Economy: ../references/run-economy.md); a heavy test (a kind `data`,
    `memory`, `cpu` or `quota`) runs only on the developer's go for that run
-   (Run Economy → Heavy runs)
+   (Run Economy → Heavy runs); a `Test set:` line names the set before the
+   run, narrow under a runner that takes no test paths too (Test Economy →
+   When the runner takes no test paths); a test the run map's `outside`
+   column lists runs after its check (Run Economy → A test with an outside
+   cause)
 5. If any test fails:
-   a. Analyze the failure — a code bug, a test bug, or a spec problem?
+   a. Analyze the failure — a code bug, a test bug, or a spec problem? A
+      known failure of a test the run map's `outside` column lists is none of
+      them: cite the column's record; the test runs again once its check
+      passes (Run Economy → A test with an outside cause)
    b. Code or test bug → fix the root cause (code must satisfy the spec,
       not the other way around)
    c. Spec problem — two defensible readings of a contract, a case the
@@ -163,6 +171,8 @@ Before the review starts, verify:
 
 A passing run record of the current state satisfies these criteria; it needs no new run ([Run Economy](../references/run-economy.md#reuse)).
 
+A test the run map's `outside` column lists whose known failure stands while its check still fails: the gate asks the developer — wait for the check · I'll run it · skip, `unobserved` "outside cause: <the value> past <the threshold>"; under `Autonomy: full` `unobserved` with its steps in the final report ([Run Economy → A test with an outside cause](../references/run-economy.md#a-test-with-an-outside-cause)).
+
 ## Reflection
 
 At the phase boundary, run the [Transition Checkpoint](../references/experience-capture.md): if writing tests surfaced a recurring assertion/mocking pattern or a coverage gap worth a convention, write a testing rule (`.dev_flow/rules/testing.md`) — a `mechanical` class goes to a `check` tool instead, a `mixed` one to both ([Checkability rung](../references/experience-capture.md#checkability-rung)); if it produced a non-trivial fixture/harness technique, write/update a skill — never a fact about the developer or the machine, which belongs to `.dev_flow/profile/` under its consent regime ([Adaptation Profile](../references/adaptation-profile.md)). Auto-apply through the structural [rule](rule.md)/[skill](skill.md) gate — no permission prompt; never auto-write a `must` (route those + contradictions to independent review); every write is visible in the commit diff. Update the run map by [Run Economy → Run map](../references/run-economy.md#run-map). A lesson an existing rule, skill, or tool already covers appends a `recurred` or `exercised` observation to that artifact's ledger entry instead of a new write — a hand-rolled check a covering tool covers records a [bypass](../references/project-tools.md#use-accounting) in place of `recurred`, unless one is already recorded for this check (by a failed run or an earlier rung) — never a second ([Experience Capture](../references/experience-capture.md#applying-experience--auto-apply-through-structural-gates)). An `owner_kind: rule` entry that received a `recurred` in this task and now has two or more `recurred` dated after its newest `answered` (all of them while it has none) is named in the phase report, once per rule per task (`Remedy not holding`) ([Experience Capture](../references/experience-capture.md#applying-experience--auto-apply-through-structural-gates)). A gap escalated to a specification is routed by [Sweep gaps](../references/experience-capture.md#sweep-gaps). See **[Experience Capture](../references/experience-capture.md)**.
@@ -175,7 +185,7 @@ At the phase boundary, run the [Transition Checkpoint](../references/experience-
 - Modifying the spec to match failing code instead of fixing the code (a genuine spec defect goes through [Upstream Escalation](../references/escalation.md), not a silent edit)
 - Introducing a new test framework when the project already has one
 - Writing tests without traceable ID references
-- Running the full test suite outside Verify, or a test again when the code it covers did not change — at a gate, a sign-off or after a subagent's report too ([Run Economy](../references/run-economy.md#reuse))
+- Running the full test suite outside Verify without the developer's request, or a test again when the code it covers did not change — at a gate, a sign-off or after a subagent's report too ([Run Economy](../references/run-economy.md#reuse))
 - Running integration/live tests in this phase (those belong in Verify)
 - Starting a heavy test without the developer's go for that run, or a heavy one where its light form answers ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs))
 - Asking permission for a unit or mock test

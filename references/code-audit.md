@@ -153,7 +153,7 @@ Complexity- and resource-usage heuristics (measure where a profiler exists; othe
 
 - **Untested paths** — `complex` logic ([Test Economy](test-economy.md#logic-class)) with no covering test. A trivial path without a test is not a finding.
 - **Missing `keep` tests** — a spec Verification Criterion marked `keep` with no permanent test.
-- **Flaky patterns** — time/order/network dependence, shared mutable fixtures, non-determinism.
+- **Flaky patterns** — time/order/network dependence, shared mutable fixtures, non-determinism. A test the run map's `outside` column lists for that dependence is no finding: cite its row ([Run Economy → A test with an outside cause](run-economy.md#a-test-with-an-outside-cause)).
 - Finding types: `untested-path`, `missing-keep-test`, `flaky-pattern`.
 
 ### Menu / domain lens checklists (stubs — extend per project)

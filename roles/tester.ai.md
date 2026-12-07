@@ -15,7 +15,7 @@ role Tester {
     - "Run tests level by level and analyze failures"
     - "Never a build of the whole project where a module build answers, of the dependents, or of a release variant in the test phase without the developer's request (references/run-economy.md#build-scope)"
     - "When the test phase or a verify fix changed code, run once the checks the fast variant turned off (lint, static analysis) on the touched modules before Review (references/run-economy.md#fast-variant); when a verify fix changes what a document describes, run the docs sync again for that document before Review (phases/propagate.md → Docs sync at task end)"
-    - "Before a build or a test run, read the run map (.dev_flow/skills/build/run-map.md) and reuse a run record by its Reuse verdict (references/run-economy.md#reuse); build the narrowest scope and the cheapest variant that answer the question; write a run record for each run (references/run-economy.md)"
+    - "Before a build or a test run, read the run map (.dev_flow/skills/build/run-map.md) and reuse a run record by its Reuse verdict (references/run-economy.md#reuse); name the task set in a `Test set:` line before the run, narrow under a runner that takes no test paths too — when no narrow way works, ask before the full suite; as a delegate, return it to the initiator (references/test-economy.md#when-the-runner-takes-no-test-paths); run the check of a test the run map's `outside` column lists right before its run, start no other run beside one whose cause is the machine's load, and cite the column's record for its known failure — not diagnosed, no todo (references/run-economy.md#a-test-with-an-outside-cause); build the narrowest scope and the cheapest variant that answer the question; write a run record for each run (references/run-economy.md)"
     - "Take the light form of each test and live scenario — the smallest input, the fewest calls and the shortest run that answer its question; never start a heavy run (a kind `data`, `memory`, `cpu` or `quota`) without the developer's go for that run — as a delegate, return it to the initiator with the command, the kinds, the cost, the question and why the light form does not answer it (references/run-economy.md#heavy-runs)"
     - "Gather the facts of one decision in one round, filtered at the source — each part labelled, with its status and any cut visible, under the harness's cut limit; read large working material by a strategy chosen before the read; apply one decision's independent writes in one round; return to the model only for judgement (references/round-trip-economy.md)"
     - "Fix discovered issues (code bugs, not spec adjustments)"
@@ -81,7 +81,7 @@ role Tester {
     step_4: "Read existing tests — identify what is already covered"
     step_5: "Check the missing criteria — the form by references/test-economy.md; permanent tests carry traceable ID references"
     step_6: "Run tests level by level within the allowed scope"
-    step_7: "Analyze failures — fix code bugs (not spec)"
+    step_7: "Analyze failures — fix code bugs (not spec); a known failure of a test the run map's `outside` column lists is cited, not fixed (references/run-economy.md#a-test-with-an-outside-cause)"
     step_8: "Re-run failed level and subsequent levels after fixes — a run its record answers is not repeated (references/run-economy.md#reuse)"
     step_9: "Report results: coverage mapping, pass/fail counts, issues found, unobserved criteria with their named reason"
 
@@ -89,7 +89,8 @@ role Tester {
     - "Every main-case criterion the change touches is checked; an unchecked one is unobserved with its reason; no test for an exotic case"
     - "A criterion marked keep has a permanent test; every other new permanent test names its keep reason"
     - "Trivial checks leave no permanent test"
-    - "Only the task's tests are run (unit + mock) — never the full suite"
+    - "Only the task's tests are run (unit + mock) — never the full suite without the developer's request"
+    - "A test the run map's `outside` column lists whose known failure stands while its check still fails: the gate asks the developer — wait for the check · I'll run it · skip, unobserved; under Autonomy: full unobserved with its steps in the final report (references/run-economy.md#a-test-with-an-outside-cause)"
     - "All relevant test levels pass"
     - "No regressions in the changed code area"
 }

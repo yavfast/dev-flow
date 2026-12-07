@@ -7,11 +7,11 @@ Cross-cutting sub-procedure of [implement](../phases/implement.md), [test](../ph
 - [Why this exists](#why-this-exists) — a run on an unchanged state repeats a known answer; a full build answers a question nobody asked
 - [The rule](#the-rule) — once per state, the narrowest scope, the cheapest variant, a record read in place of a run, the light form of a scenario, a heavy run only on the developer's go
 - [Run record](#run-record) — what each run writes to the session working memory
-- [Reuse](#reuse) — when a record answers in place of a run; gates, sign-offs and delegates read it; a failure is not re-run on the same state
+- [Reuse](#reuse) — when a record answers in place of a run; gates, sign-offs and delegates read it; a failure is not re-run on the same state; a test with an outside cause runs after its check, and its known failure is cited, not diagnosed
 - [Build scope](#build-scope) — the question picks the build; when the full or release build runs
 - [Fast variant](#fast-variant) — what a test or debug build turns off, and where those checks run
 - [Heavy runs](#heavy-runs) — a run that spends much data, memory, CPU or a limited quota beyond the light form: its light form first, a heavy run only on the developer's go
-- [Run map](#run-map) — the project's commands per module, a procedural project skill
+- [Run map](#run-map) — the project's commands per module, its heavy tests and its tests with an outside cause, a procedural project skill
 - [Local switches](#local-switches) — speed switches the agent turns on without asking, and what is not one
 - [Process improvement](#process-improvement) — a wide or slow run becomes a run-map line, a tool, or an `improvement` for the developer
 - [Boundaries](#boundaries) — what the economy never skips
@@ -29,7 +29,7 @@ A build or a test run costs the developer minutes and the context the tokens of 
 
 ## Run record
 
-One row per run key in the `runs` file of the [session working memory](cache.md#session-working-memory-l1), replaced by key — one JSON object per line, the fields below as its keys (`result` as `{exit, passed, failed, cause}`, `null` for what does not apply), so a tool reads it without guessing; a line that does not parse is reported, the other lines still read:
+One row per run key in the `runs` file of the [session working memory](cache.md#session-working-memory-l1), replaced by key — one JSON object per line, the fields below as its keys (`result` as `{exit, passed, failed, cause, check}`, `null` for what does not apply), so a tool reads it without guessing; a line that does not parse is reported, the other lines still read:
 
 | Field | Holds |
 |-------|-------|
@@ -37,7 +37,7 @@ One row per run key in the `runs` file of the [session working memory](cache.md#
 | `inputs` | The paths the run reads: the module directories it builds or tests and the modules they depend on, the build files and build logic of the root and of those modules (settings, version catalogs, `buildSrc`, included builds), the test files it runs |
 | `state` | The working-tree snapshot taken right before the run — the tree hash of [Incremental round scope](review-convergence.md#incremental-round-scope) |
 | `variant` | `type-check` / `debug` / `release`; the switches that turned checks off; the [local switches](#local-switches) on; the toolchain version |
-| `result` | The exit code; for tests, the counts passed and failed; for a failure whose log names a cause outside the inputs — a device or a service down, the network, a local switch — that cause |
+| `result` | The exit code; for tests, the counts passed and failed; for a failure whose log names a cause outside the inputs — a device or a service down, the network, a local switch — that cause; for a run of a test the run map's `outside` column lists, the value its check measured right before the run, in `check`; copied into `cause` only past the threshold ([A test with an outside cause](#a-test-with-an-outside-cause)) |
 | `duration` | Wall time |
 | `count` | How many times this key ran in the session; carried over when the row is replaced |
 | `log` | The full output, in `/tmp/{project-slug}/logs/` ([Resource Cache](cache.md)) |
@@ -51,15 +51,26 @@ Before a build or a test run, take a snapshot and look up the record of the same
 | Verdict | True when | Action |
 |---------|-----------|--------|
 | `reuse` | The record passed, nothing in the `run` row below holds, and every path `git diff --name-only <record state> <snapshot>` lists lies outside the run's reach — in a module the run neither builds, tests nor depends on, and outside the root build logic — or holds no executable code: comments, docs, formatting ([When to run](test-economy.md#when-to-run)). The no-executable-code exemption holds only for a compile or a test run, whose result cannot depend on them; any other run (lint, formatting, static analysis, documentation generation) reuses only when no path in its reach changed. A path neither placed outside the reach nor exempted counts as a change | Do not run; cite the record — key, state, log |
-| `known-failure` | The record failed and nothing in the `run` row holds | Do not run; the failure stands — fix it; a failure suspected flaky goes to the [diagnosis loop](../phases/fix.md#diagnosis-optional) (see [Boundaries](#boundaries)) |
-| `run` | No record; a path in the run's reach changed that the `reuse` row does not exempt; a git-ignored or out-of-tree file the run reads, an environment variable, a local switch or the toolchain changed since the record — the snapshot does not hold them; or the outside cause a failed record names changed | Run; write the record |
+| `known-failure` | The record failed and nothing in the `run` row holds | Do not run; the failure stands — fix it; a failed test the run map's `outside` column lists, its check past the threshold as the record's `check` names it, is a known failure: cite the column's record — no diagnosis, no todo; every other failed test of the record stands ([A test with an outside cause](#a-test-with-an-outside-cause)); a failure suspected flaky goes to the [diagnosis loop](../phases/fix.md#diagnosis-optional) (see [Boundaries](#boundaries)) |
+| `run` | No record; a path in the run's reach changed that the `reuse` row does not exempt; a git-ignored or out-of-tree file the run reads, an environment variable, a local switch or the toolchain changed since the record — the snapshot does not hold them; or the outside cause a failed record names changed — a measured one when its check now passes | Run; write the record |
 | `undeterminable` | No git, or the snapshot fails | Run — absence of a fact favours the run ([Verification Economy](verification-economy.md#the-rule)) |
 
 A passing record of a wider run on the same state — the module's whole test task, the full suite — answers a narrower one too.
 
 **Where a record answers in place of a run.** The gate criteria that tests pass ([Test -> Review](../phases/testing.md#gate-check-test---review), [Verify -> Commit](../phases/verify.md#gate-check-verify---commit)), the D5 discriminator of a `confirm` round ([Verification Economy](verification-economy.md#discriminator--re-verifying-a-known-fix)), the phase reports and the commit sign-off read the passing record whose verdict for the current state is `reuse`. A delegate's claim is checked against its record — its `state` equals the initiator's snapshot and its `log` shows the exit — never by a run of the initiator's own.
 
-**A failed run is not repeated on the same state** — unless the cause outside the inputs its record names changed since. A result that changes with no change of its inputs or of such a cause is a flaky test or build: report it and file a [todo](../phases/todo.md); never re-run until green.
+**A failed run is not repeated on the same state** — unless the cause outside the inputs its record names changed since. A result that changes with no change of its inputs or of such a cause is a flaky test or build: report it and file a [todo](../phases/todo.md); never re-run until green. Before you call a failure flaky, diagnose it or file a todo for it, read the run map's `outside` column: a test it lists for the cause its record names is a known failure — cite the column's record, file nothing again. For a test the column does not list, the machine's load is no cause: the failure stands — fix it or diagnose it; a cause the diagnosis measures goes to the column ([Run map](#run-map)).
+
+### A test with an outside cause
+
+A test the run map's `outside` column lists has a result that depends on a cause outside its inputs — the machine's load, the network, a device or a service:
+
+- **Check first.** Right before its run, run the column's check and write the value into the run record's `result` as `check`. Past the threshold, that value is the cause of a failure of the test: it goes into `cause` too.
+- **No run beside it.** While a test whose cause is the machine's load runs, start no other run of your own or of a delegate you start — a type-check, a build, another test run.
+- **Run, then cite.** A check past the threshold does not stop the run. A failure of a listed test with its check past the threshold is a known failure: not flaky, not diagnosed, no todo — cite the column's record. The failed listed tests run again on their own once their check passes — the `run` verdict.
+- **The gate asks.** A gate that needs their result while the check still fails asks the developer in the options dialog of [Interview Mode → Ask](interview-mode.md#4-ask--and-how-to-ask): wait for the check · I'll run it — the steps of [verify → Manual Verification](../phases/verify.md#manual-verification) · skip — the criterion is `unobserved`: "outside cause: <the value> past <the threshold>" ([Evidence Discipline](evidence-discipline.md)). Under `Autonomy: full` it is `unobserved` with that reason, and the final report gives the steps.
+- A failure of a listed test with its check under the threshold is an ordinary failure: fix it, or report it as flaky by the rule above.
+- A task whose request is that test or the record its row names diagnoses its failure like any other: the citing above does not apply to it.
 
 ## Build scope
 
@@ -140,16 +151,18 @@ The project's commands, so that no task works them out again: a procedural proje
 | `module` | Its path |
 | `check` | The compile or type-check command |
 | `build` | The narrow build command, with the fast-variant switches |
-| `test` | The test command, with a placeholder for the test paths |
+| `test` | The command that runs given test files, with a placeholder for them; for a runner that takes no test paths, the recipe that narrows it — its selector, or the temporary run place ([When the runner takes no test paths](test-economy.md#when-the-runner-takes-no-test-paths)) |
+| `suite` | The full suite command — in verify, or on the developer's request ([When to run](test-economy.md#when-to-run)) |
 | `full` | The full or release build command |
 | `off` | The checks the fast variant turns off, and where each runs |
 | `heavy` | The module's tests and scenarios that are [heavy runs](#heavy-runs), their kinds and cost, and the runner's selector that excludes them |
+| `outside` | The module's tests whose result depends on a cause outside the inputs — the machine's load, the network, a device or a service: the cause, the command that checks it and the threshold past which the tests fail, and the todo or plan backlog item that tracks them ([A test with an outside cause](#a-test-with-an-outside-cause)) |
 | `time` | The duration of each command from the run records, with the date |
 
 Its `version_or_context_scope` names the build tool and its version.
 
-- **Read** before the first build or test run of a phase; the skills gate finds it by its phases.
-- **Write** at the [Transition Checkpoint](experience-capture.md#transition-checkpoint--the-primary-cadence), without asking, as owner `skill`: a command narrower or faster than the map holds, or the first one for a module; a heavy test or scenario the task met; a newer duration replaces an older one; a command that fails on the current tree is fixed or removed.
+- **Read** before the first build or test run of a phase — its `outside` rows for every module whose tests the run includes too; the skills gate finds it by its phases.
+- **Write** at the [Transition Checkpoint](experience-capture.md#transition-checkpoint--the-primary-cadence), without asking, as owner `skill`: a command narrower or faster than the map holds, or the first one for a module — a recipe that narrows a runner that takes no test paths too; a heavy test or scenario the task met; a test whose outside cause the task measured — failed with its check past the threshold and passed with it under, on one state — with both values and the record that tracks it: the one the todo Dedup finds, else a todo filed then and named in the phase report ([todo](../phases/todo.md)); a newer duration replaces an older one; a command that fails on the current tree is fixed or removed.
 - **Absent** → the first task that builds or tests writes it from the commands it ran; no separate pass.
 
 ## Local switches
@@ -180,4 +193,4 @@ The run records measure the process. Two [Delay watch](delivery-focus.md#delay-w
 - A run with a path in its reach changed that the `reuse` row does not exempt is never skipped; a run a project rule requires runs; a heavy one of either waits for the developer's go ([Heavy runs](#heavy-runs)); no gate criterion and no developer checkpoint moves.
 - The scope follows the question, never the cost: a question the narrow run cannot answer gets the wider run — a heavy one on the developer's go ([Heavy runs](#heavy-runs)).
 - A missing fact favours the run: a fresh session with no records runs once. Not a heavy run: a cost you cannot judge makes its kind apply ([Heavy runs](#heavy-runs)).
-- A [diagnosis loop](../phases/fix.md#diagnosis-optional) runs its reproduction on one state as often as the diagnosis needs — the reuse verdict and the failed-run rule do not apply to it; a heavy reproduction still waits for the developer's go ([Heavy runs](#heavy-runs)).
+- A [diagnosis loop](../phases/fix.md#diagnosis-optional) runs its reproduction on one state as often as the diagnosis needs — the reuse verdict and the failed-run rule do not apply to it; a heavy reproduction still waits for the developer's go ([Heavy runs](#heavy-runs)); a known failure of a test the `outside` column lists does not enter it — unless the task's request is that test or the record its row names: then its failure is diagnosed like any other ([A test with an outside cause](#a-test-with-an-outside-cause)).
