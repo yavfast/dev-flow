@@ -104,20 +104,38 @@ One line of work, one runner: while a delegate runs, doing its work in parallel 
 
 The spawning mechanics live in the [Subtask phase](../phases/subtask.md): formulate the brief, spawn the subagent (picking type and model), and take back the conclusion. For a focus delegation the brief is a narrow step description; for a task delegation it is "keys, not content" — task + role + context hints, and the subagent assembles the rest. Use delegation not only as the explicit `/dev-flow subtask` command but as a *reflex* during implement / fix / verify — the moment a step is about to dump noise into the main context, delegate it.
 
-**The brief names the role by path.** The brief of a subagent that edits code, reviews, tests, researches, or runs a phase opens with `Skill root: <absolute path of the skill>` — taken from the `Base directory for this skill` line of the loaded skill — and `Read first: <role file> — blocks: <names>`. The role file of each launch step: [SKILL.md → Subagents](../SKILL.md#subagents); a path there is relative to the skill root. No blocks named → the subagent reads the whole file. A project overlay listed in `.dev_flow/roles/_index.yaml` is added after the base role; its path is relative to the project root. Several files in the line are separated by `; `. A phase with a role style adds the `Role style:` line after `Read first:` ([Role Styles → Subagents](role-styles.md#subagents)); a pre-commit reviewer's brief adds the `Review level:` line after it ([review](../phases/review.md#pre-commit-review-procedure)). A subagent that only searches, reads, or counts gets none of these lines. A run supervised at `record` or `watched` adds `Skill root:` (even without a role) and its `Run:`, `Progress:`, `Inbox:` and `Duties:` lines, and a run that executes shell commands beyond a read-only search its `## Run bounds` block ([Supervising a Delegate → The brief](supervision.md#the-brief)).
+**The brief names the role by path.** The brief of a subagent that edits code, reviews, tests, researches, or runs a phase opens with `Skill root: <absolute path of the skill>` — taken from the `Base directory for this skill` line of the loaded skill — and `Read first: <role file> — blocks: <names>`. The role file of each launch step: [SKILL.md → Subagents](../SKILL.md#subagents); a path there is relative to the skill root. No blocks named → the subagent reads the whole file. A project overlay listed in `.dev_flow/roles/_index.yaml` is added after the base role; its path is relative to the project root. Several files in the line are separated by `; `. A phase with a role style adds the `Role style:` line after `Read first:` ([Role Styles → Subagents](role-styles.md#subagents)); a pre-commit reviewer's brief adds the `Review level:` line after it and names its rules by the `Rules:` line ([review](../phases/review.md#pre-commit-review-procedure)). A subagent that only searches, reads, or counts gets none of these lines. A run supervised at `record` or `watched` adds `Skill root:` (even without a role) and its `Run:`, `Progress:`, `Inbox:` and `Duties:` lines, and a run that executes shell commands beyond a read-only search its `## Run bounds` block ([Supervising a Delegate → The brief](supervision.md#the-brief)).
 
-**Every brief carries the session's facts it needs.** A subagent that runs shell commands — a search-only one included — gets `Shell: <name>[ — <notes>]`: the shell its commands run in, from the profile's `system/shell` entry with the notes it records, else from the session's environment. A subagent that reads files or runs commands gets `Cut limit: <N> <unit>` once a cut has shown the session's limit ([Round-Trip Economy → Volume](round-trip-economy.md#volume)); before that, the line is absent. The subagent writes its commands for that shell — under zsh an unquoted variable is not split (`${=var}`) and a glob that matches nothing is an error (quote it) — and keeps each part of its rounds under the limit from its first round; without the line, the first cut it sees sets the limit. The line carries the initiator's limit, and a subagent's harness may cut sooner: a cut of its own below that number sets the lower limit for the rest of its run. A subagent the brief has edit, move, rewrite or delete existing files gets `Recovery points: <path> · <point>[; …]`: each [recovery point](recovery-points.md) the initiator already made for those files — `backup <store path>` with its manifest line, or `vcs`; the line is absent when the initiator made none. The subagent takes a point only for a file the line does not cover, and never searches the backup store to square its own write with the recovery-point check. `Shell:` and `Cut limit:` are facts of the session, not of a role: they reach a subagent that gets no `Skill root:` or `Read first:` line too.
+**Every brief carries the session's facts it needs.** A subagent that runs shell commands — a search-only one included — gets `Shell: <name>[ — <notes>]`: the shell its commands run in, from the profile's `system/shell` entry with the notes it records, else from the session's environment. A subagent that reads files or runs commands gets `Cut limit: <N> <unit>` once the session knows its limit — from a cut it has seen, a cut a delegate's `Friction:` item reports with the size the harness returned, or the project profile's entry for the harness or mod that cuts results ([Round-Trip Economy → Volume](round-trip-economy.md#volume)); before that, the line is absent. The subagent writes its commands for that shell — under zsh an unquoted variable is not split (`${=var}`) and a glob that matches nothing is an error (quote it) — and keeps each part of its rounds under the limit from its first round; without the line, the first cut it sees sets the limit. The line carries the initiator's limit, and a subagent's harness may cut sooner: a cut of its own below that number sets the lower limit for the rest of its run. A subagent the brief has edit, move, rewrite or delete existing files gets `Recovery points: <path> · <point>[; …]`: each [recovery point](recovery-points.md) the initiator already made for those files — `backup <store path>` with its manifest line, or `vcs`; the line is absent when the initiator made none. The subagent takes a point only for a file the line does not cover, and never searches the backup store to square its own write with the recovery-point check. `Shell:` and `Cut limit:` are facts of the session, not of a role: they reach a subagent that gets no `Skill root:` or `Read first:` line too.
+
+**A brief with a `Read first:` line carries the read request**, before the friction line, in these words:
+
+```
+Read your role files in parts under the cut limit (the Cut limit line; without it, none
+until the first cut you see). First round, one call per file: its whole text when the Read
+first line names none of its blocks and the file is under the limit; else its block heads —
+the lines that start with two spaces, a key and a colon — with their line numbers and each
+block's size (a block runs from its head to the line before the next head). Next round, all
+together: the blocks the line names (none named: every block of a file the first round did
+not print whole), each part under the limit as the read returns it, line numbers included —
+a block above it as two ranges or more, cut at a step or a list item. A file with no block
+heads: its headings with their line numbers and sizes in the first round, its parts in the
+next, cut at a heading or a paragraph.
+```
+
+The search costs the subagent one small round, only where the line names blocks or a file is above the limit; the ranges come from the file it reads, so nothing in the brief or in the file goes stale ([Round-Trip Economy → Large sources](round-trip-economy.md#large-sources)).
 
 **Every brief asks for the friction line**, in these words:
 
 ```
 End your report with `Friction:` — one item per case, with its cause: a file or fact you
 found only by the third search, or not at all; a returned result the harness cut or saved
-aside; a decision whose facts took more rounds than their dependencies needed; a result you
-took for an answer that turned out to be a failure, a cut, or an answer to another question;
-information behind access you did not have; a fact this brief should have carried; a
-defect of a skill, plugin, tool or script you went around — the artifact, what you asked
-of it, what happened with a short excerpt, the way around.
+aside, with the size it returned and the size it cut or set aside; a decision whose facts
+took more rounds than their dependencies needed; a result you took for an answer that
+turned out to be a failure, a cut, or an answer to another question; information behind
+access you did not have; a fact this brief should have carried; a defect of a skill,
+plugin, tool or script you went around — the artifact, what you asked of it, what happened
+with a short excerpt, the way around.
 None → `Friction: none`.
 ```
 

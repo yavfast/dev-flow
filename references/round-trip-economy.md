@@ -10,7 +10,7 @@ Cross-cutting rule for every role that calls tools: the main agent in every phas
 - [Boundaries](#boundaries) — what the rule never merges, cancels or decides
 - [Decidable results](#decidable-results) — each part labelled, with its status; "none" only after a clean exit; a cut shown as N of M
 - [Volume](#volume) — each part under the harness's cut limit; files read whole go as separate reads, never concatenated
-- [Large sources](#large-sources) — standing context whole; large working material by a strategy named before the read
+- [Large sources](#large-sources) — standing context whole, above the cut limit in parts of one round; large working material by a strategy named before the read
 - [Apply round](#apply-round) — the independent writes of one decision together, the check of their effect in the same round
 - [Fan-out](#fan-out) — the Delay watch signal that keeps the rule
 - [Misread](#misread) — the Delay watch signal for a failure or a cut taken for an answer
@@ -76,7 +76,7 @@ An unusable part answers nothing: its fact is `?`, and the decision that needs i
 - Each returned part stays under the cut limit; the skill names no number — the limit depends on the harness.
 - Several files, each read whole, go as separate reads of one round, one part each — never concatenated into one output.
 - A part of unknown size that may be large is bounded and carries its cut mark; the rest stays in a file in the session workspace, returned by path, and is read by range in a later round only when the decision lacks it.
-- The limit a cut has shown is kept in the session's working memory ([Resource Cache](cache.md#session-working-memory-l1)) for the rest of the session; later parts are sized under it.
+- The limit a cut has shown is kept in the session's working memory ([Resource Cache](cache.md#session-working-memory-l1)) for the rest of the session; later parts are sized under it. A cut a delegate's `Friction:` item reports with the size the harness returned is one the session has seen, that returned size its limit; the size of a result cut or set aside only bounds the limit from above and sets no limit alone. A harness that cuts only a subagent's results may never show the main agent a cut: the project profile's entry for the harness or mod that cuts ([Adaptation Profile](adaptation-profile.md)) gives the limit from the session's start. The smallest known value holds.
 - A cut or a set-aside result stays the `costly-call` signal ([Delivery Focus → Delay watch](delivery-focus.md#delay-watch)).
 
 ## Large sources
@@ -85,7 +85,7 @@ A source is **large** when it is above the cut limit, or of unknown size that ma
 
 | Material | What it is | Read |
 |----------|-----------|------|
-| Standing context | What the whole task or phase follows and the task does not change: the skill's text, the phase file, the rule bodies and skills the gate loaded, the task file | Whole, by its own read rules; whether to read it again is [Verification Economy](verification-economy.md)'s call |
+| Standing context | What the whole task or phase follows and the task does not change: the skill's text, the phase file, the rule bodies and skills the gate loaded, the task file | Whole, by its own read rules — above the cut limit in parts of one round (below); whether to read it again is [Verification Economy](verification-economy.md)'s call |
 | Working material | What the task changes or what changes during it, and a large source one fact is wanted from: code to be edited, logs, run output, data, generated files, a large document | Not whole when large — by a strategy |
 
 | Strategy | When |
@@ -99,6 +99,7 @@ A source is **large** when it is above the cut limit, or of unknown size that ma
 - An edit reads the range it changes and what that range depends on; a file is read whole only when its whole content changes or a review judges the whole file. After the edit the earlier copy of the range is stale: only the changed range is read again, and only when the next action needs it.
 - The strategy is named with the decision and its facts, before the round — never after the first cut; nothing records it.
 - Why not whole: material that changes leaves stale copies in the context, and everything in the context is read again by every later model round-trip.
+- Standing context above the cut limit is read whole all the same, as range parts of one round: cut at its own boundaries — a section by its heading, a role block, a rule category — and a part still above the limit cut again at a step or a list item; each part under the limit as the read returns it, line numbers included. When the ranges are not known, one search of those boundaries with their line numbers and sizes comes first. Never one read the harness cuts. A delegate whose brief names role blocks reads those blocks only ([Delegation for Focus → How](delegation.md#how), the read request).
 - No strategy narrows a read a gate or a checklist requires ([Boundaries](#boundaries)).
 
 ## Apply round
@@ -161,6 +162,6 @@ A fact never passes a criterion alone: `sections` with no missing h2 does not an
 - The roles `implementer`, `tester`, `reviewer`, `researcher`, `subtask-executor` — one pointer line each.
 - [Delegation for Focus → The habit](delegation.md#the-habit-that-makes-it-pay-off) — filtering at the source as the general case of "conclusion, not the dump".
 - [Delivery Focus → Delay watch](delivery-focus.md#delay-watch) — the `fan-out` and `misread` rows; [A delegate's run](delivery-focus.md#a-delegates-run) names both.
-- [Delegation for Focus → How](delegation.md#how) — the friction request's cases for rounds and for a result taken for an answer.
+- [Delegation for Focus → How](delegation.md#how) — the friction request's cases for rounds and for a result taken for an answer; the read request, by which a delegate reads its role files in parts of one round; the `Cut limit:` line's sources.
 - [Application Enforcement](application-enforcement.md#the-discipline-activate--mark--act--check--escalate) — an action burst is counted in gathering rounds.
 - [SKILL.md → Files](../SKILL.md#files) — References, Checking group.
