@@ -56,7 +56,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 1. Read `.dev_flow/active_context.md` (the dashboard) if it exists. Identify which task this request relates to:
    - User said "continue" → resume the most recently updated active task that already lists your session in `Contributors`. If only one active task exists, resume it.
    - User described a specific item → match against active task titles/IDs.
-   - No match → this is a new task; a new `tasks/task_<ID>.md` is created before Step 4 routes into the first phase (fields: Step 6), and the [upstream look](status.md#upstream-look) runs before Step 4 routes into the first design or code step.
+   - No match → this is a new task; a new `tasks/task_<ID>.md` is created before Step 4 routes into the first phase (fields: Step 6), and the [upstream look](status.md#upstream-look) runs before Step 4 routes into the first design or code step, then the [project primer](status.md#project-primer).
    - The dashboard shows an open outcome check whose trigger is due → offer to reconcile it ([Outcome check](../references/task-intent.md#outcome-check)); run it on the developer's yes, then continue with the request.
 
 2. For the chosen task (continuation), read its file `.dev_flow/tasks/task_<ID>.md`:

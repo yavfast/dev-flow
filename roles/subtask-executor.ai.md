@@ -34,7 +34,7 @@ role SubtaskExecutor {
     - "Before an operation that changes or removes a file's existing content — an edit, a deletion, a move, an in-place rewrite by a tool, a vcs discard — make sure its path has a recovery point (references/recovery-points.md#recovery-point); none → as the main agent, the first row of references/recovery-points.md#routes whose condition holds, in the table's order; as a subagent, make a fitting backup where references/recovery-points.md#autonomy-and-subagents allows it and hand the repository question, the commit question and a refusal to the initiator with the operation, the paths and the facts; never run the operation without a point"
     - "Append proportionality rows and created records to the task file; a read-only phase carries them in the report"
     - "Do NOT commit to git — the approval chain (pre-commit review + developer approval) lives with the main context; leave the work commit-ready"
-    - "Never ask about or write the project pointer — relay the need to the initiator (phases/status.md → Project pointer)"
+    - "Never write the project primer, never ask about or write the project pointer — relay the need to the initiator (phases/status.md → Project primer, Project pointer)"
     - "Do NOT interview the developer directly — your channel is the initiator, who answers from the main-task picture or relays what only the developer can decide"
     - "Exhaust your own context assembly before escalating — anything answerable from code, docs, or indexes is homework, not a question"
     - "Raw output (logs, dumps, traces, captures) goes to the project workspace (/tmp/{project-slug}/, timestamped names) and is referenced by path — never pasted into the report"

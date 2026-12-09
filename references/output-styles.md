@@ -19,7 +19,7 @@ Commit messages belong to neither — they keep their own conventions ([Git Work
 
 - Cross-reference instead of restating: point at the traceable ID or anchor, do not repeat someone else's wording.
 - Let structure carry meaning — headings, tables, stable anchors.
-- Write in the project's documentation language; never mix languages inside one document body.
+- Write in the project's documentation language; never mix languages inside one document body — the [project primer](../phases/status.md#project-primer) excepted: a shipped copy in English.
 - English text targets the ASD-STE100 register (below).
 - Mechanics per [Documentation Formatting](formatting.md).
 

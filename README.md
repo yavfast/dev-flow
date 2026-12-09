@@ -359,7 +359,7 @@ A finished task is closed inside its last commit: on your yes at the commit sign
 
 Inspect state with `/dev-flow status` (lists active tasks) or `/dev-flow status <task_id>` (details for one task); pick the work back up with `/dev-flow resume`.
 
-**What the agent loads, and how it finds its place again.** Each `/dev-flow` call loads `SKILL.md` — the rules that hold on every route; the agent reads the command's phase file before its first action, and a subagent gets its role file by path in its brief. After a context compaction or in a new session the agent reads the task file: the `Next` item of its progress list names the step, the phase file, and the section to read. On the project's first task dev-flow offers once to add a short `## dev-flow` paragraph to the project's `CLAUDE.md` or `AGENTS.md`, so that a session that never called the skill still finds it; it is written only on your yes.
+**What the agent loads, and how it finds its place again.** Each `/dev-flow` call loads `SKILL.md` — the rules that hold on every route; the agent reads the command's phase file before its first action, and a subagent gets its role file by path in its brief. After a context compaction or in a new session the agent reads the task file: the `Next` item of its progress list names the step, the phase file, and the section to read. dev-flow also keeps a **project primer** — two short files, copies of shipped templates, that explain dev-flow to an agent working on a machine where the skill is not installed: `.dev_flow/README.md` — the structure of `.dev_flow/` and what each part is for; `docs/_dev_flow.md` — the development process in general and the rules of `docs/`. They are written on a new task when absent and replaced when the skill ships a newer version, without a question, and each write is named in the report and the commit message. When the first of them lands in a project, dev-flow offers to add a short `## dev-flow` section to the project's `CLAUDE.md` or `AGENTS.md` — what the method is, and links to both files — so that a session that never called the skill, or has no skill to call, still finds them; it is written only on your yes ([status → Project primer](phases/status.md#project-primer)).
 
 **Ending a session deliberately.** When a context or usage limit is closing in, run `/dev-flow checkpoint` — it distils the open segment, closes documentation drift, makes the task file answer *what / where / why / next* on its own, and writes a one-line handoff record into the dashboard's `## Resume` section. In the fresh session, `/dev-flow resume` reads that record back, reconciles it against the working tree, and continues the work when the picture is unambiguous; with nothing active it offers the next work from the todo register and the unfinished phases of in-progress plans. Neither command commits, writes the working tree, or triggers the runtime's own compaction.
 
@@ -386,6 +386,7 @@ your-project/
 │   ├── _index.md                  # Catalog (when >5 documents)
 │   ├── _glossary.md               # Canonical domain vocabulary (lazy)
 │   ├── _framework.md              # Architectural map (docs sync / onboard / audit code)
+│   ├── _dev_flow.md               # Project primer: the process and the rules of docs/, for an agent without the skill
 │   └── ext_adoption/              # Advisory analyses of external repos (`adopt`)
 │       ├── other-repo.concept.md  # Portrait of the source
 │       └── other-repo.md          # What to borrow from it, and why
@@ -394,6 +395,7 @@ your-project/
 │   └── other-repo/
 │
 └── .dev_flow/
+    ├── README.md                   # Project primer: the structure of .dev_flow/, for an agent without the skill
     ├── active_context.md           # Dashboard of active tasks (+ `## Resume` handoff records)
     ├── output_styles.md            # Project style profiles (documentation / chat registers)
     ├── role_styles.md              # Project role styles: new styles and overlays of the shipped ones (optional)
@@ -449,7 +451,7 @@ dev-flow/
 ├── README.md       # This file
 ├── phases/         # One file per pipeline and service phase
 ├── roles/          # AI-DSL subagent role definitions
-├── templates/      # Document templates — concept, spec, plan, epic, spike, framework map, context files
+├── templates/      # Document templates — concept, spec, plan, epic, spike, framework map, context files, project primer
 ├── references/     # Cross-cutting procedures and conventions
 ├── tools/          # Shipped index and cards of the gather tools, samples inline — no code
 └── examples/       # End-to-end walkthrough

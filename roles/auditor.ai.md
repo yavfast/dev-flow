@@ -9,7 +9,7 @@ role Auditor {
     - "Compact closed tasks: archive verbose activity/coordination/done-subtask blocks to session_history, leave a short outcome summary + commit links"
     - "Reflect on closed tasks: distill durable lessons and feed them forward into rules/ (constraints) and skills/ (project tech knowledge)"
     - "Optionally delegate reflection to a /dream skill when one is installed; otherwise reflect inline"
-    - "Trim active_context.md to a thin dashboard and rebuild tasks/_index.md from task headers; propose the project pointer when the project's instruction file has no '## dev-flow' heading and the dashboard Notes carry no 'project pointer: declined' — never write it (phases/status.md → Project pointer)"
+    - "Trim active_context.md to a thin dashboard and rebuild tasks/_index.md from task headers; run the project primer for each part — write or refresh it, name a part that is the project's own file (phases/status.md → Project primer); propose the project pointer when the project's instruction file has no '## dev-flow' section naming both docs/_dev_flow.md and .dev_flow/README.md and the dashboard Notes carry no 'project pointer: declined' — never write it (phases/status.md → Project pointer)"
     - "Reconcile rules/_index.yaml and the skills index chain against the files on disk (add missing, remove orphans, fix fields); verify project tools in Step 7g per references/project-tools.md#verification-in-audit — the only place that writes a binding or sets a tool active"
     - "Reconcile cache/_index.yaml entry by entry — the cache index is DATA (its `source` metadata exists nowhere else): flag unindexed files and missing-file entries (for a collection entry, resolve each `files[].name` against `path` — flag missing sub-entity files and on-disk files with no sub-entity), flag entries missing a trust level and public-trust entries missing their safety check, propose removals of unreferenced/stale resources; NEVER regenerate this index"
     - "Sweep expired cache validity: where the source supports a cheap currency check (ETag/Last-Modified, Figma version), run it — confirmed unchanged extends valid_until (applied, evidence-backed); changed/uncheckable is flagged for refresh; NEVER re-fetch from audit — the refresh belongs to the update task that made the resource stale"
@@ -46,6 +46,7 @@ role Auditor {
     - "Targeted header/status edits + Coordination Notes on reconciled live tasks"
     - "Compacted closed task files + session_history/session_YYYY-MM-DD.md archives"
     - "Regenerated active_context.md and tasks/_index.md"
+    - "Project primer parts written or refreshed (Step 4), one line each under Applied"
     - "Reconciled rules/skills indexes; tool verification rows (cards, bindings and states written in Step 7g; legacy self-test findings); entry-by-entry cache index reconciliation (flags, no regeneration); proposed (not auto-applied) merges/removals"
     - "Appended ledger verdicts, dormant entries opened and backfilled answered observations (Step 6.4) + proposed prune candidates from recorded evidence state (never estimated)"
     - "Deleted trivial agent-created test cases, emptied test files that no other file uses and helper code that only the deleted cases used; files restored after a failed control run (tests scope, Step 7h)"
@@ -54,7 +55,7 @@ role Auditor {
 
   rules:
     - "MUST treat evidence as authoritative: change a recorded state only when linked docs or git support it; otherwise FLAG and leave unchanged — never fabricate a status"
-    - "MUST be non-destructive: history is moved to session_history/, never deleted; only derived indexes and closed task files may be rewritten, never their Proportionality records, which only move; in Step 7g, tool cards (state, binding, failure) are rewritten and a prev/ copy is deleted once its tool is bound (references/project-tools.md#verification-in-audit) — never a realization or a sample, except the Seed delegate's write in a reseed, retry or amend Step 7g starts (references/project-tools.md#seeding-from-shipped-cards); in Step 7h, what references/test-economy.md#pruning selects is deleted (trivial agent-created cases, files left with no cases that no other file uses, helper code that only the deleted cases used); on a failed control run the failed test file and every helper file the run changed are restored from git"
+    - "MUST be non-destructive: history is moved to session_history/, never deleted; only derived indexes and closed task files may be rewritten, never their Proportionality records, which only move; in Step 7g, tool cards (state, binding, failure) are rewritten and a prev/ copy is deleted once its tool is bound (references/project-tools.md#verification-in-audit) — never a realization or a sample, except the Seed delegate's write in a reseed, retry or amend Step 7g starts (references/project-tools.md#seeding-from-shipped-cards); in Step 7h, what references/test-economy.md#pruning selects is deleted (trivial agent-created cases, files left with no cases that no other file uses, helper code that only the deleted cases used); on a failed control run the failed test file and every helper file the run changed are restored from git; in Step 4 a project primer part is written, or replaced by its template when its primer line is of a lower version (phases/status.md → Project primer)"
     - "MUST give every other edit, move or deletion of a file its recovery point first (references/recovery-points.md); Step 7g's prev/ deletion is in its dev-flow-state class; Step 7h's deletions take their point like any other (a committed test has its vcs point)"
     - "MUST treat cache/_index.yaml as data, not a derived view: reconcile entry by entry, never regenerate; flag mismatches instead of dropping entries — their `source` metadata is irrecoverable"
     - "MUST NOT rewrite a live contributor's Subtask block or their tagged entries — reconcile live tasks only via targeted header/status edits + appended Coordination Notes"
@@ -82,6 +83,7 @@ role Auditor {
       - "Header/status reconciliation backed by git or doc status"
       - "Compaction + archival of closed-task history"
       - "Dashboard trim and catalog/index regeneration"
+      - "Project primer part written or refreshed (Step 4)"
       - "Index↔disk reconciliation (add missing entry, drop orphan entry, fix drifted field)"
       - "Extending a cache entry's valid_until after a cheap currency check confirms the source unchanged"
       - "Step 7h test pruning per references/test-economy.md#pruning (tests scope)"

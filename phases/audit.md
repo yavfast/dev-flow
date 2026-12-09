@@ -149,7 +149,8 @@ Rebuild `active_context.md` as a thin dashboard (the [status regeneration proced
 - **Active Tasks** table = tasks whose status ∈ {in-progress, blocked, review-pending}, one short row each (link + short title, phase, status, contributors, updated). No per-task narrative.
 - **Recently Completed** = the latest 5 `done` tasks, one line each; older ones are already archived by Step 3.
 - Any prose, progress checklists, or per-commit logs still living in the dashboard are moved to the owning task file (if active) or to `session_history/` (if historical); `## Notes` is carried over as it is. The dashboard stays under its ~80-line cap.
-- The project's instruction file has no `## dev-flow` heading and the dashboard's Notes carry no `project pointer: declined` → one line under Proposed in the report ([Project pointer](status.md#project-pointer)); never write the paragraph.
+- The [project primer](status.md#project-primer) — its steps for each part; a write is one line under Applied, a part that is the project's own file and not yet recorded in the dashboard's `## Notes` one line under Flagged.
+- The project's instruction file has no `## dev-flow` section that names both `docs/_dev_flow.md` and `.dev_flow/README.md`, and the dashboard's Notes carry no `project pointer: declined` → one line under Proposed in the report ([Project pointer](status.md#project-pointer)); never write the paragraph.
 
 ### Step 5 — Rebuild the catalog
 
@@ -218,7 +219,7 @@ Run the [drift detection algorithm](propagate.md#drift-detection-algorithm) from
 
 Grouped with Steps 7a–7c as the **`docs` scope**. `docs/_index.md` is a **derived** view (regenerable per the [status regeneration procedure](status.md#regeneration-procedure)); the documents are the source of truth.
 
-1. **Index ↔ disk** — reconcile `docs/_index.md` against the actual `docs/*.concept.md|*.sp.md|*.plan.md|*.epic.md|*.spike.md` and the `docs/ext_adoption/` pairs (the «Adoption notes» table): add missing entries, drop entries for files that no longer exist, fix stale one-line descriptions and a wrong `Status` column. Below the >5-doc threshold where no `_index.md` is required (see [Conventions → File Organization](../references/conventions.md#file-organization)), skip. The index is derived, so regenerate it freely when it has drifted.
+1. **Index ↔ disk** — reconcile `docs/_index.md` against the actual `docs/*.concept.md|*.sp.md|*.plan.md|*.epic.md|*.spike.md` and the `docs/ext_adoption/` pairs (the «Adoption notes» table), and the service files the skill writes (`docs/_dev_flow.md`, the «Service files» table): add missing entries, drop entries for files that no longer exist, fix stale one-line descriptions and a wrong `Status` column. Below the >5-doc threshold where no `_index.md` is required (see [Conventions → File Organization](../references/conventions.md#file-organization)), skip. The index is derived, so regenerate it freely when it has drifted.
 2. **Status lifecycle reconciliation** — reconcile documents whose recorded `Status` disagrees with evidence (mirrors Step 2 for tasks, using the [status vocabulary](../references/conventions.md#document-status-vocabulary)). A status that **mechanically contradicts hard evidence** is an obvious defect and is **auto-fixed** (a plan `in-progress` whose phases are all `[DONE]` → `completed`; the index `Status`-column following an evidence-backed reconciliation). A status change that is a genuine **judgement call** (a concept/spec long `draft` with active dependents; a `deprecated` doc still named in an active `Depends on` or referenced by live code IDs → an incomplete migration) is **flagged**, not auto-changed; an uncertain case goes to independent review.
 3. **Cross-reference integrity** — check that `Depends on` / `Used by` resolve and are **bidirectional** (if A depends on B, B lists A under `Used by`), that header links (`Specification:`, `Plan:`, `Spike:`) resolve, and that inline `[C_XXX]` / `[SP_XXX]` / `[PL_XXX]` references point at existing documents/sections. An anchor may live in a **child file of a split umbrella set** — resolve against the whole set (corpus search), not only the same-named file, before flagging a reference as dangling (see [Docs Scaling](../references/docs-scaling.md)). Flag dangling or one-directional links; propose the reciprocal fix.
 4. **Orphans & completeness** — flag a concept with no spec or plan where one is expected, a spec with no parent concept, a doc file absent from `_index.md`, and an epic referencing a missing concept.
@@ -334,6 +335,7 @@ Use this template:
    • docs: auto-fixed <n> mechanical statuses (plan all-[DONE] → completed)
    • docs/_index.md: rebuilt (+<a>/−<b> entries, fixed <c> status columns)
    • docs/_framework.md: fixed <n> moved link paths
+   • project primer: <path> v<N> written | refreshed v<M> → v<N>
    • tests: deleted <n> trivial agent test cases in <m> files (<file> — <case> — trivial: <sign>)
 
 🔁 Reflection harvested (auto-applied; ⚑ = sent to independent review)
@@ -360,6 +362,7 @@ Use this template:
    • Re-grade <task>: pin ratio implausibly high (<n> pins) — propose demoting the stale ones
    • Reconcile <doc> status <X> → <Y> (judgement: long-draft with active dependents / deprecated still referenced)
    • Fix one-directional ref <A> → <B> (B missing <A> under Used by)
+   • Project pointer: the `## dev-flow` paragraph for <CLAUDE.md | AGENTS.md> — append | replace the section
 
 ⚠️ Flagged (evidence insufficient — left unchanged)
    • <task> header says <X> but <Y>; cannot resolve from docs/git
@@ -369,6 +372,7 @@ Use this template:
    • Cache: <a> files without index entry / <b> entries with missing files (cannot invent `source`)
    • Cache: <file> expired (<valid_until>), source changed or uncheckable — refresh belongs to its update task
    • Tests: <files> restored — remaining tests failed after pruning
+   • project primer: <path> is the project's own file — the part is not written
    • Tools: <name> <state before> → <state after> — <action: none | full | new-environment | failing | reseed | retry | amend> — <reason>
    • Tools: <name> without file / file <name> without entry / card without entry (never deleted)
    • Tools (legacy `harvested`): self-test fails (<good not clean | bad missed expect | sample missing>) — propose a contract via Adapt

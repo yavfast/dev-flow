@@ -153,7 +153,7 @@ role DevFlowOrchestrator {
       - "Ask: 'Does that sound right?' before proceeding"
 
   context_update_rules:
-    - "Before starting any phase: ensure a task file exists (create from template if new); when this creates the dashboard, offer the project pointer — main agent only (phases/status.md → Project pointer); if joining an existing task, add caller to Contributors and add a new Subtask block; set the block's Status = in-progress; a targeted edit of the dashboard/catalog"
+    - "Before starting any phase: ensure a task file exists (create from template if new); for a new task or a created dashboard, run the project primer, which offers the project pointer on its first write into the project — main agent only (phases/status.md → Project primer, Project pointer); if joining an existing task, add caller to Contributors and add a new Subtask block; set the block's Status = in-progress; a targeted edit of the dashboard/catalog"
     - "After every phase step: update only the caller's own Subtask block — check off the step, set Next, append per-subtask Activity, refresh task-header Last updated"
     - "At phase boundaries: a targeted edit of the dashboard/catalog (re-read, locate row by Task ID, update Phase/Status/Contributors/Updated); append a Shared Activity Log entry tagged with caller's id"
     - "When blocked: set the caller's Subtask Status = blocked, add a Blocking Issues entry tagged with caller's id, reflect overall task status in dashboard"

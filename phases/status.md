@@ -9,7 +9,7 @@
 - [Collaboration Model (read first)](#collaboration-model-read-first) — Table of who may edit each region of a shared task file; no exclusive locking, no time-based takeover
 - [Start Checklist](#start-checklist) — One item per command: `status` changes nothing, `checkpoint` before its movements, `resume` never writes the working tree
 - [Read Protocol](#read-protocol) — Re-attention first, then Steps 1–5: read dashboard, read task file, validate freshness, output templates, continuation
-- [Write Protocol](#write-protocol) — Working-memory promotion; updates at phase start / step end / phase end / completion; the upstream look at a new task; project pointer; targeted-edit safety, append-only
+- [Write Protocol](#write-protocol) — Working-memory promotion; updates at phase start / step end / phase end / completion; the upstream look at a new task; project primer and project pointer; targeted-edit safety, append-only
 - [Checkpoint — Fix the Task for a Session Boundary](#checkpoint--fix-the-task-for-a-session-boundary) — On-demand fixation at a session boundary: four movements, readiness set R1–R7, the handoff record, what it must not do
 - [Resume — Re-enter a Task in a Fresh Session](#resume--re-enter-a-task-in-a-fresh-session) — Re-entry in a fresh session: reconcile against the tree, the unambiguous test, the brief, the work offer
 - [Regeneration Procedure](#regeneration-procedure) — How any contributor rebuilds `active_context.md` and `tasks/_index.md` from task headers, incl. Deferred (todos)
@@ -47,6 +47,7 @@ For the periodic whole-directory revision see the [audit phase](audit.md): `stat
 
 ```
 .dev_flow/
+├── README.md                  # Project primer — the structure of .dev_flow/ for an agent without the skill (Project primer); generated, do not edit
 ├── active_context.md          # Dashboard — table of active tasks + recently completed (+ thin Deferred pointer)
 ├── output_styles.md           # Project style profiles — documentation + chat registers (Output Styles); absent → shipped defaults
 ├── profile/                   # user.md (consent required) + environment.md (announced) — developer/machine adaptation facts (Adaptation Profile); gitignored, created lazily
@@ -70,6 +71,7 @@ Templates:
 - [templates/task_context.md](../templates/task_context.md)
 - [templates/active_context.md](../templates/active_context.md)
 - [templates/tasks_index.md](../templates/tasks_index.md)
+- [templates/primer_dev_flow.md](../templates/primer_dev_flow.md), [templates/primer_docs.md](../templates/primer_docs.md) — the [project primer](#project-primer)
 
 ### Legacy single-file `active_context.md` (manual migration)
 
@@ -77,7 +79,7 @@ Projects created under the previous single-file model have a monolithic `.dev_fl
 
 1. Rename the old file: `mv .dev_flow/active_context.md .dev_flow/legacy_context.md` (keep it as reference; do not delete).
 2. Create `.dev_flow/tasks/` and seed it with `_index.md` from [templates/tasks_index.md](../templates/tasks_index.md).
-3. Create a fresh `.dev_flow/active_context.md` from [templates/active_context.md](../templates/active_context.md), then offer the [project pointer](#project-pointer).
+3. Create a fresh `.dev_flow/active_context.md` from [templates/active_context.md](../templates/active_context.md), then run the [project primer](#project-primer), which offers the [project pointer](#project-pointer).
 4. For each in-progress work item described in the legacy file, create one `tasks/task_<ID>.md` from [templates/task_context.md](../templates/task_context.md), copying the relevant Current Work Item, Progress State, and Blocking Issues into your own Subtask block. Add yourself as the first contributor.
 5. Add a row in the new `active_context.md` and `tasks/_index.md` for each task.
 6. When all in-progress work items are migrated, archive `.dev_flow/legacy_context.md` to `.dev_flow/session_history/legacy_pre_multi_contributor.md` (or delete if it has no historical value).
@@ -220,7 +222,7 @@ Every dev-flow command MUST update context using this protocol. The goal is **to
 
 ### When a phase starts on a task
 
-Steps 1–5 carry out item 1 of the [Phase start checklist](../SKILL.md#phase-start-checklist) on the context files, step 6 its item 5; its other items run beside them, and its item 8 writes the start line into your Subtask block.
+Steps 1–5 carry out item 1 of the [Phase start checklist](../SKILL.md#phase-start-checklist) on the context files, step 6 its item 5, step 7 the project primer; its other items run beside them, and its item 8 writes the start line into your Subtask block.
 
 1. **Identify the task.** Is this a new task or continuation?
    - **New** — generate a Task ID:
@@ -233,12 +235,13 @@ Steps 1–5 carry out item 1 of the [Phase start checklist](../SKILL.md#phase-st
      - If your `<agent-id>` is already in `Contributors` and you have a Subtask block → resume it.
      - If you are not yet a contributor → add yourself to `Contributors` (targeted edit of the header), append a new `### Subtask:` block at the end of the Subtasks section, and add a Coordination Notes entry like `HH:MM [your-id] — joined, starting on <goal>`.
 3. **Update the dashboard.** Make a targeted edit of `active_context.md`, never a rewrite of the file:
-   - `active_context.md` does not exist → create it from the [template](../templates/active_context.md), then offer the [project pointer](#project-pointer) — the main agent only; a subagent relays the need.
+   - `active_context.md` does not exist → create it from the [template](../templates/active_context.md); step 7 then runs.
    - If your task's row exists → update Phase / Status / Contributors / Updated.
    - If the row is missing (new task) → insert a new row in the Active Tasks table.
 4. **Update the catalog** (`tasks/_index.md`) the same way: targeted edit, single row.
 5. **New task only — run the [upstream look](#upstream-look).** Its line may come from the `upstream` fact of the `phase-start` run ([Round-Trip Economy → Gather tools](../references/round-trip-economy.md#gather-tools)).
 6. **Set the role style** — the main agent only: [select](../references/role-styles.md#selecting-the-style) the style of the starting phase, [declare](../references/role-styles.md#declaring-the-style) it, and write the `Role style` row together with the `Pipeline phase` row (a new task: select before step 2, so the write that creates it fills both).
+7. **New task, or a dashboard step 3 created — the [project primer](#project-primer)** — the main agent only; a subagent relays the need.
 
 ### Upstream look
 
@@ -293,23 +296,51 @@ The task's last commit is the one after which no step of the task remains: every
 
 **Other commits.** A commit that is not the task's last writes no closure. A contributor whose subtask ends while another is open closes its own Subtask block before its commit; task-level `done` goes into the commit that leaves no subtask open. A [batch](do.md#batch-of-tasks) closes each approved row in that row's commit.
 
+### Project primer
+
+Two files tell an agent that works in the project without the skill what dev-flow is. Each is a copy of a shipped template, in English whatever the project's languages; the [project pointer](#project-pointer) links to both. No step of the skill reads them.
+
+| Part | Path | Template | What it holds |
+|------|------|----------|---------------|
+| `.dev_flow/` | `.dev_flow/README.md` | [templates/primer_dev_flow.md](../templates/primer_dev_flow.md) | the structure of `.dev_flow/` and what each part is for |
+| `docs/` | `docs/_dev_flow.md` | [templates/primer_docs.md](../templates/primer_docs.md) | the development process in general, the structure and the rules of `docs/` |
+
+**When.** The main agent runs it when a phase starts on a new task or creates the dashboard ([When a phase starts on a task](#when-a-phase-starts-on-a-task) step 7, the [legacy migration](#legacy-single-file-active_contextmd-manual-migration)); [audit](audit.md) Step 4 runs it too. A subagent writes neither part — it relays the need to the main agent.
+
+**Per part.** A template's first line is its primer line: `> dev-flow project primer · <part> · version <N> — generated from the dev-flow skill …`.
+
+1. The path does not exist → write the template's text as it is. For the `docs/` part: `docs/` absent → create it; `docs/_index.md` exists → add the file's row to its «Service files» table, the table created when absent ([Docs Scaling → Index router](../references/docs-scaling.md#index-router)).
+2. The file's first line is a primer line of a lower version → replace the file with the template's text. Its recovery point is the `generated-config` class: the primer line marks it generated, and the replacement runs its generator ([Recovery Points → Exceptions](../references/recovery-points.md#exceptions)).
+3. A primer line of the same version or a higher one → nothing.
+4. No primer line → the file is the project's own: write nothing; the dashboard's `## Notes` carry no `project primer: <path> is the project's own` → name it to the developer and record that line with the date; a recorded line → nothing.
+
+Each write is made without a question, under any `Autonomy`, and named in the phase report and in the commit message: `project primer: <path> v<N> written` or `project primer: <path> refreshed v<M> → v<N>`. It is part of the task's changes in the repository that owns the path ([Repositories of the task](../SKILL.md#git-workflow-integration)) and passes the commit sign-off. The first part written into a project that held neither → offer the [project pointer](#project-pointer).
+
+**A change to a template** raises its version by one in the same change; the next new task of every project replaces its copy. A template states the general concept only — never the procedure of a phase — quotes its owner's words, and closes each section that quotes an owner with a `Source:` line naming the owning file and section.
+
 ### Project pointer
 
-Offered once, when the dashboard `active_context.md` is created — on the project's first task. The project's instruction file is `CLAUDE.md` or `AGENTS.md`: the one that exists; both exist → the one the current host reads; neither → a new file of the host's.
+Offered when the [project primer](#project-primer) writes its first part into a project that held neither — on the project's first task, or on its first task after the skill began to ship the primer. The project's instruction file is `CLAUDE.md` or `AGENTS.md`: the one that exists; both exist → the one the current host reads; neither → a new file of the host's.
 
-- The file has a `## dev-flow` heading → nothing.
-- Otherwise show the paragraph below and ask the developer, under any `Autonomy`:
-  - yes → append it to the end of the file (a new file holds only this paragraph). When git tracks the file, the write is part of the task's diff and passes the commit sign-off.
+- The dashboard's `## Notes` carry `project pointer: declined` → nothing.
+- The file's `## dev-flow` section names both `docs/_dev_flow.md` and `.dev_flow/README.md` → nothing.
+- Otherwise show the paragraph below — and, when the file has a `## dev-flow` section, that section, which the paragraph replaces — and ask the developer, under any `Autonomy`:
+  - yes → no `## dev-flow` heading: append the paragraph to the end of the file (a new file holds only this paragraph); a `## dev-flow` section: replace it, up to the next heading of its level or higher, with the paragraph, after its [recovery point](../SKILL.md#rules-for-all-phases). When git tracks the file, the write is part of the task's diff and passes the commit sign-off.
   - no → write nothing; record `project pointer: declined <date>` in the dashboard's `## Notes`.
   - no answer → write nothing, record nothing.
 - A subagent neither asks nor writes — it relays the need to the main agent.
-- [audit](audit.md) never writes the paragraph: it proposes it. The developer's yes to the proposal → the main agent appends the paragraph as above.
+- [audit](audit.md) never writes the paragraph: it proposes it. The developer's yes to the proposal → the main agent writes the paragraph as above.
 - A rebuild of the dashboard carries `## Notes` over ([Regeneration Procedure](#regeneration-procedure)).
 
 ```markdown
 ## dev-flow
 
-This project is run through the dev-flow skill. Before work on code or documents, load the skill and read `.dev_flow/active_context.md`. After a context compaction, load the skill again if its text is absent, and read the `Next` item of the task file.
+This project is run through the dev-flow skill: concept-driven development — a change starts from its concept and specification in `docs/`, then a plan, code, tests, a review and a commit the developer approves; the context of each task lives in `.dev_flow/`. Before work on code or documents, load the skill and read `.dev_flow/active_context.md`. After a context compaction, load the skill again if its text is absent, and read the `Next` item of the task file.
+
+When the skill is not installed, read these first:
+
+- `docs/_dev_flow.md` — the development process and the rules of `docs/`
+- `.dev_flow/README.md` — the structure of `.dev_flow/` and what each part is for
 ```
 
 ### Targeted-edit safety

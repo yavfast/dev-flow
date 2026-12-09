@@ -59,6 +59,7 @@ All documents live in `docs/`, follow [Documentation Formatting](formatting.md) 
 | Index | `_index.md` | `docs/_index.md` |
 | Glossary | `_glossary.md` | `docs/_glossary.md` |
 | Framework map | `_framework.md` | `docs/_framework.md` |
+| Process primer | `_dev_flow.md` | `docs/_dev_flow.md` |
 | Adoption notes | `ext_adoption/*.md` | `docs/ext_adoption/other_repo.md` |
 
 - **Umbrella sets.** A document split under [Docs Scaling](docs-scaling.md) becomes an umbrella (the original file name, the canonical entry point) plus child files; `_index.md` lists only umbrellas; no split renames or renumbers a traceable ID.
@@ -66,6 +67,7 @@ All documents live in `docs/`, follow [Documentation Formatting](formatting.md) 
 - **`_index.md`** — maintained once `docs/` exceeds 5 documents; the phase that creates a file adds its row, unasked; a router (one-line annotation per file + ID-prefix → file map), never a section catalogue ([Docs Scaling](docs-scaling.md)).
 - **`_glossary.md`** — canonical domain vocabulary, created lazily, and **loaded alongside `_index.md` whenever present**, independent of the 5-doc threshold ([Glossary](glossary.md)).
 - **`_framework.md`** — the living architectural map ([template](../templates/framework.md)), created and kept current by the [docs sync at task end](../phases/propagate.md#framework-map) and built in full by onboard and `audit code`, **loaded alongside `_index.md` on code-touch phases**; it links down to rules/skills and inlines none of their detail ([Code Audit](code-audit.md)).
+- **`_dev_flow.md`** — the `docs/` part of the [project primer](../phases/status.md#project-primer): the development process in general and the rules of `docs/`, for an agent that works without the skill; a copy of [templates/primer_docs.md](../templates/primer_docs.md) the skill writes and refreshes — never edited by hand, never read at a gate.
 - **`ext_adoption/`** — advisory analyses from [`adopt`](repo-adoption.md): no traceable ID, no gate, not a backlog; consulted by the concept phase's Reuse Check; excluded from the `audit docs` integrity checks.
 - **Index format.** Machine-read catalogues (`.dev_flow/rules/`, `skills/`, `tools/`, `roles/`, `cache/`) use `_index.yaml`; human-browsed ones (`docs/`, `.dev_flow/tasks/`, `todos/`) use `_index.md`. Apply the split to any new collection.
 
