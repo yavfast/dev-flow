@@ -54,9 +54,12 @@ Sensitivity belongs to the category, never to an individual value.
 - `rg` — 14.1.0 · source: probed · state: exercised · seen: 2026-09-23
 - `docker` — absent · source: observed · state: present · seen: 2026-09-23
 - `~/.gradle/gradle.properties: org.gradle.caching` — true (was absent) · effect: 3m10s → 1m05s · source: probed · state: exercised · seen: 2026-11-19
+- `pytest` — not on PATH: `pytest tests/` fails with "command not found" · works: `python -m pytest tests/` (main agent, task_<id>) · source: observed · state: exercised · seen: 2026-11-19
 ```
 
 `source`: `observed` (seen in the session or the environment) · `stated` (the developer said it) · `probed` (confirmed by running it). `environment.md` entries also carry an evidence `state` ([Evidence Discipline](evidence-discipline.md)) and `seen`; `source: probed` ⇒ `exercised`, `source: stated` never exceeds `present`. `(category, key)` is unique — a repeat observation updates the entry and its `seen`, it does not add a second line.
+
+**A command entry names the working form.** An entry about a command — a tool, a shell, an alias or a function whose form fails where another form works — holds as its value the failing form with its symptom (the error line it printed, or the wrong result it gave), and in `works:`, after the value, the working form: a form seen running where the failing one failed, in the same session or task, with where it was seen (the task or session, and the agent or delegate that ran it). Several working forms are joined by `; `, the one seen most first. A form nobody has seen work is no `works:` value, and neither is advice ("a shorter pattern", "try quoting"): until a working form is seen, the entry holds the symptom alone. A brief carries each entry about a command its step runs — its failing form and its `works:` form, in the entry's words, or its symptom alone when it has no `works:` ([Delegation for Focus → How](delegation.md#how)).
 
 ## The gate
 

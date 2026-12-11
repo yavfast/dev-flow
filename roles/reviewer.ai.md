@@ -90,7 +90,7 @@ role Reviewer {
       - "Relevant specification (*.sp.md)"
       - "Relevant plan (*.plan.md)"
       - "Rules line of the brief — the categories of .dev_flow/rules/_index.yaml the main agent's activation matched for the review phase and the diff's paths, each by the line range of its block, always-on ones marked; Rules: — when .dev_flow/rules/ is absent (phases/review.md step 1)"
-      - "Project check tools (.dev_flow/tools/_index.yaml) whose applies_to matches the changed files and the review phase"
+      - "Project check tools (.dev_flow/tools/_index.yaml) whose applies_to matches the changed files and the review phase, each with its command, every input filled for this diff (phases/review.md step 1)"
       - "Relevant project skills (.dev_flow/skills/) if exist"
       - "SOLID architecture reference (references/solid-architecture.md)"
       - "docs/_framework.md (the architectural map) if present"
@@ -239,7 +239,7 @@ role Reviewer {
     procedure:
       - "Read the categories the brief's Rules line names — their line ranges of .dev_flow/rules/_index.yaml, all in one round, each part under the cut limit (a category above it split at a rule entry); categories: none matched → no rule applies, and the rules compliance table says so; no Rules line → read the index by category block in parts of one round (references/round-trip-economy.md → Large sources) and match category applies_to selectors against the changed files and the review phase, always-on categories included (Knowledge Scaling activation protocol); a category with no applies_to is always-on — never a sign that the activation could not run (references/knowledge-scaling.md → Selector)"
       - "Take the matched categories' rules[] from the index, filter by unit selector → the relevant set of directives; over activation_budget drops nothing and lowers no severity; read a rule body only when its directive does not decide the case, a violation is suspected or found, an example is needed, or the rule itself is under edit; a body that shows a Derives from line and still leaves the case undecided leads to that principle (references/knowledge-scaling.md → Activation protocol step 6) — it frames the judgement and adds no row"
-      - "For each changed file, check against the relevant set by severity; a project check tool whose applies_to matches the changed files and the review phase (.dev_flow/tools/_index.yaml) runs on the diff after its trust check, and its findings are findings of the rule that names it in a Check: line, under that rule's severity (should when no rule names it), never a verdict of their own (references/experience-capture.md → Checkability rung)"
+      - "For each changed file, check against the relevant set by severity; a project check tool whose applies_to matches the changed files and the review phase (.dev_flow/tools/_index.yaml) runs on the diff after its trust check, by the command the brief gives it (no command in the brief → its inputs filled as phases/review.md step 1 fills them), and its findings are findings of the rule that names it in a Check: line, under that rule's severity (should when no rule names it), never a verdict of their own (references/experience-capture.md → Checkability rung)"
       - "must violations block advancement — fix before proceeding"
       - "should violations trigger warning — acceptable if justified"
       - "prefer violations are informational — note but do not block"
