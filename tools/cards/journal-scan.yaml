@@ -1,0 +1,555 @@
+shipped_card: 1
+name: journal-scan
+version: 1
+contract:
+  name: journal-scan
+  purpose: Print the friction candidates of a project's harness session journals — form repairs, repeats, cut results, unknown failures — masked, for the harvest of a Transition Checkpoint
+  kind: operation
+  range_of_use:
+    - {case: quote-repair, description: "a glob zsh refused, inside a compound command whose result is not an error, repaired by its quoted word within six shell calls"}
+    - {case: unrepaired, description: "a symptom with no repair within six shell calls: works —"}
+    - {case: again-after-repair, description: "the same failing form again after its repair in the same journal: again counted"}
+    - {case: other-program-repair, description: "a ugrep complexity error repaired by another program that names the same argument: its program span"}
+    - {case: command-not-found, description: "a missing program repaired by another program; the missing one kept when it is the repair's first argument"}
+    - {case: document-quote, description: "a result that quotes a symptom mid-line, after spaces or after a line number: no symptom"}
+    - {case: harness-cut, description: "a result the harness cut and saved, and its re-read by a later call"}
+    - {case: rewritten-cut, description: "a result a mod or hook rewrote, in a subagent journal whose brief names its role"}
+    - {case: window, description: "occurrences on both sides of since; since older than every event read"}
+    - {case: masking, description: "paths, numbers, a token, an e-mail, a long id and separators in copied values; the 80-character cut"}
+    - {case: belonging, description: "a sibling folder of another project under the same prefix, and a session begun in a subdirectory"}
+    - {case: set-aside, description: "a set-aside copy of a journal (.superseded-, .orphaned-)"}
+    - {case: unknown-failure, description: "a failing shell call with no symptom of the catalogue"}
+    - {case: max-bound, description: "more groups than max"}
+    - {case: unknown-shape, description: "lines and blocks the layout does not describe, and a last line still being written"}
+    - {case: no-journals, description: "no journal of the project under journals"}
+    - {case: no-calls, description: "journals of the project with no tool call in them"}
+  not_for:
+    - "judging whether a symptom is a quirk of the machine"
+    - "writing the profile, a todo or the ledger"
+    - "printing any text of a journal beyond the masked fields of the output lines"
+    - "reading the journals of another project"
+    - "the archives a mod keeps of results it rewrote"
+  applies_to: {paths: [], phases: []}
+  limits:
+    - "card version 1 reads the layout of one harness, Claude Code, as its journals of December 2026 show it; a journal of another layout is not found or counts under unknown shapes"
+    - "a repair is recognized only within the next six shell calls and only by its two kinds (quote, other-program); a repair by an option, a setting or another command shape (setopt, find in place of a glob) prints as a symptom without a working form"
+    - "the other-program repair is the first later call of another program that names one of the failing call's argument words: an unrelated call naming the same file counts, and a repair written as a script file in the same call (a here-document) shows the call's first program, mkdir or cat among them"
+    - "a command is split into words and segments without quote parsing: a quoted argument holding whitespace or a separator splits"
+    - "symptoms are read from Bash results only; cuts from every tool's results"
+    - "a rewritten result gives the size returned, never the size before the rewrite"
+    - "dates are the UTC dates of the events"
+    - "every run reads each belonging journal whole, with no cursor: the time grows with the journals the harness keeps"
+    - "journals is made absolute by its text, not resolved by the system: a `..` after a missing directory or a symbolic link is taken as written"
+    - "`command grep` is another program than `grep`: a repair that only puts `command` in front prints as an other-program repair, its working form `command grep …`"
+    - "with HOME unset and no journals given, the default comes from the platform's account database"
+    - "a locale whose encoding is not UTF-8 is outside the range of use: an argument outside ASCII may fail, though the output is UTF-8 whatever the locale (the samples run under C.UTF-8)"
+    - "no sample pins an unreadable journal or folder, a line that is not valid UTF-8, the default of journals, a legacy subagent journal, a timestamp with an offset, a re-read by a shell command, a call both cut and rewritten, two symptoms in one call, an ugrep error with no bounded repetition, or a usage error (a sample's exit follows the exit-code contract): no sample builds them, behavior pins them"
+  inputs:
+    - {name: project, type: string, required: true, description: "absolute path of the project root the journals belong to; need not exist (a string, never resolved against the caller's directory)"}
+    - {name: journals, type: path, required: false, description: "the harness's directory of project folders; absent = $CLAUDE_CONFIG_DIR/projects when that variable is set and non-empty, else $HOME/.claude/projects"}
+    - {name: since, type: string, required: false, description: "YYYY-MM-DD, the first day of the window — the usage file's runs.last_run; absent = no window start"}
+    - {name: max, type: int, required: false, description: "the most elements one list key prints, 1 or more; absent = 12"}
+  invocation: ['--project={project}', '--journals={journals}', '--since={since}', '--max={max}']
+  output:
+    format: lines
+    shape: "one fact per line, `<key>: <value>`, keys journals, calls, forms, cuts, unknown in this order"
+    size_class: small
+  behavior: >
+    Every argument has the form `--<name>=<value>`, name one of project, journals, since, max. A usage error —
+    another argument, an unknown or repeated option, no --project or an empty one, a project that does not
+    start with `/`, a since that is not a calendar date written YYYY-MM-DD, a max that is not a decimal integer
+    of 1 or more — prints on stderr one usage line that starts `usage: journal-scan` and ends ` (<problem>)`,
+    and exits 3; usage errors are checked before the conditions of exit 2. An empty journals, since or max
+    counts as absent. A project other than `/` loses its trailing `/` characters; a project of
+    slashes only is `/`. journals absent →
+    `$CLAUDE_CONFIG_DIR/projects` when CLAUDE_CONFIG_DIR is set and non-empty, else `$HOME/.claude/projects`;
+    a relative journals resolves against the caller's directory. Exit 2 with `cannot-decide: <reason>` on
+    stderr and nothing on stdout when, checked in this order, the first that holds: journals is not a
+    directory (`journals directory <journals> not found`); no journal belongs to the project (`no journals of
+    <project> under <journals>`); journals belong, yet not one call is rebuilt from them (`no tool calls
+    recognized in <n> journals`, n the journals read). Otherwise print the five lines below, in order, and
+    exit 0; an error outside the facts exits 3 with `journal-scan: failure: <error type>: <message>` on
+    stderr. Both streams are written as UTF-8 whatever the locale. The tool writes nothing and reaches no
+    network. The realization's runtime runs isolated from the caller's: it reads none of its own variables
+    from the caller's environment (module path, home, compiled-file cache, warnings, inspection, I/O encoding,
+    user base among them) but the locale's (LC_ALL, LC_CTYPE, LANG), loads no code from a user site, from the
+    directory the realization lies in or from the working directory, and writes no compiled module file, from
+    its start-up on — for python3 the invocation prefix is `[python3, -I, -B, <realization>]` (isolated mode,
+    no bytecode); another runtime takes its own equivalent, and a runtime with none cannot realize the card.
+    The standard library suffices.
+
+    Masking. Every value copied from a journal or an input — a failing form, a working form, an unknown
+    failure line, the project and journals in a reason — passes these steps in order before it is printed or
+    grouped. (1) Paths: in each maximal run of non-whitespace characters that holds `/`, let i be the index of
+    its first `/`, one less when the character before that `/` is `~`; the run becomes its first i characters
+    — kept only when every one of them is an ASCII letter, `-`, `_`, `=`, `'` or `"`, else dropped — then
+    `…/`, then the last segment of the rest split at `/` that is neither empty nor `~` (none → nothing):
+    `--include='/a/b/*.md'` → `--include='…/*.md'`. (2) Numbers: each maximal run of ASCII digits whose
+    preceding character is not an ASCII letter, digit or `_` becomes `N`: `.{0,90}` → `.{N,N}`, `python3`
+    stays. (3) Secrets, in this order: a keyword — token, secret, password, passwd, api_key, api-key, apikey,
+    authorization, bearer, in any letter case, inside a longer word too — followed by a separator (a `:` or `=` with optional spaces around it, tried first, else a run
+    of spaces) and a value, the next run of non-whitespace
+    characters, or the word bearer, spaces and the run after it: the value becomes `<secret>`, matches taken
+    left to right without overlap (`token=abc` → `token=<secret>`, `Authorization: Bearer x` →
+    `Authorization: <secret>`, `tokenizer` stays); an e-mail address, `[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+` and
+    one or more `.[A-Za-z0-9-]+`, becomes `<email>`; a maximal run of 16 or more characters of `A–Z a–z 0–9 _
+    -` that holds a letter and a digit becomes `<id>`. (4) Separators: each line break (CR LF, LF, CR) becomes
+    a space, every `;` is written `,` and every `·` is written `-`; in a working form every `, ` is written
+    `,`. (5) Length: a value over 80 characters keeps its first 79 and ends with `…`. Values are compared and
+    grouped after masking, so two that differ only in a path, a number or a secret are one.
+
+    Journals. The project's folder name is project with every character outside A–Z, a–z, 0–9 replaced by
+    `-`. The candidate folders are the directories directly in journals whose name starts with the folder
+    name, read in name order (code-point order, as every name order here); a directory that cannot be listed is
+    passed over. In each, the regular files directly
+    in it whose name ends `.jsonl` are read in name order: a name holding `.orphaned-` or `.superseded-` is a
+    set-aside copy, skipped; a name starting `agent-` is a legacy subagent journal; any other is a main
+    journal. A journal's first cwd is the `cwd` of its first line that parses to an object holding a string
+    `cwd`; it belongs when that cwd equals project or starts with project + `/` (project `/`: any cwd
+    starting `/`); a journal with no first cwd does not belong. A main journal that belongs is read, followed
+    at once by its subagent journals: the regular files `<folder>/<session>/subagents/agent-*.jsonl`,
+    `<session>` the main journal's name without `.jsonl`, in name order, belonging with it. A legacy subagent
+    journal is read when it belongs. A journal's session is the first string `sessionId` among its lines, else
+    `<session>` (a legacy journal: its name without `.jsonl`); a subagent journal's agent id is its name after
+    `agent-` without `.jsonl`.
+
+    Lines. A journal is read as bytes, one line per line feed. A line that is empty or whitespace only is
+    skipped. The bytes after the last line feed of a file are the event the harness is
+    writing: skipped, not counted, read for nothing (neither first cwd nor dates). A line is decoded as UTF-8
+    and parsed as JSON; one that fails to decode or to parse, or parses to anything but an object, is an
+    unknown shape. A journal file that cannot be opened counts one unknown shape and is not counted among the journals
+    read; a main journal that cannot be opened has no first cwd and none of its subagent journals is read. A line's timestamp is its `timestamp` when that is a string
+    holding an ISO 8601 date-time — a date `YYYY-MM-DD`, then `T` or a space, then a time, then optionally `Z`
+    or an offset (none is UTC); a date alone is no timestamp. Each line with a timestamp gives its UTC date to
+    the oldest and newest dates. A line whose `type` is neither `assistant` nor
+    `user` is skipped; for the others, `message.content` is read when it is a list, block by block (a block
+    that is not an object is skipped). A `tool_use` block without a string `id` or a string `name` is an
+    unknown shape; else it is remembered by its id with its name, its `input` and its line number (a later
+    one with the same id replaces it). A `tool_result` block is an unknown shape when its `tool_use_id` is not a string, names no
+    remembered tool_use, or its line has no timestamp — the tool_use then stays remembered; else it pairs
+    with that tool_use, which is no longer remembered, into a call: tool name, input, result text (`content` when a
+    string; when a list, the `text` strings of its items whose `type` is `text`, joined with line feeds;
+    otherwise empty), error (`is_error` is the boolean true), rewritten (the line's `toolResultRewritten` is
+    the boolean true), time (the line's timestamp in UTC; its date YYYY-MM-DD) and position (the tool_use's
+    line number). A journal's calls are taken in position order. Who: `main` for a main journal; for a
+    subagent journal, the first match of `roles/([a-z0-9-]+)\.ai\.md` in the text of its first line whose
+    `type` is `user` (`message.content` when a string, else the `text` strings of its text blocks joined with
+    line feeds), else the non-empty string `agentType` of its meta file `<the journal's path without
+    .jsonl>.meta.json` parsed as a JSON object (absent or unparsable → none), else `delegate`.
+
+    Shell calls. A shell call is a call of the tool `Bash` whose input is an object with a string `command`.
+    Its words are the command split on whitespace. Its segments are the command, each backslash followed by a
+    line feed first made one space, split at `&&`, `||`, `;`, `|` and line feeds. The program of a segment is
+    its first word that does not match `^[A-Za-z_][A-Za-z0-9_]*=` (none → the segment has no program); its
+    program span is that word, joined by the next word when the program is `command`, `env`, `time`, `nice`
+    or `xargs` and a word follows, then the words right after it that match `^-[A-Za-z]`, at most three; its
+    arguments are the words after the span. A call's span and arguments are those of its first segment that has a program
+    and whose program is not `cd`; none → the call has no span. A call's argument words are, over its segments whose
+    program is not `cd`, the arguments that are no span word of any of its segments, do not start with `-`
+    and do not match `^[A-Za-z_][A-Za-z0-9_]*=`, with every `'`, `"` and `\` removed, of 4 characters or
+    more.
+
+    Symptoms. The result text of a shell call is split at line feeds; each line, in order, gives at most one
+    symptom, the first kind that matches at the start of the line. zsh-nomatch: a line
+    `^(\(eval\)|zsh):\d+: no matches found: (.+)$`, the captured word its failing word. ugrep-complexity: a
+    line matching `^ugrep: error: error at position \d+` with a line holding `exceeds complexity limits`
+    among the next three lines; failing program `grep`. command-not-found: a line `^(\(eval\)|zsh):\d+:
+    command not found: (\S+)$` or `^(bash: )?(\S+): command not found$`, the captured word its failing word
+    and failing program. A symptom's failing form is its failing word masked; for ugrep-complexity, `grep`
+    followed, each after one space, by the masked matches of `\S?\\?\{\d*,\d*\\?\}` in the line right after
+    the error line, the distinct ones in the order they first appear, the whole then cut to 80 characters as
+    in step 5 (none → `grep`). A quote of the same words inside a document stands mid-line or after a line
+    number and is no symptom.
+
+    Repairs. Each symptom, taken in call order and then in line order, reads the next six shell calls of the
+    same journal after its own, in order; the first that holds its repair gives the working form, and none →
+    no working form. zsh-nomatch (repair by quoting): a call that has no zsh-nomatch symptom of the same unmasked
+    failing word, and that has a word which differs from the failing word and equals it once every `'`, `"`
+    and `\` is removed; the working form is the first such word, masked. ugrep-complexity and
+    command-not-found (repair by another program): a call with no symptom of the same kind, not an error,
+    with a span whose words, the ones matching `^-[A-Za-z]` left out, joined by one space, differ from the
+    failing program, and that names the failing call: one of the failing call's argument words is a substring
+    of its command, or, for command-not-found, the failing word is one of its words; the working form is its
+    span, followed for command-not-found by the failing word when that is the span's first argument, masked.
+    Within a journal, an occurrence of a kind and failing form after an occurrence of the same kind and
+    failing form that had a working form counts again. Unknown failure: a shell call that is an error and
+    gives no symptom; its line is the first line of its result text that is not blank and does not match
+    `^Exit code \d+$`, masked, none → `(no output)`.
+
+    Cuts. A call of any tool whose result text holds a line `^Output too large \(([\d.]+[KMG]?B)\)\. Full
+    output saved to: (.+)$` (the first such line) is a harness cut, with its full size, the first group as
+    written, and its saved path, the second group; it is re-read when one of the next six calls of the
+    journal, of any tool, has in its input, at any depth of objects and lists, a string that holds the saved
+    path. A call whose rewritten is true is a rewritten cut, its returned size the number of characters of
+    its result text. A call may give both.
+
+    Output. Grammar: `<key>: <value>`; a list value joins its elements with `; `, the fields of an element
+    with ` · `; `—` means none. An occurrence counts in the window when its call's date is since or later;
+    with no since, every occurrence does. Groups: forms by (kind, failing form), cuts by (cutter, tool
+    name), unknown by line. In a group: seen = its occurrences; window = those in the window; journals = the
+    distinct journals they lie in; by = the who of each occurrence counted, `<who> <n>` elements joined by
+    `, `, most first, then by name; first and last = the earliest and the latest date; the pointer = `<first
+    8 characters of the session>`, then for a subagent journal `/<first 8 characters of the agent id>`, then
+    ` <YYYY-MM-DD>T<HH:MM>Z` of the group's newest occurrence in the window, else its newest (by time, the
+    first read on a tie). Every list is ordered by window, most first, then seen, most first, then the
+    element's text in code-point order; over max elements, the first max are printed and the list ends with
+    the element `shown <max> of <n>`.
+
+    journals: `claude-code · main <m> · delegate <d> · oldest <date> · newest <date> · window <since, else
+    all>`, followed by ` · gap since <since>` when since is earlier than the oldest date; m the main
+    journals read, d the subagent and legacy subagent journals read, oldest and newest over every line read
+    (none → `—`).
+
+    calls: `<calls> · shell <shell calls> · window <calls in the window> · unknown shapes <u>`.
+
+    forms: per group, `<kind> · <failing form> · works <working forms> · seen <n> · window <n> · journals <n>
+    · again <n> · by <…> · first <date> · last <date> · at <pointer>`; working forms = each working form found
+    for the group's occurrences with its count, `<form> ×<n>` elements joined by `, `, most first, then by
+    form; none → `—`.
+
+    cuts: per group, `<cutter> · <tool> · seen <n> · window <n> · journals <n> · by <…> · <size> · reread <n> ·
+    last <date> · at <pointer>`; size for a harness group `full <min>–<max>`, the smallest and the largest full
+    size by value (the number times 1, 1000, 10^6 or 10^9 for no letter, K, M, G), each as written, the first
+    read on a tie; for a rewritten group `returned <min>–<max> chars`; reread = the group's cuts re-read (0 for
+    a rewritten group).
+
+    unknown: per group, `<line> · seen <n> · window <n> · journals <n> · by <…>`.
+
+    The same journals and inputs print the same lines.
+  effects:
+    reads: ["{journals} (absent: $CLAUDE_CONFIG_DIR/projects, else $HOME/.claude/projects) — the names of its entries, and in each folder whose name starts with the project's folder name: the main journals, the legacy subagent journals, the subagent journals under <session>/subagents/ and their meta files", "the runtime's installation — the interpreter and its standard library (the loader's, the C library's and the name service's part is the platform's: references/project-tools.md § Header contract)"]
+    writes: []
+    network: []
+    env: [CLAUDE_CONFIG_DIR, HOME, LC_ALL, LC_CTYPE, LANG]
+  provenance: {task: task_20261211_164404_journal-scan.md, promoted: 2026-12-11}
+samples:
+  - id: quote-repair
+    case: quote-repair
+    kind: good
+    inputs: {project: "/s/quote", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "journals: claude-code · main 1 · delegate 0 · oldest 2026-03-01 · newest 2026-03-01 · window all"
+        - "calls: 3 · shell 3 · window 3 · unknown shapes 0"
+        - "forms: zsh-nomatch · --include=*.md · works --include='*.md' ×1 · seen 1 · window 1 · journals 1 · again 0 · by main 1 · first 2026-03-01 · last 2026-03-01 · at quote001 2026-03-01T10:01Z"
+        - "cuts: —"
+        - "unknown: —"
+      writes: []
+    source: "constructed — a glob zsh refused inside a compound command whose result is not an error, the quoted word two shell calls later: the working form with its pointer, every key printed"
+  - id: unrepaired
+    case: unrepaired
+    kind: good
+    inputs: {project: "/s/unrep", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "forms: zsh-nomatch · *.log · works — · seen 1 · window 1 · journals 1 · again 0 · by main 1"
+        - "unknown: ls: cannot access '*.log': No such file or directory · seen 1"
+      writes: []
+    source: "constructed — a refused glob whose quoted word comes seven shell calls later, past the pairing distance: no working form; the late call fails with another message, an unknown failure"
+  - id: again-after-repair
+    case: again-after-repair
+    kind: good
+    inputs: {project: "/s/again", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "forms: zsh-nomatch · --include=*.py · works --include='*.py' ×2 · seen 2 · window 2 · journals 1 · again 1 · by main 2"
+      writes: []
+    source: "constructed — the same glob refused, repaired, refused and repaired again in one journal: two working forms counted, one occurrence again"
+  - id: other-program-repair
+    case: other-program-repair
+    kind: good
+    inputs: {project: "/s/other", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "forms: ugrep-complexity · grep .{N,N} · works python3 -I ×1 · seen 1"
+      writes: []
+    source: "constructed — a ugrep complexity error on two bounded repetitions, then python3 on the same file: one masked repetition in the failing form, the program span as the working form"
+  - id: command-not-found
+    case: command-not-found
+    kind: good
+    inputs: {project: "/s/cnf", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "forms: command-not-found · pytest · works python -m pytest ×1 · seen 1"
+      writes: []
+    source: "constructed — a missing program, then python -m with the missing program as its first argument: the working form keeps it"
+  - id: document-quote
+    case: document-quote
+    kind: good
+    inputs: {project: "/s/docq", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "calls: 1 · shell 1 · window 1 · unknown shapes 0"
+        - "forms: —"
+        - "unknown: —"
+      writes: []
+    source: "constructed — a printed file that quotes the three symptoms after a line number, mid-line and after spaces: no symptom"
+  - id: harness-cut
+    case: harness-cut
+    kind: good
+    inputs: {project: "/s/hcut", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "calls: 3 · shell 1 · window 3"
+        - "cuts: harness · Bash · seen 1 · window 1 · journals 1 · by main 1 · full 75.2KB–75.2KB · reread 1 · last 2026-03-01 · at hcut0001 2026-03-01T10:01Z; harness · Grep · seen 1 · window 1 · journals 1 · by main 1 · full 12KB–12KB · reread 0"
+      writes: []
+    source: "constructed — a Bash result cut by the harness and read back from its saved path by Read, and a Grep result cut and not read back: two groups by tool"
+  - id: rewritten-cut
+    case: rewritten-cut
+    kind: good
+    inputs: {project: "/s/rcut", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "journals: claude-code · main 1 · delegate 1"
+        - "cuts: rewritten · Bash · seen 1 · window 1 · journals 1 · by reviewer 1 · returned 36–36 chars · reread 0 · last 2026-03-01 · at rcut0001/r1ev1ew0 2026-03-01T10:01Z"
+      writes: []
+    source: "constructed — a result a mod rewrote in a subagent journal whose brief names roles/reviewer.ai.md while its meta file says general-purpose: the role from the brief, the returned size in characters, the agent id in the pointer"
+  - id: window-split
+    case: window
+    kind: good
+    inputs: {project: "/s/window", journals: "j", since: "2026-03-01"}
+    expect:
+      exit: 0
+      output_contains:
+        - "journals: claude-code · main 2 · delegate 0 · oldest 2026-02-10 · newest 2026-03-05 · window 2026-03-01"
+        - "calls: 2 · shell 2 · window 1 · unknown shapes 0"
+        - "forms: zsh-nomatch · *.tmp · works — · seen 2 · window 1 · journals 2 · again 0 · by main 2 · first 2026-02-10 · last 2026-03-05 · at win00002 2026-03-05T10:01Z"
+      writes: []
+    source: "constructed — one refused glob before since and one after, in two journals: the window and the total differ, the pointer is the occurrence in the window"
+  - id: window-gap
+    case: window
+    kind: good
+    inputs: {project: "/s/window", journals: "j", since: "2026-01-15"}
+    expect:
+      exit: 0
+      output_contains:
+        - "oldest 2026-02-10 · newest 2026-03-05 · window 2026-01-15 · gap since 2026-01-15"
+        - "· seen 2 · window 2 · journals 2"
+      writes: []
+    source: "constructed — since earlier than the oldest event read: the gap is named"
+  - id: masking
+    case: masking
+    kind: good
+    inputs: {project: "/s/mask", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "forms: zsh-nomatch · …/run-N*.log · works — ·"
+        - "unknown: error: auth failed for <email> with token=<secret> after N tries in run <id>, s… · seen 1"
+      writes: []
+    source: "constructed — a refused glob holding a path and a number, and an unknown failure holding an e-mail, a token, a number, a long id, a semicolon and a path: masked, the line cut at 80 characters"
+  - id: belonging
+    case: belonging
+    kind: good
+    inputs: {project: "/s/belong", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "journals: claude-code · main 2 · delegate 0"
+        - "calls: 2 · shell 2 · window 2 · unknown shapes 0"
+        - "forms: —"
+      writes: []
+    source: "constructed — a sibling folder whose journal names another project in cwd (a longer name with the same prefix) and a session begun in a subdirectory: the sibling not read, the subdirectory read"
+  - id: set-aside
+    case: set-aside
+    kind: good
+    inputs: {project: "/s/aside", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "journals: claude-code · main 1 · delegate 0"
+        - "calls: 1 · shell 1"
+      writes: []
+    source: "constructed — a .superseded- copy of a journal beside it: skipped"
+  - id: unknown-failure
+    case: unknown-failure
+    kind: good
+    inputs: {project: "/s/unk", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "unknown: (no output) · seen 1 · window 1 · journals 1 · by main 1; make: *** No rule to make target 'build'.  Stop. · seen 1 · window 1 · journals 1 · by main 1"
+      writes: []
+    source: "constructed — a failing call whose output names no symptom and one whose output is only its exit code: the masked first line and (no output)"
+  - id: max-bound
+    case: max-bound
+    kind: good
+    inputs: {project: "/s/max", journals: "j", max: "2"}
+    expect:
+      exit: 0
+      output_contains:
+        - "forms: zsh-nomatch · *.a · works — ·"
+        - "; zsh-nomatch · *.b · works — ·"
+        - "; shown 2 of 3"
+      writes: []
+    source: "constructed — three groups with max 2: two printed in order, then the shown element"
+  - id: unknown-shape
+    case: unknown-shape
+    kind: good
+    inputs: {project: "/s/shape", journals: "j"}
+    expect:
+      exit: 0
+      output_contains:
+        - "calls: 1 · shell 1 · window 1 · unknown shapes 2"
+      writes: []
+    source: "constructed — a line that is not JSON and a tool_result no tool_use carries counted; a last line without a line end being written is not"
+  - id: no-journals
+    case: no-journals
+    kind: error
+    inputs: {project: "/s/none", journals: "j"}
+    expect:
+      exit: 2
+      output_contains:
+        - "cannot-decide: no journals of …/none under …/j"
+      writes: []
+    source: "constructed — a project with no folder under journals: the paths masked in the reason"
+  - id: no-calls
+    case: no-calls
+    kind: error
+    inputs: {project: "/s/nocalls", journals: "j"}
+    expect:
+      exit: 2
+      output_contains:
+        - "cannot-decide: no tool calls recognized in 1 journals"
+      writes: []
+    source: "constructed — a belonging journal of text events only: no call rebuilt"
+material:
+  files:
+    j/-s-quote/quote001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"quote001-aaaa","cwd":"/s/quote","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"quote001-aaaa","cwd":"/s/quote","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_quot_01","name":"Bash","input":{"command":"cd /s/quote && grep -rn kite --include=*.md . ; echo done","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"quote001-aaaa","cwd":"/s/quote","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_quot_01","content":"(eval):1: no matches found: --include=*.md\ndone","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"quote001-aaaa","cwd":"/s/quote","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_quot_02","name":"Bash","input":{"command":"ls","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"quote001-aaaa","cwd":"/s/quote","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_quot_02","content":"notes.md","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"quote001-aaaa","cwd":"/s/quote","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_quot_03","name":"Bash","input":{"command":"grep -rn kite --include='*.md' .","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"quote001-aaaa","cwd":"/s/quote","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_quot_03","content":"./notes.md:3:kite","is_error":false}]}}
+    j/-s-unrep/unrep001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_01","name":"Bash","input":{"command":"ls *.log","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_01","content":"Exit code 1\n(eval):1: no matches found: *.log","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_02","name":"Bash","input":{"command":"echo 1","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_02","content":"1","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_03","name":"Bash","input":{"command":"echo 2","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_03","content":"2","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:04:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_04","name":"Bash","input":{"command":"echo 3","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:04:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_04","content":"3","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:05:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_05","name":"Bash","input":{"command":"echo 4","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:05:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_05","content":"4","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:06:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_06","name":"Bash","input":{"command":"echo 5","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:06:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_06","content":"5","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:07:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_07","name":"Bash","input":{"command":"echo 6","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:07:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_07","content":"6","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:08:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unre_08","name":"Bash","input":{"command":"ls '*.log'","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:08:00.000Z","sessionId":"unrep001-aaaa","cwd":"/s/unrep","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unre_08","content":"ls: cannot access '*.log': No such file or directory","is_error":true}]}}
+    j/-s-again/again001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_agai_01","name":"Bash","input":{"command":"grep -rl kite --include=*.py .","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_agai_01","content":"Exit code 1\n(eval):1: no matches found: --include=*.py","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_agai_02","name":"Bash","input":{"command":"grep -rl kite --include='*.py' .","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_agai_02","content":"./kite.py","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_agai_03","name":"Bash","input":{"command":"grep -rc kite --include=*.py .","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_agai_03","content":"Exit code 1\n(eval):1: no matches found: --include=*.py","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:04:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_agai_04","name":"Bash","input":{"command":"grep -rc kite --include='*.py' .","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:04:00.000Z","sessionId":"again001-aaaa","cwd":"/s/again","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_agai_04","content":"./kite.py:2","is_error":false}]}}
+    j/-s-other/other001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"other001-aaaa","cwd":"/s/other","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"other001-aaaa","cwd":"/s/other","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_othe_01","name":"Bash","input":{"command":"grep -o -E '.{0,90}kite.{0,40}' notes.md","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"other001-aaaa","cwd":"/s/other","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_othe_01","content":"Exit code 2\nugrep: error: error at position 7\n.{0,90}kite.{0,40}\n       \\___exceeds complexity limits","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"other001-aaaa","cwd":"/s/other","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_othe_02","name":"Bash","input":{"command":"python3 -I scan.py notes.md","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"other001-aaaa","cwd":"/s/other","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_othe_02","content":"…flying the kite at dawn…","is_error":false}]}}
+    j/-s-cnf/cnf00001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"cnf00001-aaaa","cwd":"/s/cnf","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"cnf00001-aaaa","cwd":"/s/cnf","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_cnf0_01","name":"Bash","input":{"command":"pytest -q","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"cnf00001-aaaa","cwd":"/s/cnf","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_cnf0_01","content":"Exit code 127\n(eval):1: command not found: pytest","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"cnf00001-aaaa","cwd":"/s/cnf","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_cnf0_02","name":"Bash","input":{"command":"python -m pytest -q","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"cnf00001-aaaa","cwd":"/s/cnf","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_cnf0_02","content":"3 passed","is_error":false}]}}
+    j/-s-docq/docq0001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"docq0001-aaaa","cwd":"/s/docq","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"docq0001-aaaa","cwd":"/s/docq","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_docq_01","name":"Bash","input":{"command":"cat -n notes.md","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"docq0001-aaaa","cwd":"/s/docq","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_docq_01","content":"    12\t(eval):1: no matches found: *.md\nthe line 'ugrep: error: error at position 3' shows\n  zsh:1: command not found: kite","is_error":false}]}}
+    j/-s-hcut/hcut0001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"hcut0001-aaaa","cwd":"/s/hcut","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"hcut0001-aaaa","cwd":"/s/hcut","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_hcut_01","name":"Bash","input":{"command":"cat big.log","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"hcut0001-aaaa","cwd":"/s/hcut","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_hcut_01","content":"Output too large (75.2KB). Full output saved to: /home/dev/.claude/projects/-s-hcut/hcut0001/tool-results/toolu_hcut_01.txt\n\nPreview (first 2KB):\nline 1","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"hcut0001-aaaa","cwd":"/s/hcut","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_hcut_02","name":"Read","input":{"file_path":"/home/dev/.claude/projects/-s-hcut/hcut0001/tool-results/toolu_hcut_01.txt","offset":1,"limit":200}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"hcut0001-aaaa","cwd":"/s/hcut","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_hcut_02","content":"     1\tline 1","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"hcut0001-aaaa","cwd":"/s/hcut","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_hcut_03","name":"Grep","input":{"pattern":"kite","path":"."}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"hcut0001-aaaa","cwd":"/s/hcut","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_hcut_03","content":"Output too large (12KB). Full output saved to: /home/dev/.claude/projects/-s-hcut/hcut0001/tool-results/toolu_hcut_03.txt","is_error":false}]}}
+    j/-s-rcut/rcut0001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"rcut0001-aaaa","cwd":"/s/rcut","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"rcut0001-aaaa","cwd":"/s/rcut","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_rcut_01","name":"Agent","input":{"description":"review","prompt":"Read first: roles/reviewer.ai.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"rcut0001-aaaa","cwd":"/s/rcut","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_rcut_01","content":[{"type":"text","text":"PASS"}],"is_error":false}]}}
+    j/-s-rcut/rcut0001/subagents/agent-r1ev1ew0abc.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"rcut0001-aaaa","cwd":"/s/rcut","message":{"role":"user","content":"Skill root: /skills/dev-flow\nRead first: roles/reviewer.ai.md — blocks: rules"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"rcut0001-aaaa","cwd":"/s/rcut","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_rcut_01","name":"Bash","input":{"command":"git diff HEAD","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"rcut0001-aaaa","cwd":"/s/rcut","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_rcut_01","content":"[cut: 6844 chars] diff --git a/k b/k","is_error":false}]},"toolResultRewritten":true}
+    j/-s-rcut/rcut0001/subagents/agent-r1ev1ew0abc.meta.json: |
+      {"agentType":"general-purpose","description":"review"}
+    j/-s-window/win00001.jsonl: |
+      {"type":"user","timestamp":"2026-02-10T10:00:00.000Z","sessionId":"win00001-aaaa","cwd":"/s/window","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-02-10T10:01:00.000Z","sessionId":"win00001-aaaa","cwd":"/s/window","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_win0_01","name":"Bash","input":{"command":"rm *.tmp","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-02-10T10:01:00.000Z","sessionId":"win00001-aaaa","cwd":"/s/window","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_win0_01","content":"Exit code 1\n(eval):1: no matches found: *.tmp","is_error":true}]}}
+    j/-s-window/win00002.jsonl: |
+      {"type":"user","timestamp":"2026-03-05T10:00:00.000Z","sessionId":"win00002-aaaa","cwd":"/s/window","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-05T10:01:00.000Z","sessionId":"win00002-aaaa","cwd":"/s/window","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_win0_01","name":"Bash","input":{"command":"rm *.tmp","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-05T10:01:00.000Z","sessionId":"win00002-aaaa","cwd":"/s/window","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_win0_01","content":"Exit code 1\n(eval):1: no matches found: *.tmp","is_error":true}]}}
+    j/-s-mask/mask0001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"mask0001-aaaa","cwd":"/s/mask","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"mask0001-aaaa","cwd":"/s/mask","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_mask_01","name":"Bash","input":{"command":"ls /home/dev/proj/logs/run-2026*.log","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"mask0001-aaaa","cwd":"/s/mask","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_mask_01","content":"Exit code 1\n(eval):1: no matches found: /home/dev/proj/logs/run-2026*.log","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"mask0001-aaaa","cwd":"/s/mask","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_mask_02","name":"Bash","input":{"command":"kite-sync --all","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"mask0001-aaaa","cwd":"/s/mask","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_mask_02","content":"Exit code 1\nerror: auth failed for dev@example.invalid with token=abc123SECRETxyz789 after 30 tries in run 9f8e7d6c5b4a3f2e1d0c; see /var/log/kite/auth.log","is_error":true}]}}
+    j/-s-belong/bel00001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"bel00001-aaaa","cwd":"/s/belong","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"bel00001-aaaa","cwd":"/s/belong","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_bel0_01","name":"Bash","input":{"command":"ls","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"bel00001-aaaa","cwd":"/s/belong","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_bel0_01","content":"a.md","is_error":false}]}}
+    j/-s-belong-other/oth00001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"oth00001-aaaa","cwd":"/s/belong-other","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"oth00001-aaaa","cwd":"/s/belong-other","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_oth0_01","name":"Bash","input":{"command":"ls *.zzz","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"oth00001-aaaa","cwd":"/s/belong-other","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_oth0_01","content":"Exit code 1\n(eval):1: no matches found: *.zzz","is_error":true}]}}
+    j/-s-belong-sub/sub00001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"sub00001-aaaa","cwd":"/s/belong/sub","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"sub00001-aaaa","cwd":"/s/belong/sub","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_sub0_01","name":"Bash","input":{"command":"ls","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"sub00001-aaaa","cwd":"/s/belong/sub","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_sub0_01","content":"b.md","is_error":false}]}}
+    j/-s-aside/aside001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_asid_01","name":"Bash","input":{"command":"ls","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_asid_01","content":"a.md","is_error":false}]}}
+    j/-s-aside/aside001.superseded-1.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_asid_01","name":"Bash","input":{"command":"ls","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_asid_01","content":"a.md","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_asid_02","name":"Bash","input":{"command":"ls","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"aside001-aaaa","cwd":"/s/aside","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_asid_02","content":"a.md","is_error":false}]}}
+    j/-s-unk/unk00001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"unk00001-aaaa","cwd":"/s/unk","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"unk00001-aaaa","cwd":"/s/unk","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unk0_01","name":"Bash","input":{"command":"make build","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"unk00001-aaaa","cwd":"/s/unk","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unk0_01","content":"Exit code 2\nmake: *** No rule to make target 'build'.  Stop.","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"unk00001-aaaa","cwd":"/s/unk","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_unk0_02","name":"Bash","input":{"command":"false","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"unk00001-aaaa","cwd":"/s/unk","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_unk0_02","content":"Exit code 1","is_error":true}]}}
+    j/-s-max/max00001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"max00001-aaaa","cwd":"/s/max","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"max00001-aaaa","cwd":"/s/max","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_max0_01","name":"Bash","input":{"command":"ls *.a","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"max00001-aaaa","cwd":"/s/max","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_max0_01","content":"Exit code 1\n(eval):1: no matches found: *.a","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"max00001-aaaa","cwd":"/s/max","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_max0_02","name":"Bash","input":{"command":"ls *.b","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"max00001-aaaa","cwd":"/s/max","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_max0_02","content":"Exit code 1\n(eval):1: no matches found: *.b","is_error":true}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"max00001-aaaa","cwd":"/s/max","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_max0_03","name":"Bash","input":{"command":"ls *.c","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"max00001-aaaa","cwd":"/s/max","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_max0_03","content":"Exit code 1\n(eval):1: no matches found: *.c","is_error":true}]}}
+    j/-s-shape/shape001.jsonl: |-
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"shape001-aaaa","cwd":"/s/shape","message":{"role":"user","content":"start"}}
+      this line is not json
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"shape001-aaaa","cwd":"/s/shape","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_shap_01","name":"Bash","input":{"command":"ls","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"shape001-aaaa","cwd":"/s/shape","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_shap_01","content":"a.md","is_error":false}]}}
+      {"type":"user","timestamp":"2026-03-01T10:09:00.000Z","sessionId":"shape001-aaaa","cwd":"/s/shape","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_none","content":"x"}]}}
+      {"type":"user","timest
+    j/-s-nocalls/nocall01.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"nocall01-aaaa","cwd":"/s/nocalls","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"nocall01-aaaa","cwd":"/s/nocalls","message":{"role":"assistant","content":[{"type":"text","text":"hello"}]}}

@@ -355,7 +355,7 @@ The card is complete when a fresh agent, given only the card and the samples, wr
 
 ## Seeding from shipped cards
 
-The skill ships cards for tools every project needs — the gather tools of [Round-Trip Economy](round-trip-economy.md) — but never their code: each project writes its own realization, in a program its machine has, from the card alone.
+The skill ships cards for tools every project needs — the gather tools of [Round-Trip Economy](round-trip-economy.md#gather-tools): `phase-start`, `gate-facts`, and `journal-scan`, whose first need is the harvest of a Transition Checkpoint ([Experience Capture → Journal scan](experience-capture.md#journal-scan)) — but never their code: each project writes its own realization, in a program its machine has, from the card alone.
 
 **Shipped catalogue** — `<skill>/tools/`: an index and the cards, nothing else — no realization, no sample tree, no repository:
 

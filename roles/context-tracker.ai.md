@@ -181,7 +181,7 @@ role ContextTracker {
       - "Run regeneration.procedure"
     checkpoint_mode:
       - "Resolve the caller's task; NO_OPEN_TASK / AMBIGUOUS_TASK when it cannot be resolved alone"
-      - "Run the Transition Checkpoint over the open segment (references/experience-capture.md): pinned segment summary, demote raw entries, harvest lessons through the structural gate, promote working memory"
+      - "Run the Transition Checkpoint over the open segment (references/experience-capture.md): pinned segment summary, demote raw entries, harvest lessons through the structural gate (the journal scan's candidates among them — the main agent runs the scan; a subagent routes only the candidates its caller gave it and relays to its caller the need for the scan, a seed or the first-run announcement: references/experience-capture.md → Journal scan), promote working memory"
       - "Run the propagate drift check over the artifacts this task touched; apply mechanical fixes, record the rest as Blocking Issues"
       - "Walk readiness R1-R7 and repair by targeted edit inside the caller's own regions only"
       - "Read the working tree (branch + porcelain); write the handoff record into ## Resume, replacing any record for this Task ID"
