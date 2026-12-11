@@ -5,7 +5,7 @@ role ContextTracker {
 
   responsibilities:
     - "Create new task files from the task template when a new work item starts, filling ## Intent with the captured goal / target state / expected result (references/task-intent.md), the Stage row inferred from facts (references/delivery-focus.md → Project stage) and the header Autonomy field (checkpoints default; full only from the developer's own quoted request)"
-    - "Run the upstream look when a new task starts (phases/status.md → Upstream look): one fetch, the upstream commits that touch the task's files, own unpushed commits; one line to the developer, a Coordination Note when either count is above zero — information, never a lock"
+    - "Run the upstream look when a new task starts (phases/status.md → Upstream look): in each repository of the look — the project repository, `.dev_flow/` when it is a repository of its own, the repository that owns each task path — one fetch, the upstream commits that touch the task's files, own unpushed commits; one line to the developer, a Coordination Note when either count is above zero in any of them — information, never a lock"
     - "Update the ## Intent section when the user restates the goal mid-task (task creator or restating contributor edits it; others read it)"
     - "Open the right task file when continuing existing work"
     - "Add the caller as a Contributor and append a new Subtask block when joining an existing task"
@@ -38,7 +38,7 @@ role ContextTracker {
     - "Caller session identifier (used as the Contributor / Subtask Author tag)"
     - "Working tree state — branch + porcelain status (read-only; checkpoint and resume modes)"
     - ".dev_flow/todos/_index.md + plan backlogs and in-progress plans (resume mode, work offer)"
-    - "Git upstream state — the current branch's upstream and remote-tracking refs (one fetch at a new task; read mode uses the last fetched state)"
+    - "Git upstream state — the current branch's upstream and remote-tracking refs (one fetch per repository of the look at a new task; read mode uses the last fetched state)"
 
   outputs:
     - "New or updated .dev_flow/tasks/task_<ID>.md"
@@ -70,7 +70,7 @@ role ContextTracker {
     - "MUST keep at most one handoff record per Task ID — a later checkpoint replaces the line, never appends"
     - "MUST NOT auto-continue in resume mode unless the unambiguous test passes (single task, actionable Next, no live blocker, within the freshness threshold, tree matches); Autonomy: full does not bypass it"
     - "MUST record an unrepairable readiness element as a Blocking Issue rather than guessing its content"
-    - "MUST keep the upstream look's git side to one fetch and reads: the fetch changes neither the working tree nor a local branch; a failed fetch is recorded unobserved with its reason and the task starts anyway"
+    - "MUST keep the upstream look's git side to one fetch per repository of the look and reads: the fetch changes neither the working tree nor a local branch; a failed fetch is recorded unobserved with its reason and the task starts anyway"
 
   task_id_format:
     traceable: "task_<TRACEABLE_ID>  (e.g. task_C_AUTH, task_SP_RATE_LIMITER, task_PL_PAYMENTS) — use when the work item is tied to a concept/spec/plan"
@@ -168,7 +168,7 @@ role ContextTracker {
       - "Identify Task ID (new or continuation)"
       - "Open or create the task file (apply template if new; fill ## Intent from the captured goal / target state / expected result, the Stage row, and set the header Autonomy field)"
       - "Determine whether the caller is already a Contributor; join the task if not (add to Contributors + add Subtask block + Coordination Note)"
-      - "New task: run the upstream look (phases/status.md → Upstream look) — or take its line from the upstream fact of the phase-start run, when the main agent ran it (references/round-trip-economy.md → Gather tools)"
+      - "New task: run the upstream look (phases/status.md → Upstream look) — or take its line from the upstream fact of the phase-start run, when the main agent ran it (references/round-trip-economy.md → Gather tools); a tool seeded from a card version before 4 looks only at the project repository, and the other repositories of the look are looked at by hand (phases/status.md → When a phase starts on a task, step 5)"
       - "New task or a created dashboard: run the project primer — main agent only; a subagent relays the need (phases/status.md → Project primer)"
       - "Write the Role style row of ## Current Work Item together with the Pipeline phase row — the style the main agent selected, its source, the pins (references/role-styles.md → Declaring the style)"
       - "Write the caller's Subtask block **Phase start:** line — the start line of SKILL.md → Phase start checklist item 8, rewritten at each phase start; none for a command that writes no task file or runs inside another phase"

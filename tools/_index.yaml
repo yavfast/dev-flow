@@ -4,6 +4,6 @@ shipped_cards:
     card: cards/gate-facts.yaml
     purpose: Print the mechanical facts behind the criteria of one validation gate, with the working-tree state they were taken on
   - name: phase-start
-    version: 3
+    version: 4
     card: cards/phase-start.yaml
     purpose: Print the project facts of phase start checklist items 1, 2, 4, 6, 7 and the fields of the start record in one run
