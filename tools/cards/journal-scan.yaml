@@ -1,9 +1,9 @@
 shipped_card: 1
 name: journal-scan
-version: 1
+version: 2
 contract:
   name: journal-scan
-  purpose: Print the friction candidates of a project's harness session journals — form repairs, repeats, cut results, unknown failures — masked, for the harvest of a Transition Checkpoint
+  purpose: Print a project's session-journal friction candidates, masked, for the harvest; with skill, the reads of that skill's files by session
   kind: operation
   range_of_use:
     - {case: quote-repair, description: "a glob zsh refused, inside a compound command whose result is not an error, repaired by its quoted word within six shell calls"}
@@ -23,15 +23,22 @@ contract:
     - {case: unknown-shape, description: "lines and blocks the layout does not describe, and a last line still being written"}
     - {case: no-journals, description: "no journal of the project under journals"}
     - {case: no-calls, description: "journals of the project with no tool call in them"}
+    - {case: skill-reads, description: "a whole read, a part, a shell read and a delegate's read of a skill's files through two paths under a name of its root"}
+    - {case: skill-names, description: "a root whose front-matter name holds a digit and differs from its directory name: reads through either name count, the name printed as written"}
+    - {case: skill-loaded, description: "sessions that load the skill by a Skill call or by its command, and one that does not"}
+    - {case: skill-unread, description: "a file of a directory SKILL.md links into that no session read, and a file of a directory it does not link into"}
+    - {case: skill-window, description: "reads of a skill's files on both sides of since"}
+    - {case: skill-no-skill-md, description: "a skill directory without SKILL.md"}
   not_for:
     - "judging whether a symptom is a quirk of the machine"
     - "writing the profile, a todo or the ledger"
     - "printing any text of a journal beyond the masked fields of the output lines"
     - "reading the journals of another project"
     - "the archives a mod keeps of results it rewrote"
+    - "deciding which unit of a standing text moves: the reads are evidence, the move is the developer's"
   applies_to: {paths: [], phases: []}
   limits:
-    - "card version 1 reads the layout of one harness, Claude Code, as its journals of December 2026 show it; a journal of another layout is not found or counts under unknown shapes"
+    - "card versions 1–2 read the layout of one harness, Claude Code, as its journals of December 2026 show it; a journal of another layout is not found or counts under unknown shapes"
     - "a repair is recognized only within the next six shell calls and only by its two kinds (quote, other-program); a repair by an option, a setting or another command shape (setopt, find in place of a glob) prints as a symptom without a working form"
     - "the other-program repair is the first later call of another program that names one of the failing call's argument words: an unrelated call naming the same file counts, and a repair written as a script file in the same call (a here-document) shows the call's first program, mkdir or cat among them"
     - "a command is split into words and segments without quote parsing: a quoted argument holding whitespace or a separator splits"
@@ -42,6 +49,11 @@ contract:
     - "journals is made absolute by its text, not resolved by the system: a `..` after a missing directory or a symbolic link is taken as written"
     - "`command grep` is another program than `grep`: a repair that only puts `command` in front prints as an other-program repair, its working form `command grep …`"
     - "with HOME unset and no journals given, the default comes from the platform's account database"
+    - "a skill's file is recognized by the rest of a path after the last /<name>/ of a name of the root: a path in another tree under a directory of the same name whose rest names a file of the root counts; a file opened by any tool other than Read or a shell word naming it does not"
+    - "the skill's files of unread are the .md files directly in the directories SKILL.md links into; a file only another file links to is not listed"
+    - "skill is made absolute by its text, not resolved by the system, as journals is: a `..` after a symbolic link is taken as written"
+    - "the directory name of the root's real path counts among the names, yet no sample pins it: a material cannot hold a symbolic link"
+    - "a special file (a FIFO) where a meta file or SKILL.md is expected may block the run: special files are outside the range of use"
     - "a locale whose encoding is not UTF-8 is outside the range of use: an argument outside ASCII may fail, though the output is UTF-8 whatever the locale (the samples run under C.UTF-8)"
     - "no sample pins an unreadable journal or folder, a line that is not valid UTF-8, the default of journals, a legacy subagent journal, a timestamp with an offset, a re-read by a shell command, a call both cut and rewritten, two symptoms in one call, an ugrep error with no bounded repetition, or a usage error (a sample's exit follows the exit-code contract): no sample builds them, behavior pins them"
   inputs:
@@ -49,26 +61,29 @@ contract:
     - {name: journals, type: path, required: false, description: "the harness's directory of project folders; absent = $CLAUDE_CONFIG_DIR/projects when that variable is set and non-empty, else $HOME/.claude/projects"}
     - {name: since, type: string, required: false, description: "YYYY-MM-DD, the first day of the window — the usage file's runs.last_run; absent = no window start"}
     - {name: max, type: int, required: false, description: "the most elements one list key prints, 1 or more; absent = 12"}
-  invocation: ['--project={project}', '--journals={journals}', '--since={since}', '--max={max}']
+    - {name: skill, type: path, required: false, description: "a skill root, a directory holding SKILL.md, whose files' reads to count (version 2); absent = the keys skill, reads and unread are not printed"}
+  invocation: ['--project={project}', '--journals={journals}', '--since={since}', '--max={max}', '--skill={skill}']
   output:
     format: lines
-    shape: "one fact per line, `<key>: <value>`, keys journals, calls, forms, cuts, unknown in this order"
+    shape: "one fact per line, `<key>: <value>`, keys journals, calls, forms, cuts, unknown in this order, and with skill then skill, reads, unread"
     size_class: small
   behavior: >
-    Every argument has the form `--<name>=<value>`, name one of project, journals, since, max. A usage error —
+    Every argument has the form `--<name>=<value>`, name one of project, journals, since, max, skill. A usage error —
     another argument, an unknown or repeated option, no --project or an empty one, a project that does not
     start with `/`, a since that is not a calendar date written YYYY-MM-DD, a max that is not a decimal integer
     of 1 or more — prints on stderr one usage line that starts `usage: journal-scan` and ends ` (<problem>)`,
-    and exits 3; usage errors are checked before the conditions of exit 2. An empty journals, since or max
-    counts as absent. A project other than `/` loses its trailing `/` characters; a project of
+    and exits 3; usage errors are checked before the conditions of exit 2. An empty journals, since, max or
+    skill counts as absent. A project other than `/` loses its trailing `/` characters; a project of
     slashes only is `/`. journals absent →
     `$CLAUDE_CONFIG_DIR/projects` when CLAUDE_CONFIG_DIR is set and non-empty, else `$HOME/.claude/projects`;
     a relative journals resolves against the caller's directory. Exit 2 with `cannot-decide: <reason>` on
     stderr and nothing on stdout when, checked in this order, the first that holds: journals is not a
-    directory (`journals directory <journals> not found`); no journal belongs to the project (`no journals of
+    directory (`journals directory <journals> not found`); skill is given and is not a directory holding a
+    regular file SKILL.md (`skill root <skill> holds no SKILL.md`, a relative skill resolved against the
+    caller's directory); no journal belongs to the project (`no journals of
     <project> under <journals>`); journals belong, yet not one call is rebuilt from them (`no tool calls
-    recognized in <n> journals`, n the journals read). Otherwise print the five lines below, in order, and
-    exit 0; an error outside the facts exits 3 with `journal-scan: failure: <error type>: <message>` on
+    recognized in <n> journals`, n the journals read). Otherwise print the five lines below, in order —
+    eight with skill — and exit 0; an error outside the facts exits 3 with `journal-scan: failure: <error type>: <message>` on
     stderr. Both streams are written as UTF-8 whatever the locale. The tool writes nothing and reaches no
     network. The realization's runtime runs isolated from the caller's: it reads none of its own variables
     from the caller's environment (module path, home, compiled-file cache, warnings, inspection, I/O encoding,
@@ -215,13 +230,46 @@ contract:
 
     unknown: per group, `<line> · seen <n> · window <n> · journals <n> · by <…>`.
 
+    skill (version 2), when given. The names of the root: the `name:` value of the front matter of SKILL.md
+    (the lines between a first line `---` and the next line `---`; the value with surrounding spaces and one
+    pair of quotes removed; none when absent or empty), the root's directory name and the directory name of
+    the root's real path, each once. A path names a file of the skill when, for the last occurrence in it of
+    `/<n>/` over every name n, the rest after it is the relative path, with no `.` or `..` segment, of a
+    regular file under the root; that relative path, `/`-separated, is the file. A main journal loaded the
+    skill when it holds a call of the tool Skill whose input.skill is a name or ends with `:` and a name, or
+    a user event whose text (a string content, or the text items of a list content, joined) holds
+    `<command-name>/<name></command-name>` for a name. A read: a call of the tool Read whose input.file_path
+    is a string naming a file of the skill, a part when input has an offset or a limit key; a shell read: a
+    shell call each of whose words, with one pair of surrounding `'` or `"` removed, names a file of the
+    skill reads that file, each file once per call. A read of a subagent or legacy subagent journal counts
+    for that journal's session (main otherwise); in the window when its call's date is since or later. The
+    skill's files: the regular files whose name ends `.md` directly in each directory under the root that a
+    relative link of SKILL.md points into — a `](<target>)` whose target has no scheme, starts with neither
+    `#` nor `/`, and holds a `/`; the directory is the target, its `#` part dropped, before its last `/` —
+    SKILL.md itself excluded.
+
+    skill: `<name> · loaded <n> of <m> sessions · window <w>`; name the front matter's name, else the root's
+    directory name; m the main journals read; n those that loaded the skill; w those of them with a loading
+    call or event dated since or later.
+
+    reads: per file read, `<path> · sessions <s> · window <w> · main <a> · delegate <d> · parts <p> · shell
+    <h>`; s the sessions with a read of the file, w those with one in the window; a and d the sessions with a
+    read in the window in a main journal and in a subagent or legacy subagent journal; p and h the part reads
+    and the shell reads in the window. Ordered by w, most first, then s, most first, then the path in
+    code-point order; over max elements, the first max and `shown <max> of <n>`; none → `—`.
+
+    unread: the skill's files with no read in the window, by path in code-point order, joined by `; `; over
+    max elements, the first max and `shown <max> of <n>`; none → `—`. The name on skill and the paths of
+    reads and unread are printed as written, unmasked: they name the skill and its files, not values of a
+    journal or an input.
+
     The same journals and inputs print the same lines.
   effects:
-    reads: ["{journals} (absent: $CLAUDE_CONFIG_DIR/projects, else $HOME/.claude/projects) — the names of its entries, and in each folder whose name starts with the project's folder name: the main journals, the legacy subagent journals, the subagent journals under <session>/subagents/ and their meta files", "the runtime's installation — the interpreter and its standard library (the loader's, the C library's and the name service's part is the platform's: references/project-tools.md § Header contract)"]
+    reads: ["{journals} (absent: $CLAUDE_CONFIG_DIR/projects, else $HOME/.claude/projects) — the names of its entries, and in each folder whose name starts with the project's folder name: the main journals, the legacy subagent journals, the subagent journals under <session>/subagents/ and their meta files", "the runtime's installation — the interpreter and its standard library (the loader's, the C library's and the name service's part is the platform's: references/project-tools.md § Header contract)", "with skill: <skill>/SKILL.md and the names of the regular files under <skill>, through its real path"]
     writes: []
     network: []
     env: [CLAUDE_CONFIG_DIR, HOME, LC_ALL, LC_CTYPE, LANG]
-  provenance: {task: task_20261211_164404_journal-scan.md, promoted: 2026-12-11}
+  provenance: {task: task_20261211_183255_standing-context.md, promoted: 2026-12-11}
 samples:
   - id: quote-repair
     case: quote-repair
@@ -421,6 +469,79 @@ samples:
         - "cannot-decide: no tool calls recognized in 1 journals"
       writes: []
     source: "constructed — a belonging journal of text events only: no call rebuilt"
+  - id: skill-reads
+    case: skill-reads
+    kind: good
+    inputs: {project: "/s/kread", journals: "j", skill: "k/demo"}
+    expect:
+      exit: 0
+      output_contains:
+        - "journals: claude-code · main 1 · delegate 1 · oldest 2026-03-01 · newest 2026-03-01 · window all"
+        - "calls: 6 · shell 1 · window 6 · unknown shapes 0"
+        - "skill: demo · loaded 1 of 1 sessions · window 1"
+        - "reads: phases/a.md · sessions 1 · window 1 · main 1 · delegate 1 · parts 0 · shell 0; references/b.md · sessions 1 · window 1 · main 1 · delegate 0 · parts 1 · shell 0; references/c.md · sessions 1 · window 1 · main 1 · delegate 0 · parts 0 · shell 1"
+        - "unread: —"
+      writes: []
+    source: "constructed — a whole read through the install path, a part through another tree's path under the root's name, a quoted shell word, a delegate's read counted for its session, and a read in a tree of another name not counted; every key printed"
+  - id: skill-loaded
+    case: skill-loaded
+    kind: good
+    inputs: {project: "/s/kload", journals: "j", skill: "k/demo"}
+    expect:
+      exit: 0
+      output_contains:
+        - "skill: demo · loaded 2 of 3 sessions · window 2"
+        - "reads: —"
+        - "unread: phases/a.md; references/b.md; references/c.md"
+      writes: []
+    source: "constructed — one session loads the skill by a Skill call with a prefixed name, one by its command in a user event's string content, one not at all; nothing read: every file of the linked directories unread"
+  - id: skill-unread
+    case: skill-unread
+    kind: good
+    inputs: {project: "/s/kunr", journals: "j", skill: "k/unr"}
+    expect:
+      exit: 0
+      output_contains:
+        - "skill: unr · loaded 0 of 1 sessions · window 0"
+        - "reads: notes/n.md · sessions 1 · window 1 · main 1 · delegate 0 · parts 0 · shell 0; phases/p.md · sessions 1 · window 1 · main 1 · delegate 0 · parts 0 · shell 0"
+        - "unread: phases/q.md"
+      writes: []
+    source: "constructed — a quoted front-matter name; a read of a file under a directory SKILL.md does not link into is counted but never listed as unread; the other file of the linked directory is"
+  - id: skill-window
+    case: skill-window
+    kind: good
+    inputs: {project: "/s/kwin", journals: "j", since: "2026-03-01", skill: "k/demo"}
+    expect:
+      exit: 0
+      output_contains:
+        - "journals: claude-code · main 2 · delegate 0 · oldest 2026-02-10 · newest 2026-03-05 · window 2026-03-01"
+        - "skill: demo · loaded 1 of 2 sessions · window 1"
+        - "reads: phases/a.md · sessions 2 · window 1 · main 1 · delegate 0 · parts 0 · shell 0; references/b.md · sessions 1 · window 1 · main 1 · delegate 0 · parts 0 · shell 0"
+        - "unread: references/c.md"
+      writes: []
+    source: "constructed — a read before since and reads after it: sessions and window differ, the order by window then sessions"
+  - id: skill-names
+    case: skill-names
+    kind: good
+    inputs: {project: "/s/knam", journals: "j", skill: "k/kit"}
+    expect:
+      exit: 0
+      output_contains:
+        - "skill: kit-2 · loaded 1 of 1 sessions · window 1"
+        - "reads: phases/a.md · sessions 1 · window 1 · main 1 · delegate 0 · parts 0 · shell 0; references/b.md · sessions 1 · window 1 · main 1 · delegate 0 · parts 0 · shell 0"
+        - "unread: —"
+      writes: []
+    source: "constructed — front-matter name kit-2 in a root named kit: the skill loaded by the front-matter name, one read through each name, the name with its digit printed as written"
+  - id: skill-no-skill-md
+    case: skill-no-skill-md
+    kind: error
+    inputs: {project: "/s/kread", journals: "j", skill: "k/empty"}
+    expect:
+      exit: 2
+      output_contains:
+        - "cannot-decide: skill root …/empty holds no SKILL.md"
+      writes: []
+    source: "constructed — a skill directory with no SKILL.md: the path masked in the reason"
 material:
   files:
     j/-s-quote/quote001.jsonl: |
@@ -553,3 +674,97 @@ material:
     j/-s-nocalls/nocall01.jsonl: |
       {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"nocall01-aaaa","cwd":"/s/nocalls","message":{"role":"user","content":"start"}}
       {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"nocall01-aaaa","cwd":"/s/nocalls","message":{"role":"assistant","content":[{"type":"text","text":"hello"}]}}
+    k/demo/SKILL.md: |
+      ---
+      name: demo
+      description: a sample skill
+      ---
+      # Demo
+      
+      Read [a](phases/a.md) and [b](references/b.md#top); see [the top](#demo) and [the site](https://example.org/x/y.md).
+    k/demo/phases/a.md: |
+      # A
+    k/demo/references/b.md: |
+      # B
+    k/demo/references/c.md: |
+      # C
+    k/unr/SKILL.md: |
+      ---
+      name: "unr"
+      ---
+      # Unr
+      
+      Read [p](phases/p.md).
+    k/unr/phases/p.md: |
+      # P
+    k/unr/phases/q.md: |
+      # Q
+    k/unr/notes/n.md: |
+      # N
+    k/empty/readme.txt: |
+      no skill here
+    j/-s-kread/kread001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_krea_01","name":"Skill","input":{"skill":"demo"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_krea_01","content":"Launching skill: demo","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_krea_02","name":"Read","input":{"file_path":"/opt/skills/demo/phases/a.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_krea_02","content":"1\t# A","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_krea_03","name":"Read","input":{"file_path":"/home/u/src/demo/references/b.md","offset":1,"limit":5}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_krea_03","content":"1\t# B","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:04:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_krea_04","name":"Bash","input":{"command":"sed -n 1,5p '/opt/skills/demo/references/c.md'","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:04:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_krea_04","content":"# C","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:05:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_krea_05","name":"Read","input":{"file_path":"/home/u/src/other/phases/a.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:05:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_krea_05","content":"1\t# other","is_error":false}]}}
+    j/-s-kread/kread001/subagents/agent-k1.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:06:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":"Read first: roles/reviewer.ai.md"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:07:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_krea_06","name":"Read","input":{"file_path":"/opt/skills/demo/phases/a.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:07:00.000Z","sessionId":"kread001-aaaa","cwd":"/s/kread","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_krea_06","content":"1\t# A","is_error":false}]}}
+    j/-s-kload/kload001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"kload001-aaaa","cwd":"/s/kload","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kload001-aaaa","cwd":"/s/kload","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kloa_01","name":"Skill","input":{"skill":"tools:demo"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kload001-aaaa","cwd":"/s/kload","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kloa_01","content":"Launching skill: tools:demo","is_error":false}]}}
+    j/-s-kload/kload002.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"kload002-aaaa","cwd":"/s/kload","message":{"role":"user","content":"<command-message>demo</command-message>\n<command-name>/demo</command-name>"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kload002-aaaa","cwd":"/s/kload","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kloa_02","name":"Bash","input":{"command":"echo hi","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kload002-aaaa","cwd":"/s/kload","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kloa_02","content":"hi","is_error":false}]}}
+    j/-s-kload/kload003.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"kload003-aaaa","cwd":"/s/kload","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kload003-aaaa","cwd":"/s/kload","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kloa_03","name":"Bash","input":{"command":"echo x","description":"step"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kload003-aaaa","cwd":"/s/kload","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kloa_03","content":"x","is_error":false}]}}
+    j/-s-kunr/kunr001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"kunr001-aaaa","cwd":"/s/kunr","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kunr001-aaaa","cwd":"/s/kunr","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kunr_01","name":"Read","input":{"file_path":"/srv/unr/phases/p.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"kunr001-aaaa","cwd":"/s/kunr","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kunr_01","content":"1\t# P","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"kunr001-aaaa","cwd":"/s/kunr","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kunr_02","name":"Read","input":{"file_path":"/srv/unr/notes/n.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"kunr001-aaaa","cwd":"/s/kunr","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kunr_02","content":"1\t# N","is_error":false}]}}
+    j/-s-kwin/kwin001.jsonl: |
+      {"type":"user","timestamp":"2026-02-10T10:00:00.000Z","sessionId":"kwin001-aaaa","cwd":"/s/kwin","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-02-10T10:01:00.000Z","sessionId":"kwin001-aaaa","cwd":"/s/kwin","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kwin_01","name":"Read","input":{"file_path":"/opt/skills/demo/phases/a.md"}}]}}
+      {"type":"user","timestamp":"2026-02-10T10:01:00.000Z","sessionId":"kwin001-aaaa","cwd":"/s/kwin","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kwin_01","content":"1\t# A","is_error":false}]}}
+    j/-s-kwin/kwin002.jsonl: |
+      {"type":"user","timestamp":"2026-03-05T10:00:00.000Z","sessionId":"kwin002-aaaa","cwd":"/s/kwin","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-05T10:01:00.000Z","sessionId":"kwin002-aaaa","cwd":"/s/kwin","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kwin_02","name":"Skill","input":{"skill":"demo"}}]}}
+      {"type":"user","timestamp":"2026-03-05T10:01:00.000Z","sessionId":"kwin002-aaaa","cwd":"/s/kwin","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kwin_02","content":"Launching skill: demo","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-05T10:02:00.000Z","sessionId":"kwin002-aaaa","cwd":"/s/kwin","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kwin_03","name":"Read","input":{"file_path":"/opt/skills/demo/phases/a.md"}}]}}
+      {"type":"user","timestamp":"2026-03-05T10:02:00.000Z","sessionId":"kwin002-aaaa","cwd":"/s/kwin","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kwin_03","content":"1\t# A","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-05T10:03:00.000Z","sessionId":"kwin002-aaaa","cwd":"/s/kwin","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_kwin_04","name":"Read","input":{"file_path":"/opt/skills/demo/references/b.md"}}]}}
+      {"type":"user","timestamp":"2026-03-05T10:03:00.000Z","sessionId":"kwin002-aaaa","cwd":"/s/kwin","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_kwin_04","content":"1\t# B","is_error":false}]}}
+    k/kit/SKILL.md: |
+      ---
+      name: kit-2
+      ---
+      # Kit
+      
+      Read [a](phases/a.md) and [b](references/b.md).
+    k/kit/phases/a.md: |
+      # A
+    k/kit/references/b.md: |
+      # B
+    j/-s-knam/knam001.jsonl: |
+      {"type":"user","timestamp":"2026-03-01T10:00:00.000Z","sessionId":"knam001-aaaa","cwd":"/s/knam","message":{"role":"user","content":"start"}}
+      {"type":"assistant","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"knam001-aaaa","cwd":"/s/knam","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_knam_01","name":"Skill","input":{"skill":"kit-2"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:01:00.000Z","sessionId":"knam001-aaaa","cwd":"/s/knam","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_knam_01","content":"Launching skill: kit-2","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"knam001-aaaa","cwd":"/s/knam","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_knam_02","name":"Read","input":{"file_path":"/opt/skills/kit-2/phases/a.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:02:00.000Z","sessionId":"knam001-aaaa","cwd":"/s/knam","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_knam_02","content":"1\t# A","is_error":false}]}}
+      {"type":"assistant","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"knam001-aaaa","cwd":"/s/knam","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_knam_03","name":"Read","input":{"file_path":"/home/u/src/kit/references/b.md"}}]}}
+      {"type":"user","timestamp":"2026-03-01T10:03:00.000Z","sessionId":"knam001-aaaa","cwd":"/s/knam","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_knam_03","content":"1\t# B","is_error":false}]}}

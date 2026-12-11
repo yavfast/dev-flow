@@ -4,9 +4,9 @@ shipped_cards:
     card: cards/gate-facts.yaml
     purpose: Print the mechanical facts behind the criteria of one validation gate, with the working-tree state they were taken on
   - name: journal-scan
-    version: 1
+    version: 2
     card: cards/journal-scan.yaml
-    purpose: Print the friction candidates of a project's harness session journals — form repairs, repeats, cut results, unknown failures — masked, for the harvest of a Transition Checkpoint
+    purpose: Print a project's session-journal friction candidates, masked, for the harvest; with skill, the reads of that skill's files by session
   - name: phase-start
     version: 4
     card: cards/phase-start.yaml

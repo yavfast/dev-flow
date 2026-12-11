@@ -19,7 +19,7 @@ Write code following the implementation plan. Code is a derived artifact from th
 
 ## Role Responsible
 
-This phase is handled by **Implementer**: [roles/implementer.ai.md](../roles/implementer.ai.md). A delegated code edit: the brief carries `Skill root: <absolute path of the skill>` and `Read first: roles/implementer.ai.md` ([SKILL.md → Subagents](../SKILL.md#subagents)).
+This phase is handled by **Implementer**: [roles/implementer.ai.md](../roles/implementer.ai.md). A delegated code edit: the brief carries `Skill root: <absolute path of the skill>` and `Read first: roles/implementer.ai.md` ([Delegation for Focus → How](../references/delegation.md#how)).
 
 ## Rules
 
@@ -52,7 +52,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 
 ## Gate Check (Plan -> Code)
 
-**Design sign-off (stop).** Before the first code edit, the task file must show the developer's go at the design sign-off — its design sign-off line; missing → present it (DEC batch — a developer's DEC not yet answered is asked in the dialog of [Interview Mode → Ask](../references/interview-mode.md#4-ask--and-how-to-ask) — changed docs, files to touch (with no repository: the [repository recommendation](../references/recovery-points.md#repository-recommendation), or its recorded answer when it was made before), project stage, proportionality block) and wait. On the developer's go, before the first code or shipped-file edit, write the line `- [x] Design sign-off — <each developer decision with its answer>; <what was approved>` in the Progress of the Subtask block that holds the stop; under `Autonomy: full` no line is written. No stop for a Trivial change (no design documents); otherwise skipped only under `Autonomy: full`. A `proposed` Design Decision counts as settled for the checklist below, but no code edit runs on one. See [SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints).
+**Design sign-off (stop).** Before the first code edit, the task file must show the developer's go at the design sign-off — its design sign-off line; missing → present it (DEC batch — a developer's DEC not yet answered is asked in the dialog of [Interview Mode → Ask](../references/interview-mode.md#4-ask--and-how-to-ask) — changed docs, files to touch (with no repository: the [repository recommendation](../references/recovery-points.md#repository-recommendation), or its recorded answer when it was made before), project stage, proportionality block) and wait. On the developer's go, before the first code or shipped-file edit, write the line `- [x] Design sign-off — <each developer decision with its answer>; <what was approved>` in the Progress of the Subtask block that holds the stop; under `Autonomy: full` no line is written. No stop for a Trivial change (no design documents); otherwise skipped only under `Autonomy: full`. A `proposed` Design Decision counts as settled for the checklist below, but no code edit runs on one. See [Developer Checkpoints](../references/developer-checkpoints.md).
 
 Before writing code, verify:
 - [ ] Plan covers ALL specification sections
@@ -107,7 +107,7 @@ Before writing code, verify:
 12. Update the plan phase status to [DONE].
 13. Update the plan Progress checkboxes.
 14. Reflection checkpoint — harvest rules/skills/tools, auto-applied through the structural gate; see [Reflection](#reflection--harvest-rules-skills-and-tools) below.
-15. Commit sign-off — changed files by repository of the task, the `Docs sync:` line when the project repository ignores `docs/`, review verdict with open advisories, intent verdict (+ pending outcome check), the proportionality block, the `access` needs and `improvement` proposals the harvest made, the open records the first external exposure lists when the `Stage` row became `production` after the design sign-off, unpushed commits by repository; "Ready to commit?"; at the commit that completes the work, offer the push as its own question ([SKILL.md → Git Workflow Integration](../SKILL.md#git-workflow-integration) rule 6); wait ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). On the yes at the task's last commit: [close the task](status.md#on-task-completion) before `git commit`. The commit message carries one `Keep-Test` trailer per new permanent test ([Test Economy](../references/test-economy.md#keep-reasons)).
+15. Commit sign-off — changed files by repository of the task, the `Docs sync:` line when the project repository ignores `docs/`, review verdict with open advisories, intent verdict (+ pending outcome check), the proportionality block, the `access` needs and `improvement` proposals the harvest made, the open records the first external exposure lists when the `Stage` row became `production` after the design sign-off, unpushed commits by repository; "Ready to commit?"; at the commit that completes the work, offer the push as its own question ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6); wait ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). On the yes at the task's last commit: [close the task](status.md#on-task-completion) before `git commit`. The commit message carries one `Keep-Test` trailer per new permanent test ([Test Economy](../references/test-economy.md#keep-reasons)).
 
 ## Delegation for Focus
 

@@ -102,7 +102,7 @@ A task file is **shared** between multiple AI contributors. Each contributor app
 
 **There is no exclusive locking and no time-based takeover.** If a subtask is stalled, a contributor who wants to push it forward adds a *new* Subtask block referencing the stale one — never rewrites the stale block.
 
-**Across machines.** When `.dev_flow/` is not committed, a task file does not reach another machine; there the shared channel is the remote. The [upstream look](#upstream-look) reads it when a new task starts, and the push offer ([SKILL.md → Git Workflow Integration](../SKILL.md#git-workflow-integration)) writes to it.
+**Across machines.** When `.dev_flow/` is not committed, a task file does not reach another machine; there the shared channel is the remote. The [upstream look](#upstream-look) reads it when a new task starts, and the push offer ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6) writes to it.
 
 ## Start Checklist
 
@@ -171,7 +171,7 @@ For `/dev-flow status` (no argument):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-When the current branch has an upstream, **Warnings** names the unpushed commits — the count and the age of the oldest; the commit sign-off shows them in the same form ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). `status` changes nothing, so it counts against the last fetched state and does not fetch. No git, no upstream, or nothing unpushed → no line.
+When the current branch has an upstream, **Warnings** names the unpushed commits — the count and the age of the oldest; the commit sign-off shows them in the same form ([Developer Checkpoints](../references/developer-checkpoints.md)). `status` changes nothing, so it counts against the last fetched state and does not fetch. No git, no upstream, or nothing unpushed → no line.
 
 If `/tmp/{project-slug}/agents/` holds live progress records — the last event not `end`, the last line younger than a day — include **Live delegates**, one line per run: run id, `k/N` of its last `step`, its last event, the minutes since it against its `exp`, and `silent` when the [silence threshold](../references/supervision.md#silence-threshold) is passed. No live record → no block. `status` reads the records only; it never stops or messages a run.
 
@@ -222,7 +222,7 @@ Every dev-flow command MUST update context using this protocol. The goal is **to
 
 ### When a phase starts on a task
 
-Steps 1–5 carry out item 1 of the [Phase start checklist](../SKILL.md#phase-start-checklist) on the context files, step 6 its item 5, step 7 the project primer; its other items run beside them, and its item 8 writes the start line into your Subtask block.
+Steps 1–5 carry out item 1 of the [Phase start checklist](../references/phase-start.md) on the context files, step 6 its item 5, step 7 the project primer; its other items run beside them, and its item 8 writes the start line into your Subtask block.
 
 1. **Identify the task.** Is this a new task or continuation?
    - **New** — generate a Task ID:
@@ -230,7 +230,7 @@ Steps 1–5 carry out item 1 of the [Phase start checklist](../SKILL.md#phase-st
      - Otherwise → `task_YYYYMMDD_HHMMSS_<slug>`.
    - **Continuation** — read `active_context.md` to find the existing Task ID.
 2. **Open or create the task file.**
-   - New → write `tasks/task_<ID>.md` from the [task template](../templates/task_context.md). Add yourself to `Contributors`. Fill `## Intent` (goal / target state / expected result — [Task Intent](../references/task-intent.md)), the `Stage` row — inferred from facts ([Delivery Focus → Project stage](../references/delivery-focus.md#project-stage)) — and the header's `Autonomy` field — `full — "<quote>"` only when the request itself orders it, otherwise `checkpoints` ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). Add one `### Subtask:` block with you as `Author` and `Status: in-progress`; write its `Next` item in the form of [After completing a step](#after-completing-a-step). Set `Last updated` to now.
+   - New → write `tasks/task_<ID>.md` from the [task template](../templates/task_context.md). Add yourself to `Contributors`. Fill `## Intent` (goal / target state / expected result — [Task Intent](../references/task-intent.md)), the `Stage` row — inferred from facts ([Delivery Focus → Project stage](../references/delivery-focus.md#project-stage)) — and the header's `Autonomy` field — `full — "<quote>"` only when the request itself orders it, otherwise `checkpoints` ([Developer Checkpoints → Autonomy](../references/developer-checkpoints.md#autonomy)). Add one `### Subtask:` block with you as `Author` and `Status: in-progress`; write its `Next` item in the form of [After completing a step](#after-completing-a-step). Set `Last updated` to now.
    - Existing → read the file. Then:
      - If your `<agent-id>` is already in `Contributors` and you have a Subtask block → resume it.
      - If you are not yet a contributor → add yourself to `Contributors` (targeted edit of the header), append a new `### Subtask:` block at the end of the Subtasks section, and add a Coordination Notes entry like `HH:MM [your-id] — joined, starting on <goal>`.
@@ -281,9 +281,9 @@ The task's last commit is the one after which no step of the task remains: every
    - **dashboard** — targeted edit: move the task's row from "Active Tasks" to "Recently Completed". If that list now exceeds 5 entries, move the oldest into `session_history/session_YYYY-MM-DD.md` and remove the row from the dashboard;
    - **catalog** — the same move, from Active to Recently Completed;
    - **outcome entry** — when the task's `## Intent` carries an Outcome check line; refresh the dashboard's outcome-checks line ([Outcome check](../references/task-intent.md#outcome-check)).
-3. **Stage**, in each [repository of the task](../SKILL.md#git-workflow-integration), the task's changes and the closure files it tracks — `.dev_flow/` kept as a repository of its own is one. A file its owning repository ignores, or one in no repository → nothing to stage.
+3. **Stage**, in each [repository of the task](../references/git-workflow.md#repositories-of-the-task), the task's changes and the closure files it tracks — `.dev_flow/` kept as a repository of its own is one. A file its owning repository ignores, or one in no repository → nothing to stage.
 4. **Commit.** One yes covers commits in several repositories → the closure is written before the first and goes into the commit of the repository that tracks it. Order: a submodule before its superproject, whose commit stages the submodule's new commit; apart from that, the repository that tracks the closure files last. A failed commit stops the ones after it. The commit fails (a hook rejects it) → a retry on the same tree keeps the closure staged; a fix that changes the tree → undo the closure and return to review. The commit is abandoned → undo the closure.
-5. **After the commit:** the push, at the commit that completes the work — when approved, or under `Autonomy: full` ([SKILL.md → Git Workflow Integration](../SKILL.md#git-workflow-integration) rule 6); the tracker writes, each confirmed, and after a push the *Done* proposals for every ticket it carries ([Ticket Tracker Integration](../references/ticket-tracker.md#what-dev-flow-does-with-it)). Nothing after the commit is written to a file git tracks.
+5. **After the commit:** the push, at the commit that completes the work — when approved, or under `Autonomy: full` ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6); the tracker writes, each confirmed, and after a push the *Done* proposals for every ticket it carries ([Ticket Tracker Integration](../references/ticket-tracker.md#what-dev-flow-does-with-it)). Nothing after the commit is written to a file git tracks.
 6. **Clean check.** `git status --porcelain` in each repository of the task, over the files the task changed and its closure files only. Empty, or the report names each leftover file and why.
 7. **Clean up**, without a question: the task's backup store and its `refs/dev-flow/<task_id>/` refs — kept when the developer asked to keep the task's backups, when step 6 names a leftover file that has a copy in the store, or when the task closes with no commit ([Recovery Points → Backups](../references/recovery-points.md#backups) → Removal); the task's transients in the project workspace ([Resource Cache → Temporary Workspace](../references/cache.md#temporary-workspace-tmp-discipline)). Before removing, take for step 8 the store's file count and size and the workspace paths to remove. A route with no commit removes its transients when the work is done.
 8. **Report:**
@@ -314,7 +314,7 @@ Two files tell an agent that works in the project without the skill what dev-flo
 3. A primer line of the same version or a higher one → nothing.
 4. No primer line → the file is the project's own: write nothing; the dashboard's `## Notes` carry no `project primer: <path> is the project's own` → name it to the developer and record that line with the date; a recorded line → nothing.
 
-Each write is made without a question, under any `Autonomy`, and named in the phase report and in the commit message: `project primer: <path> v<N> written` or `project primer: <path> refreshed v<M> → v<N>`. It is part of the task's changes in the repository that owns the path ([Repositories of the task](../SKILL.md#git-workflow-integration)) and passes the commit sign-off. The first part written into a project that held neither → offer the [project pointer](#project-pointer).
+Each write is made without a question, under any `Autonomy`, and named in the phase report and in the commit message: `project primer: <path> v<N> written` or `project primer: <path> refreshed v<M> → v<N>`. It is part of the task's changes in the repository that owns the path ([Repositories of the task](../references/git-workflow.md#repositories-of-the-task)) and passes the commit sign-off. The first part written into a project that held neither → offer the [project pointer](#project-pointer).
 
 **A change to a template** raises its version by one in the same change; the next new task of every project replaces its copy. A template states the general concept only — never the procedure of a phase — quotes its owner's words, and closes each section that quotes an owner with a `Source:` line naming the owning file and section.
 

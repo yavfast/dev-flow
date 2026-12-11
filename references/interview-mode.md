@@ -1,6 +1,6 @@
 # Interview Mode — Surfacing Design Decisions
 
-Shared sub-procedure for the **Concept**, **Specification**, **Plan**, and **Fix** phases. Concept and spec link here for design forks; plan for its Technology Decisions; fix for root-cause and fix-strategy forks (see [Interview Mode in Fix](../phases/fix.md#interview-mode-in-fix)). This is **not** a standalone pipeline stage — it runs *inside* those phases whenever a real fork in the road appears, and its [§ 4 ask](#4-ask--and-how-to-ask) at every route's design sign-off ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)).
+Shared sub-procedure for the **Concept**, **Specification**, **Plan**, and **Fix** phases. Concept and spec link here for design forks; plan for its Technology Decisions; fix for root-cause and fix-strategy forks (see [Interview Mode in Fix](../phases/fix.md#interview-mode-in-fix)). This is **not** a standalone pipeline stage — it runs *inside* those phases whenever a real fork in the road appears, and its [§ 4 ask](#4-ask--and-how-to-ask) at every route's design sign-off ([Developer Checkpoints](developer-checkpoints.md)).
 
 ## Contents
 
@@ -108,7 +108,7 @@ Then **stop and wait** for the developer's answer. Do not proceed past an unreso
 
 ### 5. Resolve — the valid outcomes
 
-A fork the developer has not answered yet (no live channel, or recorded without asking) is **`proposed`**: question, options, recommended option with rationale. It satisfies the gates' "settled" criterion up to the design sign-off, where the developer's answer moves it to a terminal state; implementation never starts on a `proposed` record, and the agent never resolves one by its own hand ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). Under `Autonomy: full` the agent settles it as `resolved (delegated)`.
+A fork the developer has not answered yet (no live channel, or recorded without asking) is **`proposed`**: question, options, recommended option with rationale. It satisfies the gates' "settled" criterion up to the design sign-off, where the developer's answer moves it to a terminal state; implementation never starts on a `proposed` record, and the agent never resolves one by its own hand ([Developer Checkpoints](developer-checkpoints.md)). Under `Autonomy: full` the agent settles it as `resolved (delegated)`.
 
 Each decision then ends in exactly one of these terminal states:
 

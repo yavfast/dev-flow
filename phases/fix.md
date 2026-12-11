@@ -36,7 +36,7 @@ The description is freeform, in any language. It can be a bug report, error mess
 
 ## Role Responsible
 
-This phase is handled by **Implementer**: [roles/implementer.ai.md](../roles/implementer.ai.md) for the implementation step; analysis and planning stay with the orchestrating agent. A delegated implementation step: the brief carries `Skill root: <absolute path of the skill>` and `Read first: roles/implementer.ai.md` ([SKILL.md → Subagents](../SKILL.md#subagents)).
+This phase is handled by **Implementer**: [roles/implementer.ai.md](../roles/implementer.ai.md) for the implementation step; analysis and planning stay with the orchestrating agent. A delegated implementation step: the brief carries `Skill root: <absolute path of the skill>` and `Read first: roles/implementer.ai.md` ([Delegation for Focus → How](../references/delegation.md#how)).
 
 ## Start Checklist
 
@@ -134,7 +134,7 @@ A fix is the highest-yield **rule auto-discovery** moment: a bug just proved a g
 
 **Auto-apply, no permission prompt** — written through the structural rule/skill/tool gate; **never auto-write a `must`**, and route a would-be `must` or a contradiction with an existing rule to an [independent clean-context review](../references/delegation.md) first. Every write is visible in the commit diff. Then distill the segment, demote the raw diagnosis turns, and promote durable parts to the fix's task file. See **[Experience Capture](../references/experience-capture.md)**. (For a code-only fix, the auto-written rule and any open decision are recorded as in [Interview Mode in Fix](#interview-mode-in-fix).)
 
-**Commit sign-off.** Before `git commit`: changed files by repository of the task, the `Docs sync:` line when the project repository ignores `docs/`, review verdict with open advisories, intent verdict (+ pending outcome check), the proportionality block, the `access` needs and `improvement` proposals the harvest made, the open records the first external exposure lists when the `Stage` row became `production` after the design sign-off, unpushed commits by repository; "Ready to commit?"; at the commit that completes the work, offer the push as its own question ([SKILL.md → Git Workflow Integration](../SKILL.md#git-workflow-integration) rule 6); wait ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). On the yes at the task's last commit: [close the task](status.md#on-task-completion) before `git commit`. The commit message carries one `Keep-Test` trailer per new permanent test ([Test Economy](../references/test-economy.md#keep-reasons)).
+**Commit sign-off.** Before `git commit`: changed files by repository of the task, the `Docs sync:` line when the project repository ignores `docs/`, review verdict with open advisories, intent verdict (+ pending outcome check), the proportionality block, the `access` needs and `improvement` proposals the harvest made, the open records the first external exposure lists when the `Stage` row became `production` after the design sign-off, unpushed commits by repository; "Ready to commit?"; at the commit that completes the work, offer the push as its own question ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6); wait ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). On the yes at the task's last commit: [close the task](status.md#on-task-completion) before `git commit`. The commit message carries one `Keep-Test` trailer per new permanent test ([Test Economy](../references/test-economy.md#keep-reasons)).
 
 ## Diagnosis (optional)
 

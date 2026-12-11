@@ -45,7 +45,7 @@ A subtask is a thread of work claimed by one contributor. To join this task, add
 
 **Goal:** {what this subtask covers in 1–2 sentences}
 
-**Phase start:** `▶ {phase}[:{key}] · chat {language} / docs {language} · style {style} · rules {…} · skills {…} · tools {…} · stage {stage}` — rewritten at each phase start; see `SKILL.md` § Phase start checklist (dev-flow skill)
+**Phase start:** `▶ {phase}[:{key}] · chat {language} / docs {language} · style {style} · rules {…} · skills {…} · tools {…} · stage {stage}` — rewritten at each phase start; see `references/phase-start.md` item 8 (dev-flow skill)
 
 **Progress:**
 - [x] Completed step

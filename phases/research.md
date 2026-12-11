@@ -112,7 +112,7 @@ Apply the cost gate above. Create `docs/{name}.spike.md` from the [spike templat
 
 ### Step 2: Investigate (delegated)
 
-For a `single`-mode spike, spawn one [Researcher](../roles/researcher.ai.md) subagent with the spike file as its brief, opened by `Skill root: <absolute path of the skill>` and `Read first: roles/researcher.ai.md` ([SKILL.md → Subagents](../SKILL.md#subagents)). The researcher:
+For a `single`-mode spike, spawn one [Researcher](../roles/researcher.ai.md) subagent with the spike file as its brief, opened by `Skill root: <absolute path of the skill>` and `Read first: roles/researcher.ai.md` ([Delegation for Focus → How](../references/delegation.md#how)). The researcher:
 - exhausts cheap sources first (codebase evidence → existing docs → external sources → prototype only if scoped),
 - logs each exploration entry in the spike file (what was tried, findings, open questions),
 - stages fetched artifacts (downloads, design exports) under the project workspace `/tmp/{project-slug}/downloads/` and lists their paths in the report (see [Resource Cache](../references/cache.md) — helper subagents never write `.dev_flow/` outside a [prototype place](#prototype-in-the-project); the agent running this phase persists),

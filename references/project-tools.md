@@ -264,7 +264,7 @@ Then, for each `contract`-regime tool not `retired`, compute what is **due**:
 
 **New-environment verification** — run every sample in this environment: pass → append it to `binding.environments`; fail → report it, leave the state and the binding as they are (that environment stays `read-first`; the row names a `port` candidate). No review: the code is unchanged.
 
-**Independent review.** A clean-context subagent in the reviewer role's tool-review mode ([reviewer role](../roles/reviewer.ai.md)) — never the session that wrote the realization, never the auditor's own context. Its brief opens with `Skill root: <absolute path of the skill>` and `Read first: roles/reviewer.ai.md — blocks: tool_review` ([SKILL.md → Subagents](../SKILL.md#subagents)). Besides these lines, the `Shell:` and `Cut limit:` lines, the read request and the friction line of [Delegation for Focus → How](delegation.md#how) it receives only the realization, its header contract, the samples manifest and material, and for `diff` the `prev/` realization — after a Seed `amend` also the ids of the samples added, removed or changed since the failed verdict, when the samples hash differs from `failure.samples_sha256` (the replaced `samples.yaml` is in its recovery point); framing is adversarial. Checks:
+**Independent review.** A clean-context subagent in the reviewer role's tool-review mode ([reviewer role](../roles/reviewer.ai.md)) — never the session that wrote the realization, never the auditor's own context. Its brief opens with `Skill root: <absolute path of the skill>` and `Read first: roles/reviewer.ai.md — blocks: tool_review` ([Delegation for Focus → How](delegation.md#how)). Besides these lines, the `Shell:` and `Cut limit:` lines, the read request and the friction line of [Delegation for Focus → How](delegation.md#how) it receives only the realization, its header contract, the samples manifest and material, and for `diff` the `prev/` realization — after a Seed `amend` also the ids of the samples added, removed or changed since the failed verdict, when the samples hash differs from `failure.samples_sha256` (the replaced `samples.yaml` is in its recovery point); framing is adversarial. Checks:
 
 | Check | Finding when |
 |-------|------------|
@@ -392,7 +392,7 @@ The rows are checked in this order and the first that holds decides; the shipped
 
 `seed` → the facts by hand now; Seed runs as a background delegate and the next need uses the tool.
 
-**Seed** — a delegate of the same session; its brief carries `Skill root:` and `Read first: roles/implementer.ai.md` ([SKILL.md → Subagents](../SKILL.md#subagents)), the name, the reason (`first`, `reseed`, `retry`, `amend`) and the task that needed the tool.
+**Seed** — a delegate of the same session; its brief carries `Skill root:` and `Read first: roles/implementer.ai.md` ([Delegation for Focus → How](delegation.md#how)), the name, the reason (`first`, `reseed`, `retry`, `amend`) and the task that needed the tool.
 
 1. Re-read the router; refuse with nothing written per the errors below.
 2. Copy the shipped card to the session workspace and write `samples.yaml` there from its `samples` and `material`.

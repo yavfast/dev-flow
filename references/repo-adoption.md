@@ -2,7 +2,7 @@
 
 The service command that brings external prior art into the pipeline with a named source, a pinned commit, and a relevance verdict. It analyzes an external repository at **concept altitude** and automatically produces an adoption document for the current project.
 
-Adoption documents are **advisory**: no traceable ID, no validation gate, not a backlog. They are input to whoever authors the concept — never authorization for a change. A concept grown from one cites it as its origin; nothing depends on it in the other direction.
+Adoption documents are **advisory**: no traceable ID, no validation gate, not a backlog. `adopt` writes only its two documents, the clone in `ext_repos/`, one `.gitignore` line, its `_index.md` row, and task context. They are input to whoever authors the concept — never authorization for a change. A concept grown from one cites it as its origin; nothing depends on it in the other direction.
 
 `adopt` is a service command, not a pipeline stage. It receives nothing from a gate and hands nothing to one.
 

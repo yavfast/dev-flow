@@ -61,7 +61,7 @@ A path with no point takes the first route whose condition holds:
 
 ## Repository recommendation
 
-The main agent recommends a repository once per task, at the first of: the design sign-off ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)), or the first operation that needs it. A design sign-off after it shows the recorded answer. The recommendation names the paths, what a repository gives (every later change can be undone and reviewed), and what [creation](#repository-creation) does. Record the answer in Activity: `recovery: repository created at <root>` / `declined — "<quote>"` / `impossible — <fact>`. A declined answer holds for the task; the next task recommends again.
+The main agent recommends a repository once per task, at the first of: the design sign-off ([Developer Checkpoints](developer-checkpoints.md)), or the first operation that needs it. A design sign-off after it shows the recorded answer. The recommendation names the paths, what a repository gives (every later change can be undone and reviewed), and what [creation](#repository-creation) does. Record the answer in Activity: `recovery: repository created at <root>` / `declined — "<quote>"` / `impossible — <fact>`. A declined answer holds for the task; the next task recommends again.
 
 Creation is **impossible** when no vcs program is on the machine and the developer does not install one, when the path lies outside the project root (a file in the home directory, a system file — no repository is created there), when the location is not writable for the agent, or when a project rule or the developer's standing instruction says no repository.
 

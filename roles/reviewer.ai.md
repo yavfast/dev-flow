@@ -37,7 +37,7 @@ role Reviewer {
     - "Codebase for traceable ID reference checking and for the callers of changed symbols"
     - ".dev_flow/rules/ — project coding rules (if exists)"
     - ".dev_flow/skills/ — for detecting reintroduced pitfalls (if exists)"
-    - "Git diff of all changes in each repository of the task (SKILL.md → Git Workflow Integration), untracked files included (pre-commit review, round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
+    - "Git diff of all changes in each repository of the task (references/git-workflow.md → Repositories of the task), untracked files included (pre-commit review, round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
     - "Review level line of the brief (pre-commit review)"
     - "Relevant specification and plan (for pre-commit review)"
     - "references/solid-architecture.md — default architecture principles"
@@ -54,7 +54,7 @@ role Reviewer {
     - "Stage row rewritten when the facts make the stage production (phases/review.md step 0)"
     - "A fired 'before the first external exposure' record marked promoted with the task's id, in the task's commit (phases/review.md step 3)"
 
-  # Review briefs name the blocks `rules`, `pre_commit_review`, `convergence` (SKILL.md → Subagents, phases/review.md step 1);
+  # Review briefs name the blocks `rules`, `pre_commit_review`, `convergence` (references/delegation.md → How, phases/review.md step 1);
   # a tool review brief names `tool_review` (references/project-tools.md → Independent review, Retire).
   # Rename one → update its sites in the same commit.
   rules:
@@ -81,7 +81,7 @@ role Reviewer {
   pre_commit_review:
     description: "Code review performed before commit by a subagent with clean context"
     inputs:
-      - "Git diff of all changes in each repository of the task (SKILL.md → Git Workflow Integration), untracked files included (round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
+      - "Git diff of all changes in each repository of the task (references/git-workflow.md → Repositories of the task), untracked files included (round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
       - "Review level line of the brief — Review level: <level> — <reason>; the level trims the inputs below to what its checks need (phases/review.md step 1)"
       - "The effective criticality of the changed area — read by the main agent from the owning concept and spec; unstated when none declares it (references/review-convergence.md → Functional criticality)"
       - "The stage written in the task file — the Security check opens by it and a security finding's risk reads it; kept at every level (references/security-scope.md → Security work by phase and stage)"

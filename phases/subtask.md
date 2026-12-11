@@ -226,7 +226,7 @@ When the subagent escalates, answer with the same care as an Interview-Mode repl
 Complete in **coverage**, conclusion in **style** — every section present, raw material referenced by path, never inlined:
 
 ```
-▶ <phase>[:<key>] · …  — the start line (SKILL.md → Phase start checklist, item 8), the first line
+▶ <phase>[:<key>] · …  — the start line (`references/phase-start.md`, item 8), the first line
 ## Result        — outcome vs the task goal (met / partially / blocked + why)
 ## Decisions     — choices made (incl. DEC records added), escalations and answers
 ## Changes       — files created/modified: code, tests, docs; own Subtask block

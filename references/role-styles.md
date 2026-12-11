@@ -182,7 +182,7 @@ A checking phase leaves its default only through a pin that names it: signals ar
 
 ## Subagents
 
-A subagent whose brief carries `Read first:` ([SKILL.md → Subagents](../SKILL.md#subagents)) and whose phase is in the map gets one more line after it — an order, because a subagent given only the card's location does not open it:
+A subagent whose brief carries `Read first:` ([Delegation for Focus → How](delegation.md#how)) and whose phase is in the map gets one more line after it — an order, because a subagent given only the card's location does not open it:
 
 ```
 Role style: <name> — before your first action read <card file> § <name>; work by it and name the style in your report

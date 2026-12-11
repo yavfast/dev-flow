@@ -101,7 +101,7 @@ A repeat round reviews the fixes, not the whole task again.
 
 It prints the tree hash; untracked files are in it, ignored files are not. The next round takes its own snapshot and reads the delta as `git diff <baseline> <snapshot>`.
 
-**Several repositories.** With two or more [repositories of the task](../SKILL.md#git-workflow-integration), each takes its own snapshot by the command above run in it, and every diff of this section is read in each; `baseline` holds one tree hash per repository, as `<path>=<hash>` — `<path>` its top level relative to the project root, `.` for the project repository — the project repository first. A file the project repository ignores and a nested one does not ignore is in the nested one's snapshot. A repository with no entry in the baseline reads `git diff HEAD <snapshot>` as its delta (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`).
+**Several repositories.** With two or more [repositories of the task](git-workflow.md#repositories-of-the-task), each takes its own snapshot by the command above run in it, and every diff of this section is read in each; `baseline` holds one tree hash per repository, as `<path>=<hash>` — `<path>` its top level relative to the project root, `.` for the project repository — the project repository first. A file the project repository ignores and a nested one does not ignore is in the nested one's snapshot. A repository with no entry in the baseline reads `git diff HEAD <snapshot>` as its delta (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`).
 
 Round 1 reads everything, and so does a round with no reachable baseline (no git, or the baseline object is gone) — its one full reason.
 

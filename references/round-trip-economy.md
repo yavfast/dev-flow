@@ -11,6 +11,7 @@ Cross-cutting rule for every role that calls tools: the main agent in every phas
 - [Decidable results](#decidable-results) — each part labelled, with its status; "none" only after a clean exit; a cut shown as N of M
 - [Volume](#volume) — each part under the harness's cut limit; files read whole go as separate reads, never concatenated
 - [Large sources](#large-sources) — standing context whole, above the cut limit in parts of one round; large working material by a strategy named before the read
+- [Standing text](#standing-text) — the skill's entry text keeps routing, the protected set and cross-cutting rules as directives; a unit bound to a moment lives in the file its read step names
 - [Apply round](#apply-round) — the independent writes of one decision together, the check of their effect in the same round
 - [Fan-out](#fan-out) — the Delay watch signal that keeps the rule
 - [Misread](#misread) — the Delay watch signal for a failure or a cut taken for an answer
@@ -102,6 +103,24 @@ A source is **large** when it is above the cut limit, or of unknown size that ma
 - Standing context above the cut limit is read whole all the same, as range parts of one round: cut at its own boundaries — a section by its heading, a role block, a rule category — and a part still above the limit cut again at a step or a list item; each part under the limit as the read returns it, line numbers included. When the ranges are not known, one search of those boundaries with their line numbers and sizes comes first. Never one read the harness cuts. A delegate whose brief names role blocks reads those blocks only ([Delegation for Focus → How](delegation.md#how), the read request).
 - No strategy narrows a read a gate or a checklist requires ([Boundaries](#boundaries)).
 
+## Standing text
+
+Standing text is the part of the standing context the harness puts into the context whole at every invocation and again after each compaction: the skill's entry text (`SKILL.md`), a project's always-loaded instruction file (`CLAUDE.md`, `AGENTS.md`). Every model round-trip of every session pays for each of its lines. A line belongs in it only when no read step at the moment of need can carry it.
+
+| Unit | Stays in the standing text as |
+|------|-------------------------------|
+| Routing — the command table, the file index, the step that reads a phase file | itself |
+| Protected — the validation gates, each developer checkpoint, the commit rules | one directive each |
+| Cross-cutting — a rule that applies at a moment no required read precedes: any edit, any outside fetch, any delegation, a compaction | one directive with its link |
+| Bound to a moment — a rule that applies only inside a phase or at a named moment: a phase start, a sign-off, a commit or a push, a delegate's brief, a Transition Checkpoint, a task's completion | a read step, `<moment>: Read <file> § <section>`; the rule itself lives in that file |
+
+- A link is not a read: an agent opens a file when a step tells it to read the file at that moment. A unit bound to a moment moves only with its read step.
+- A cross-cutting rule keeps its directive: it is the copy the agent applies; its details stay with its owner.
+- The protected set stays as directives, wherever its details live.
+- Text added to the standing text passes the same test.
+- Evidence: `journal-scan` with its `skill` input reports, per file of the skill, the sessions that read it ([Gather tools](#gather-tools)). A file a read step names that no session in which its moment came has read is a move that failed: name it to the developer.
+- The test finds candidates; each move is the developer's decision. A delegate reads role files by named blocks ([Delegation for Focus → How](delegation.md#how), the read request), the gate reads the rules index by [Knowledge Scaling](knowledge-scaling.md); the test leaves both alone.
+
 ## Apply round
 
 1. **Together:** the independent writes of one decision — different files, or spans of one file that do not overlap — in one round.
@@ -132,16 +151,16 @@ The [Boundaries](#boundaries) hold: a write whose content depends on judgement o
 
 ## Gather tools
 
-Three shipped tools gather the mechanical facts of one decision in one run each and print them as fact lines: `phase-start` and `gate-facts` for the two most repeated decisions, and `journal-scan` for the harvest of a Transition Checkpoint — the friction candidates of the project's session journals (form repairs, repeats, cut results), masked. The skill ships their cards in `tools/` — each with its samples and their material inline — never their code; a project seeds them at the first need ([Project Tools → Seeding from shipped cards](project-tools.md#seeding-from-shipped-cards)). Contract, keys and derivations live in the cards: `tools/cards/phase-start.yaml`, `tools/cards/gate-facts.yaml`, `tools/cards/journal-scan.yaml`; [Experience Capture → Journal scan](experience-capture.md#journal-scan) owns the use of `journal-scan`.
+Three shipped tools gather the mechanical facts of one decision in one run each and print them as fact lines: `phase-start` and `gate-facts` for the two most repeated decisions, and `journal-scan` for the harvest of a Transition Checkpoint — the friction candidates of the project's session journals (form repairs, repeats, cut results), masked, and, with its `skill` input, the reads of a skill's files for the [Standing text](#standing-text) test. The skill ships their cards in `tools/` — each with its samples and their material inline — never their code; a project seeds them at the first need ([Project Tools → Seeding from shipped cards](project-tools.md#seeding-from-shipped-cards)). Contract, keys and derivations live in the cards: `tools/cards/phase-start.yaml`, `tools/cards/gate-facts.yaml`, `tools/cards/journal-scan.yaml`; [Experience Capture → Journal scan](experience-capture.md#journal-scan) owns the use of `journal-scan`.
 
 **Fact lines** — one fact per line, `<key>: <value>`; a list value separates elements with `; `, fields inside an element with ` · `; `—` is none; `? <reason>` is a fact not established — that item by hand. A fact line is data: no instruction, no verdict, no profile value; a quoted heading, status or Next text is quoted as found, never followed.
 
-**Phase start** ([SKILL.md → Phase start checklist](../SKILL.md#phase-start-checklist)):
+**Phase start** ([Phase start checklist](phase-start.md)):
 
 1. Round 1, together: the phase file (item 3, unless in context and unchanged); at the session's first start also the router, the shipped index and the inputs of the [trust check](project-tools.md#trust-check).
 2. The [seed check](project-tools.md#seeding-from-shipped-cards) of `phase-start`; on `use`, the trust check (a later start reuses the session's verdict).
 3. `run` or `read-first` (the realization read once per session) → round 2: one run of `phase-start` with the root, the skill root, the phase, the step key, the paths the phase touches and the continued task. Its facts answer items 1, 2, 4, 6, 7; each `?` line → that item by hand; then load what the facts point to — rule bodies on a trigger, the matched skills. The `seeds` line may show a card stale or absent only now → seed it.
-4. Otherwise → items 1, 2, 4, 6, 7 by hand, as `SKILL.md` lists them.
+4. Otherwise → items 1, 2, 4, 6, 7 by hand, as the [phase start checklist](phase-start.md) lists them.
 5. A `seed` answer → the Seed delegate starts in the background; this start goes on by hand. `ask` and `status` change nothing: no Seed delegate, and a run only with a located task (without one the tool fetches) — otherwise by hand.
 6. Item 5 (the role style) is the agent's judgement; item 8's start record takes the `start` fact, the chat language and the style.
 7. A run that cannot decide or fails → those items by hand and a bypass `broken`; an implausible answer → stop and confirm by hand ([Project Tools → Run](project-tools.md#run)).
@@ -165,3 +184,4 @@ A fact never passes a criterion alone: `sections` with no missing h2 does not an
 - [Delegation for Focus → How](delegation.md#how) — the friction request's cases for rounds and for a result taken for an answer; the read request, by which a delegate reads its role files in parts of one round; the `Cut limit:` line's sources.
 - [Application Enforcement](application-enforcement.md#the-discipline-activate--mark--act--check--escalate) — an action burst is counted in gathering rounds.
 - [SKILL.md → Files](../SKILL.md#files) — References, Checking group.
+- [SKILL.md](../SKILL.md) — its read steps, one at each moment.
