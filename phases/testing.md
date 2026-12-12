@@ -101,7 +101,8 @@ Before running tests, verify:
 3. Choose the form of each needed check by Test Economy
    (../references/test-economy.md#choosing-the-form): a permanent test only with
    a keep reason, a main case without one as a temporary test or another
-   check; no permission needed
+   check; no permission needed; a test waits on no real time
+   (../references/test-economy.md#time-in-a-test)
 4. Run the task test set once (unit + mock) — never the full suite without
    the developer's request; a test whose run record answers is not run
    again, and each run writes its record
@@ -140,6 +141,7 @@ When the `test` command targets test creation or modification:
 2. **Read existing tests** — understand conventions, helpers, fixtures.
 3. **Write or update tests** following the project's patterns:
    - Choose the form of each check by [Test Economy](../references/test-economy.md#choosing-the-form); a permanent test only with a keep reason.
+   - Wait on what says the work is done, or set the clock the code reads — never on real time ([Time in a test](../references/test-economy.md#time-in-a-test)).
    - Group permanent tests by contract or entity.
    - Check the main path and the errors a user meets in normal use; an edge case only when it is `complex` logic or named by the developer, a rule, a `keep` mark or a skill's pitfalls ([What gets a test](../references/test-economy.md#what-gets-a-test)).
    - Include traceable ID references.

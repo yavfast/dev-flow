@@ -134,7 +134,7 @@ role Reviewer {
         severity: "should"
         level: "every level"
       test_economy:
-        description: "Each new permanent test has a keep reason in the test report; no temporary test in the diff; no test deleted outside `audit tests` while the code it checked stays (references/test-economy.md)"
+        description: "Each new permanent test has a keep reason in the test report; no temporary test in the diff; no test deleted outside `audit tests` while the code it checked stays; no test in the diff that sleeps, waits with a time limit of its own or reads the real clock without a comment at that line whose reason Time in a test accepts, an integration or live test that waits on a real service or device excepted (references/test-economy.md)"
         severity: "should"
         level: "quick and up"
       promoted_prototype:

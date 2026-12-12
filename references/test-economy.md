@@ -7,6 +7,7 @@ Cross-cutting sub-procedure of [test](../phases/testing.md), [implement](../phas
 - Write a test — permanent or temporary — only for a case that [gets a test](#what-gets-a-test): a main use case or `complex` logic. Check other behaviour with a read, a build or a run, or not at all.
 - An exotic case gets no test and no record until a real incident in its area; the `fix` of that incident brings the test ([Regression test after a fix](#regression-test-after-a-fix)).
 - A permanent test is maintained code. Create one only with a [keep reason](#keep-reasons).
+- A test waits on no real time: on what says the work is done, or on a clock it sets ([Time in a test](#time-in-a-test)).
 - Check every main-case criterion the change touches. A main-case criterion that is not checked is `unobserved` with its reason ([Evidence Discipline](evidence-discipline.md)). Never drop a main-case criterion to save a test.
 - No unit or mock test needs the developer's permission.
 - Run only the [task's tests](#task-test-set) — narrow when the runner takes no test paths too ([When the runner takes no test paths](#when-the-runner-takes-no-test-paths)). The full suite runs only in [verify](../phases/verify.md) or on the developer's request.
@@ -70,6 +71,17 @@ a main case left unchecked -> record the criterion unobserved with its reason
 A temporary test that exposes `complex` behaviour moves into the project tree as a permanent test with reason `complex`.
 
 A check that runs takes its light form — the smallest input, the fewest calls and the shortest run that answer its question; a heavy one waits for the developer's go ([Run Economy → Heavy runs](run-economy.md#heavy-runs)).
+
+## Time in a test
+
+A test that sleeps, or waits with a time limit of its own, guesses how long the work takes: it is slow when it passes and fails when the machine is busy. A test the agent writes or changes in `implement`, `test` or `fix`:
+
+- **waits on what says the work is done** — a join, an event, a promise or future, a channel, a callback — with no time limit of its own: the runner's timeout guards a hang;
+- **sets the clock the code reads** — a clock passed in as a parameter or a constructor argument, or the framework's fake clock — and moves it; it never reads the real clock.
+
+The code under test gives neither → when that code is in the task's diff, add the seam: a done signal, or a clock passed in. Outside the task's diff, and for a test whose criterion is the speed itself, the test waits on or reads real time, and a comment at that line names why: `real time: <the code> gives no done signal or clock`, or `real time: speed criterion`.
+
+An integration or live test in `verify` that waits on a real service or device is outside this section; a failure it owes to that cause goes to the run map's `outside` column ([Run Economy → A test with an outside cause](run-economy.md#a-test-with-an-outside-cause)).
 
 ## Temporary tests
 
@@ -190,7 +202,8 @@ Each finding is `should`:
 
 - a new permanent test without a keep reason in the `test` report;
 - a temporary test in the diff;
-- a test deleted outside `audit tests` while the code it checked stays.
+- a test deleted outside `audit tests` while the code it checked stays;
+- a test in the diff that sleeps, waits with a time limit of its own or reads the real clock, with no comment at that line whose reason [Time in a test](#time-in-a-test) accepts — an integration or live test that waits on a real service or device excepted.
 
 ## Project rule
 
