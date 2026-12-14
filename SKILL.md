@@ -122,7 +122,7 @@ Write to the [session working memory](references/cache.md#session-working-memory
 
 ### Phase start checklist
 
-Before the first action of every phase — and of each `fix` step with its own role-style key: Read [`references/phase-start.md`](references/phase-start.md) and go through its items in order, then the **Start Checklist** of the phase file.
+Before the first action of every phase — and of each `fix` step with its own role-style key: Read [`references/phase-start.md`](references/phase-start.md) and walk the phase's checklist file it describes — its items in order, then the **Start Checklist** of the phase file.
 
 ### Rules for all phases
 

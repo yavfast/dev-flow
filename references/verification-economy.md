@@ -58,7 +58,7 @@ None fired → use what is already in context. Elapsed time alone is not an inva
 Boundaries:
 
 - **`read-before-write` is not weakened.** A shared file (task file, index, external ticket) is re-read before **every** write, unconditionally — the ledger never answers for it.
-- **Knowledge gates are untouched.** `.dev_flow/rules/_index.yaml`, `.dev_flow/skills/_index.yaml` and `.dev_flow/tools/_index.yaml` stay mandatory at phase start. Re-triggering knowledge at the moment of action stays pointer-only per [Application Enforcement](application-enforcement.md), so it never re-reads a body either.
+- **Knowledge gates are untouched.** `.dev_flow/rules/_index.yaml`, `.dev_flow/skills/_index.yaml` and `.dev_flow/tools/_index.yaml` stay mandatory at phase start — read directly, or through a fresh phase checklist file, which holds their relevant set and is generated again when one of them is newer ([Phase Start Checklist → The phase checklist file](phase-start.md#the-phase-checklist-file)). Re-triggering knowledge at the moment of action stays pointer-only per [Application Enforcement](application-enforcement.md), so it never re-reads a body either.
 
 - **A build or a test run has its own invalidators** — the `run` row of [Run Economy → Reuse](run-economy.md#reuse); none → the record answers, no run.
 

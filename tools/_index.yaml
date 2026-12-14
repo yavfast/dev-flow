@@ -7,7 +7,3 @@ shipped_cards:
     version: 2
     card: cards/journal-scan.yaml
     purpose: Print a project's session-journal friction candidates, masked, for the harvest; with skill, the reads of that skill's files by session
-  - name: phase-start
-    version: 4
-    card: cards/phase-start.yaml
-    purpose: Print the project facts of phase start checklist items 1, 2, 4, 6, 7 and the fields of the start record in one run

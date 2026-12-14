@@ -168,7 +168,7 @@ role ContextTracker {
       - "Identify Task ID (new or continuation)"
       - "Open or create the task file (apply template if new; fill ## Intent from the captured goal / target state / expected result, the Stage row, and set the header Autonomy field)"
       - "Determine whether the caller is already a Contributor; join the task if not (add to Contributors + add Subtask block + Coordination Note)"
-      - "New task: run the upstream look (phases/status.md → Upstream look) — or take its line from the upstream fact of the phase-start run, when the main agent ran it (references/round-trip-economy.md → Gather tools); a tool seeded from a card version before 4 looks only at the project repository, and the other repositories of the look are looked at by hand (phases/status.md → When a phase starts on a task, step 5)"
+      - "New task: run the upstream look (phases/status.md → Upstream look; When a phase starts on a task, step 5)"
       - "New task or a created dashboard: run the project primer — main agent only; a subagent relays the need (phases/status.md → Project primer)"
       - "Write the Role style row of ## Current Work Item together with the Pipeline phase row — the style the main agent selected, its source, the pins (references/role-styles.md → Declaring the style)"
       - "Write the caller's Subtask block **Phase start:** line — the start line of `references/phase-start.md` item 8, rewritten at each phase start; none for a command that writes no task file or runs inside another phase"

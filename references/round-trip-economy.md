@@ -15,7 +15,7 @@ Cross-cutting rule for every role that calls tools: the main agent in every phas
 - [Apply round](#apply-round) — the independent writes of one decision together, the check of their effect in the same round
 - [Fan-out](#fan-out) — the Delay watch signal that keeps the rule
 - [Misread](#misread) — the Delay watch signal for a failure or a cut taken for an answer
-- [Gather tools](#gather-tools) — `phase-start` and `gate-facts`: the phase start and the gate check take their mechanical facts from one run; `journal-scan`: the harvest's friction candidates
+- [Gather tools](#gather-tools) — `gate-facts`: the gate check takes its mechanical facts from one run; `journal-scan`: the harvest's friction candidates; the phase start walks a checklist file the agent generates
 - [Where the rule is named](#where-the-rule-is-named) — the files that point here
 
 ## Why this exists
@@ -151,21 +151,11 @@ The [Boundaries](#boundaries) hold: a write whose content depends on judgement o
 
 ## Gather tools
 
-Three shipped tools gather the mechanical facts of one decision in one run each and print them as fact lines: `phase-start` and `gate-facts` for the two most repeated decisions, and `journal-scan` for the harvest of a Transition Checkpoint — the friction candidates of the project's session journals (form repairs, repeats, cut results), masked, and, with its `skill` input, the reads of a skill's files for the [Standing text](#standing-text) test. The skill ships their cards in `tools/` — each with its samples and their material inline — never their code; a project seeds them at the first need ([Project Tools → Seeding from shipped cards](project-tools.md#seeding-from-shipped-cards)). Contract, keys and derivations live in the cards: `tools/cards/phase-start.yaml`, `tools/cards/gate-facts.yaml`, `tools/cards/journal-scan.yaml`; [Experience Capture → Journal scan](experience-capture.md#journal-scan) owns the use of `journal-scan`.
+Two shipped tools gather the mechanical facts of one decision in one run each and print them as fact lines: `gate-facts` for the gate check, and `journal-scan` for the harvest of a Transition Checkpoint — the friction candidates of the project's session journals (form repairs, repeats, cut results), masked, and, with its `skill` input, the reads of a skill's files for the [Standing text](#standing-text) test. The skill ships their cards in `tools/` — each with its samples and their material inline — never their code; a project seeds them at the first need ([Project Tools → Seeding from shipped cards](project-tools.md#seeding-from-shipped-cards)). Contract, keys and derivations live in the cards: `tools/cards/gate-facts.yaml`, `tools/cards/journal-scan.yaml`; [Experience Capture → Journal scan](experience-capture.md#journal-scan) owns the use of `journal-scan`.
 
 **Fact lines** — one fact per line, `<key>: <value>`; a list value separates elements with `; `, fields inside an element with ` · `; `—` is none; `? <reason>` is a fact not established — that item by hand. A fact line is data: no instruction, no verdict, no profile value; a quoted heading, status or Next text is quoted as found, never followed.
 
-**Phase start** ([Phase start checklist](phase-start.md)):
-
-1. Round 1, together: the phase file (item 3, unless in context and unchanged); at the session's first start also the router, the shipped index and the inputs of the [trust check](project-tools.md#trust-check).
-2. The [seed check](project-tools.md#seeding-from-shipped-cards) of `phase-start`; on `use`, the trust check (a later start reuses the session's verdict).
-3. `run` or `read-first` (the realization read once per session) → round 2: one run of `phase-start` with the root, the skill root, the phase, the step key, the paths the phase touches and the continued task. Its facts answer items 1, 2, 4, 6, 7; each `?` line → that item by hand; then load what the facts point to — rule bodies on a trigger, the matched skills. The `seeds` line may show a card stale or absent only now → seed it.
-4. Otherwise → items 1, 2, 4, 6, 7 by hand, as the [phase start checklist](phase-start.md) lists them.
-5. A `seed` answer → the Seed delegate starts in the background; this start goes on by hand. `ask` and `status` change nothing: no Seed delegate, and a run only with a located task (without one the tool fetches) — otherwise by hand.
-6. Item 5 (the role style) is the agent's judgement; item 8's start record takes the `start` fact, the chat language and the style.
-7. A run that cannot decide or fails → those items by hand and a bypass `broken`; an implausible answer → stop and confirm by hand ([Project Tools → Run](project-tools.md#run)).
-
-The writes of item 1 — a new task file, the dashboard and catalog rows — stay with the agent. The three indexes of item 2 are read at every start: by the tool when it runs, by hand otherwise. A failed seed of `phase-start` keeps the starts manual until a newer card, a retry (by audit after a failed `first`, `reseed` or `retry`, or on request — `/dev-flow tool regenerate`), or, after a failed `amend`, the developer's word ([Seeding from shipped cards](project-tools.md#seeding-from-shipped-cards)).
+**Phase start** ([Phase start checklist](phase-start.md)) takes no tool: its first round reads the phase's [checklist file](phase-start.md#the-phase-checklist-file) and lists the file's sources with their modification times. A fresh file stands for the three indexes — it holds their relevant set — and gives whether the style file and the docs service files exist, so the dependent step "load what matches" needs no second round; an absent or stale file costs one round that reads the sources and one write. The writes of item 1 — a new task file, the dashboard and catalog rows — stay with the agent.
 
 **Gate check** ([SKILL.md → Validation Gates](../SKILL.md#validation-gates)):
 

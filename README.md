@@ -231,7 +231,7 @@ class RateLimiter:
 
 ### Phase Start Checklist
 
-A rule nobody opened is not followed. Every phase starts with a short checklist: the common items of the [phase start checklist](references/phase-start.md) — read at each phase start by the step `SKILL.md` gives — the task and its next step, the project's rules, skills and tools, the phase file and the gate into it, the chat and documentation language, the role style, the profile, the docs — then the few preconditions of the phase itself, listed in its file. Each item answers with a fact, and the start ends with one line you see in the chat (and the task file keeps): what was loaded, in which language and style. A wrong language or a missing rule shows up at the start, not hours later. dev-flow ships no harness hook; when a project keeps missing a start item, the agent may propose a hook for that project, installed only on your yes.
+A rule nobody opened is not followed. Every phase starts with a short checklist: the common items of the [phase start checklist](references/phase-start.md) — read at each phase start by the step `SKILL.md` gives — the task and its next step, the project's rules, skills and tools, the phase file and the gate into it, the chat and documentation language, the role style, the profile, the docs — then the few preconditions of the phase itself, listed in its file. The agent writes these items, with the project's rules, skills and tools for the phase, into one checklist file per phase (`.dev_flow/checklists/<phase>.md`) the first time the phase starts, walks it at every start, and writes it again when the skill or the project's indexes change — no script, a list the model makes and checks itself. Each item answers with a fact, and the start ends with one line you see in the chat (and the task file keeps): what was loaded, in which language and style. A wrong language or a missing rule shows up at the start, not hours later. dev-flow ships no harness hook; when a project keeps missing a start item, the agent may propose a hook for that project, installed only on your yes.
 
 ### Pre-Commit Review
 
@@ -275,7 +275,7 @@ Records, build scope, fast variant, heavy runs, tests with an outside cause, run
 
 Every model round-trip re-reads the conversation, so dev-flow counts cost in round-trips per decision and in the volume they bring back, not in tool calls: the facts of one decision are gathered in one round and filtered at the source — one scan that returns a summary instead of many reads — in the classic tool mode and in a code mode alike: [`references/round-trip-economy.md`](references/round-trip-economy.md). The same reference keeps `SKILL.md` small: it holds routing, the gates and checkpoints, and the rules that apply at any moment; what applies at one moment — a phase start, a sign-off, a commit — lives in a reference that `SKILL.md` tells the agent to read at that moment.
 
-The skill ships `tools/` — an index and the cards of three gather tools, `phase-start`, `gate-facts` and `journal-scan` (the friction candidates of the project's session journals, read at the harvest of a Transition Checkpoint, and the reads of a skill's files), each card carrying its acceptance samples and the recipe of the small tree they run on; no code, no sample files. A project writes its own realization from a card, in a program its machine has, the first time a phase start, a gate check or a harvest needs one; until then and whenever the tool is missing, untrusted or failing, the items are gathered by hand and the harvest goes without the scan: [`references/project-tools.md`](references/project-tools.md#seeding-from-shipped-cards).
+The skill ships `tools/` — an index and the cards of two gather tools, `gate-facts` and `journal-scan` (the friction candidates of the project's session journals, read at the harvest of a Transition Checkpoint, and the reads of a skill's files), each card carrying its acceptance samples and the recipe of the small tree they run on; no code, no sample files. A project writes its own realization from a card, in a program its machine has, the first time a gate check or a harvest needs one; until then and whenever the tool is missing, untrusted or failing, the items are gathered by hand and the harvest goes without the scan: [`references/project-tools.md`](references/project-tools.md#seeding-from-shipped-cards).
 
 ### Proportionate Caution
 
@@ -423,7 +423,8 @@ your-project/
     │   ├── _index.yaml
     │   └── {domain}/
     │       └── {skill}.md
-    ├── tools/                      # Project tools: header contract, samples, card, binding written by audit (+ usage/) + run-privileged; phase-start, gate-facts, journal-scan seeded from the skill's shipped cards
+    ├── checklists/                 # Phase start checklists the agent generates, one per phase, walked at each start
+    ├── tools/                      # Project tools: header contract, samples, card, binding written by audit (+ usage/) + run-privileged; gate-facts, journal-scan seeded from the skill's shipped cards
     │   ├── _index.yaml             # Tool router — derived from the cards
     │   ├── samples/{tool}/         # Acceptance samples (samples.yaml + material)
     │   ├── cards/                  # Tool cards — contract copy, state, binding

@@ -52,6 +52,7 @@ For the periodic whole-directory revision see the [audit phase](audit.md): `stat
 ├── output_styles.md           # Project style profiles — documentation + chat registers (Output Styles); absent → shipped defaults
 ├── profile/                   # user.md (consent required) + environment.md (announced) — developer/machine adaptation facts (Adaptation Profile); gitignored, created lazily
 ├── cache/                     # Durable resources (Figma exports, downloads, baselines) + _index.yaml (Resource Cache)
+├── checklists/                # <phase>.md — the phase checklist files the agent generates from the skill and the indexes, walked at each phase start (Phase Start Checklist); generated, do not edit
 ├── tools/                     # _index.yaml (router) + realizations + samples/ + cards/ + usage/ + prev/ — project tools (Project Tools): header contract, acceptance samples, card, binding written by audit; run-privileged — the privileged runner (Proportionate Caution), written only with the developer's word
 ├── access/                    # channels.yaml — sanctioned access channels (committed); journal.log — hash-chained call journal (gitignored) (Access Channels)
 ├── proto/                     # <slug>/ — working project prototypes kept for the developer's verdict or promotion (research); git-ignored, never committed
@@ -239,7 +240,7 @@ Steps 1–5 carry out item 1 of the [Phase start checklist](../references/phase-
    - If your task's row exists → update Phase / Status / Contributors / Updated.
    - If the row is missing (new task) → insert a new row in the Active Tasks table.
 4. **Update the catalog** (`tasks/_index.md`) the same way: targeted edit, single row.
-5. **New task only — run the [upstream look](#upstream-look).** Its line may come from the `upstream` fact of the `phase-start` run ([Round-Trip Economy → Gather tools](../references/round-trip-economy.md#gather-tools)); a tool seeded from a card version before 4 looks only at the project repository, and the other repositories of the look are looked at by hand.
+5. **New task only — run the [upstream look](#upstream-look).**
 6. **Set the role style** — the main agent only: [select](../references/role-styles.md#selecting-the-style) the style of the starting phase, [declare](../references/role-styles.md#declaring-the-style) it, and write the `Role style` row together with the `Pipeline phase` row (a new task: select before step 2, so the write that creates it fills both).
 7. **New task, or a dashboard step 3 created — the [project primer](#project-primer)** — the main agent only; a subagent relays the need.
 

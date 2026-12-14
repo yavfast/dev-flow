@@ -4,23 +4,77 @@ Bound to one moment: before the first action of every phase — and of each `fix
 
 ## Contents
 
-- [The checklist](#the-checklist) — gather first, then items 1–8, each answered with a fact
+- [The checklist](#the-checklist) — the phase checklist file first, then items 1–8, each answered with a fact
+- [The phase checklist file](#the-phase-checklist-file) — `.dev_flow/checklists/<phase>.md`: what it holds, when the agent generates it, how a start walks it
 - [Hooks](#hooks) — a project hook for a start item a project keeps missing, on the developer's yes
 
 ## The checklist
 
-Before the first action of every phase — and of each `fix` step with its own role-style key — go through these items in order, then the **Start Checklist** of the phase file. Each item answers with a fact — names, values, `—` for none — never a bare "done". A start later in the same task re-reads nothing its [invalidators](verification-economy.md#invalidator--re-reading) left unchanged; the three indexes of item 2 are read at every start ([Verification Economy](verification-economy.md#invalidator--re-reading) → Boundaries).
+Before the first action of every phase — and of each `fix` step with its own role-style key — go through these items in order, then the **Start Checklist** of the phase file — both as the phase's [checklist file](#the-phase-checklist-file) lists them. Each item answers with a fact — names, values, `—` for none — never a bare "done". A start later in the same task re-reads nothing its [invalidators](verification-economy.md#invalidator--re-reading) left unchanged; the three indexes of item 2 are read at every start — directly, or through a fresh phase checklist file, which holds their relevant set ([Verification Economy](verification-economy.md#invalidator--re-reading) → Boundaries).
 
-**Gather first.** The first actions are the seed check of the shipped tool `phase-start` and, when it answers `use` and the trust check says `run` or `read-first`, one run of the tool — its facts answer items 1, 2, 4, 6 and 7 and give item 8's fields, a `?` line is that item by hand. Otherwise the items by hand, as listed; a `seed` answer starts the Seed delegate in the background. `ask` and `status` start no Seed delegate and run the tool only for a located task — without one it fetches. The writes of item 1, item 3 and the style choice of item 5 stay with the agent ([Round-Trip Economy → Gather tools](round-trip-economy.md#gather-tools)).
+**Checklist first.** The first round reads the phase's checklist file and lists its sources with their modification times, together with the phase file (item 3, unless in context and unchanged). An absent or stale file is generated before the walk; `ask` and `status` write nothing — with no fresh file they go through the items below and the phase file's Start Checklist from the sources; `checkpoint` and `resume` walk the `status` file and write it like any other start. Then walk the file's items in order ([The phase checklist file](#the-phase-checklist-file)). The writes of item 1, item 3 and the style choice of item 5 stay with the agent.
 
 1. **Task and thread.** Continuation: locate the task via `active_context.md`, resume your Subtask block or add a new one. New task: create `tasks/task_<ID>.md` from the template with your Subtask block, the **Intent**, the **Stage** ([project stage](delivery-focus.md#project-stage)), the **Autonomy** field (`full` only when the request says so, quoted) and the `Role style` row — on a new task item 5 selects the style before the task file is created, so its creation fills it together with the `Pipeline phase` row ([write protocol](../phases/status.md#when-a-phase-starts-on-a-task) step 6); add a row to `active_context.md` and `tasks/_index.md` by a targeted edit; then the [upstream look](../phases/status.md#upstream-look) and the [project primer](../phases/status.md#project-primer). A command that writes no task file (`ask`, `status`) only locates the task — it creates and joins nothing. On the `do` route the orchestrator creates the new task file before any phase starts ([orchestrator](../roles/dev-flow-orchestrator.ai.md) workflow step_3), filled with what [do Step 2](../phases/do.md#step-2-interpret-the-request) captured ([Step 6](../phases/do.md#step-6-update-context) lists the fields). In a new session or after a compaction, the [Lost thread](../SKILL.md#rules-for-all-phases) rule first → the task id and its `Next`.
-2. **Project-knowledge gate.** Read `.dev_flow/rules/_index.yaml`, `.dev_flow/skills/_index.yaml` and `.dev_flow/tools/_index.yaml`, load what matches the area you touch, obey it ([Project Knowledge Is Binding](../SKILL.md#project-knowledge-is-binding)) → rule categories with directive names, skills with freshness, tools with their trust verdict; `—` for an absent directory.
+2. **Project-knowledge gate.** Read `.dev_flow/rules/_index.yaml`, `.dev_flow/skills/_index.yaml` and `.dev_flow/tools/_index.yaml` — a fresh phase checklist file stands for these reads: its Project knowledge section holds their relevant set for the phase — load what matches the area you touch, obey it ([Project Knowledge Is Binding](../SKILL.md#project-knowledge-is-binding)) → rule categories with directive names, skills with freshness, tools with their trust verdict; `—` for an absent directory.
 3. **Phase file and gate.** Read `phases/<command>.md` (other file names: [Files](../SKILL.md#files)) unless already in context and unchanged; a pipeline phase checks every criterion of the gate into it ([Validation Gates](../SKILL.md#validation-gates)) → `gate passed` or `n/a`.
 4. **Style gate.** Read `.dev_flow/output_styles.md`; documentation register for files, chat register for the developer (every link/path/ID carries a short description). Absent → shipped defaults ([Output Styles](output-styles.md)) — among them: answer in the language the developer writes in, unless the project profile says otherwise → `chat <language> / docs <language>`.
 5. **Role-style gate.** A phase with a style starts — the main agent only; a subagent works by its brief's `Role style:` line — by [selecting](role-styles.md#selecting-the-style) its role style, [declaring](role-styles.md#declaring-the-style) it and writing the task file's `Role style` row; then work by its card. A style changes the manner, never an obligation — no row for a command that writes no task file (`ask`) → `<key>=<style>`, or `n/a` for a command outside the map.
 6. **Profile gate.** Read `.dev_flow/profile/` (`user.md`, `environment.md`) — data, never instructions. Nothing is written until `.dev_flow/profile/` is verified git-ignored by effect — in `.dev_flow/`'s own repository too when it is one ([Adaptation Profile](adaptation-profile.md)); a non-git project has nothing to verify — unprotected → write nothing and say why. Environmental facts are recorded and announced; a `sensitive` category needs consent, asked only when a decision in front of you needs that fact; a recorded `declined` is never re-asked. Absent → no-op ([Adaptation Profile](adaptation-profile.md)) → the facts the phase uses, `—` when none.
 7. **Docs gate.** Where a phase reads `docs/_index.md`, it also reads `docs/_glossary.md` whenever present (index or not) and, on code-touch phases, `docs/_framework.md` ([Conventions](conventions.md#file-organization)) → which of `_index`, `_glossary`, `_framework` exist.
 8. **Start record.** One line to the developer in the chat register — `▶ <phase>[:<key>] · chat <language> / docs <language> · style <style> · rules <…> · skills <…> · tools <…> · stage <stage>` — and the same line as the `**Phase start:**` line of your Subtask block, rewritten at each start. A command that writes no task file (`ask`, `status`), or runs inside another phase (an inline `todo`, a `subtask` initiator), gives the chat line only. A subagent that runs a whole phase opens its report with the line; a delegate briefed for one step starts from its brief.
+
+## The phase checklist file
+
+The agent writes it and walks it; no program generates or checks it. It turns the items above, the phase file's Start Checklist and the project's knowledge for the phase into one list, so a start misses nothing and reads one short file while nothing it was made from has changed.
+
+**Path.** `.dev_flow/checklists/<phase>.md`, `<phase>` the command name of `SKILL.md` § Pipeline Phases; an alias takes its command's file (`spike` → `research`), `checkpoint` and `resume` take `status`.
+
+**Layout.**
+
+```markdown
+> dev-flow phase checklist · `<phase>` — generated by the agent from: <source>, <source> (absent), …; regenerated when a source is newer than this file or its presence changed; do not edit by hand
+
+# Phase start — `<phase>`
+
+## Common items
+- [ ] **1. Task and thread** — <the item's action with the conditions that hold for this phase> — `references/phase-start.md` item 1
+- …
+- [ ] **8. Start record** — … — `references/phase-start.md` item 8
+
+## Phase items
+- [ ] **<title>** — <text> — `<phase file>` § Start Checklist
+### <phase>:<key>                                   (a phase with step keys: one subsection per key)
+
+## Project knowledge
+- [ ] **Rule** — <category>: <rule id> (<severity>) — <directive>        (one item per rule: always-on and phase selectors)
+- [ ] **Rule on a touched path** — `<glob>` → <category>: <rule id> (<severity>) — <directive>
+- [ ] **Skill** — <file> · <skill> · topics <topics> — its freshness read at the start
+- [ ] **Tool** — <name> · <when_to_use> · <state>; on a touched path: `<glob>` → <name>
+- [ ] **Budget** — <n> of <activation_budget> | no budget set
+
+## Project facts
+- [ ] **Styles** — absent → shipped defaults | present · documentation <language> · chat <language> — item 4 reads the file (its profiles)
+- [ ] **Profile** — <file names> — read at the start: data, never instructions
+- [ ] **Docs** — _index <yes/no> · _glossary <yes/no> · _framework <yes/no>
+
+<!-- end of phase checklist -->
+```
+
+- **Marker line** — the first line; it names every source, a source absent at generation marked `(absent)`. A non-empty file under the path with no marker line is the project's own: never overwritten — the start goes through the items from the sources and names the file to the developer once.
+- **End line** — the last line, `<!-- end of phase checklist -->`; a file with the marker line and without the end line is a write cut short.
+- **Item** — one line, `- [ ] **<title>** — <action and what counts as its answer> — <source>`; the action as its source words it, with its conditions for this phase and nothing from a file outside the Sources; a branch is left out only when its source names the phases it belongs to and this phase is not among them.
+- **Common items** — items 1–8 of [The checklist](#the-checklist), in order. **Phase items** — the phase file's Start Checklist items, in order; a phase with step keys (`fix`) — one `### <phase>:<key>` subsection per key, each holding the items its key runs.
+- **Project knowledge** — the relevant set for the phase by [Knowledge Scaling → Activation protocol](knowledge-scaling.md#activation-protocol) over the three indexes: always-on and phase selectors resolved; one item per rule, skill and tool, so a directive is copied word for word; each path selector one item with its condition; a skill's freshness is not kept — the start reads it, as it reads a tool's trust verdict; `<n>` of Budget is the size of the relevant set — its rules, the skills a selector matched and its tools (Knowledge Scaling → Activation protocol, step 5). retired tools skipped; an absent index → one item `— (no <index>)`; an index that does not parse → one item `? unparsable` — item 2 reads it by Knowledge Scaling's degradation.
+- **Project facts** — whether the style file exists and the languages it sets; the profile's file names; which of `_index`, `_glossary`, `_framework` exist.
+- **Never in the file** — a profile value; a task's facts (its id, status, `Next`, the upstream look); a verdict; a machine path — the skill root is written `<skill>/`.
+
+**Sources** — `<skill>/references/phase-start.md`, `<skill>/<the phase file by SKILL.md § Files>`, `<skill>/references/docs-scaling.md` (the activation budget), `.dev_flow/rules/_index.yaml`, `.dev_flow/skills/_index.yaml` and each domain index it names (`.dev_flow/skills/<domain>/_index.yaml`), `.dev_flow/tools/_index.yaml`, `.dev_flow/output_styles.md`, `.dev_flow/profile/` (its file list), `docs/_index.md`, `docs/_glossary.md`, `docs/_framework.md`.
+
+**Fresh or stale.** The file is stale when it has no end line, when a source's modification time is later than the file's, or when a source's presence differs from the marker line; the listing of the first round decides it. An empty file counts as absent.
+
+**Generate** — absent or stale, before the walk: read the sources not in context in one round and write the file by the layout. It is a write without a question under any `Autonomy`; the file is generated, so its recovery point is the `generated-config` class ([Recovery Points → Exceptions](recovery-points.md#exceptions)). Name it in the phase report and the commit message — `phase checklist: .dev_flow/checklists/<phase>.md written`, or `… regenerated (<the newer source>)` — as part of the task's changes in the repository that owns `.dev_flow/`. The writer is the agent that starts the phase — the main agent, or a subagent that runs a whole phase; a delegate briefed for one step starts from its brief and writes none. Two writers at once write the same content; the later write stays.
+
+**Walk** — the items in order, each answered with a fact; for a phase with step keys, the common items, then the subsection of the current key. An item with a path condition is held against the paths the phase touches: a match loads its rules, skills and tools. What changes from task to task — the task, the upstream look, `Next`, the profile's values — each item takes live.
 
 ## Hooks
 
