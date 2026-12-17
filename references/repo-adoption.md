@@ -78,7 +78,7 @@ Then:
 
 Record `<name>`, the HEAD commit, and the origin URL. A non-git directory records no commit — analysis still works, incrementality does not.
 
-Then, whatever the refresh did — also when it did nothing — create the source stamp once per run, outside the worktree, and keep its path in working memory: `mkdir -p /tmp/{project-slug}/scratch && touch /tmp/{project-slug}/scratch/adopt-<name>_<YYYYMMDD_HHMMSS>.stamp`. Step 9 checks the source against it.
+Then, whatever the refresh did — also when it did nothing — create the source stamp once per run, outside the worktree: an empty file `scratch/adopt-<name>_<YYYYMMDD_HHMMSS>.stamp` in the project workspace ([Resource Cache → Temporary Workspace](cache.md#temporary-workspace-tmp-discipline)), its directory created when absent. Keep its path in working memory; Step 9 checks the source against it.
 
 ### Step 3 — Pick the run mode
 
