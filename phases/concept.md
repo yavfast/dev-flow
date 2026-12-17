@@ -13,6 +13,7 @@
 - [Authoring Principles](#authoring-principles) — ideas over implementation, domain language, diagrams, boundaries, criticality header, formatting, Contents, changelog
 - [Interview Mode for Design Decisions](#interview-mode-for-design-decisions) — surface material forks as interviews; open decisions vs banned deferrals; forecast check
 - [Banned Phrases](#banned-phrases) — table of deferral phrases ("temporarily", "for now", "TBD", …) with what to write instead
+- [End Checklist](#end-checklist) — the glossary terms and the index row, walked before the phase ends
 - [Gate Check (Concept -> Specification)](#gate-check-concept---specification) — the criteria a concept meets before its specification starts
 - [Structure](#structure) — points at `templates/concept.md` for the concept file structure; the new file's row in `docs/_index.md`, the index created when absent
 - [Spike / Exploration (Optional)](#spike--exploration-optional) — when to run a research spike before or during authoring and how to reference it
@@ -120,6 +121,13 @@ Reject or flag the following phrases in any concept.
 | "for now" / "поки що" | Same as "temporarily" | State the permanent design decision |
 | "simple wrapper around X" | Wrappers grow into unmaintainable layers | Describe the actual abstraction and its boundaries |
 | "TBD" / "to be defined" | A hidden deferral with no owner and no trigger | Resolve it now, run a [research spike](research.md), or record an open decision with a resolution trigger |
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Glossary** — the new domain terms of the concept added to `docs/_glossary.md` → the terms, `—` when none ([Project Glossary](#project-glossary))
+- [ ] **Index row** — the concept's row in `docs/_index.md` → the row ([Structure](#structure) → Index)
 
 ## Gate Check (Concept -> Specification)
 

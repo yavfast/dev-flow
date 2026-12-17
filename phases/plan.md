@@ -48,6 +48,12 @@ A rule, an existing concept, or a documented convention that already settles a c
 
 **Forecast check (advisory).** Before fixing phase order or a structural choice, forecast at *plan altitude* — which phase unblocks which, and the cost a later structural change would force — and route each anticipation through the YAGNI-gate (`build now` / `seam+flag` / `drop+record`); a deferred phase goes to the backlog with a return trigger, never dropped silently. Before the forecast, the [Needed now](../references/delivery-focus.md#needed-now) check: an item the task's goal does not need at the project stage is not planned — it is recorded once with a stage trigger. See [Consequence Forecasting](../references/consequence-forecasting.md).
 
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Index row** — the plan's row in `docs/_index.md` → the row ([Structure](#structure) → Index)
+
 ## Design Sign-off
 
 When the plan passes [its gate](implement.md#gate-check-plan---code), stop before implementation: present the developer's Design Decisions (question → options → recommendation; one not yet answered is asked in the dialog of [Interview Mode → Ask](../references/interview-mode.md#4-ask--and-how-to-ask)) and the agent's, one line each, the documents created or changed, the files implementation will touch (with no repository: the [repository recommendation](../references/recovery-points.md#repository-recommendation), or its recorded answer when it was made before), the project stage, the [proportionality block](../references/proportionate-caution.md#proportionality-block); wait. On the go, write the design sign-off line ([implement → Gate Check](implement.md#gate-check-plan---code)). Skipped only under `Autonomy: full`. See [SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints).

@@ -112,7 +112,7 @@ Before a commit or a push: Read [`references/git-workflow.md`](references/git-wo
 
 Hand noisy secondary work to a subagent and keep the *conclusion, not the dump*; pick the model by the task's nature, never a hardcoded name ([Delegation for Focus](references/delegation.md)). A whole secondary task goes to the [subtask phase](phases/subtask.md): a full dev-flow participant that escalates real decisions to its initiator; commits stay with the main context.
 
-**Brief.** Before starting a subagent: Read [Delegation for Focus → Running a delegate](references/delegation.md#running-a-delegate) and [→ How](references/delegation.md#how) — continue, fork or fresh, the role file and blocks of each step, the session-fact lines, the read request, and the friction request every brief ends with. Each `Friction:` item becomes an Activity line of your task, a `workaround` item also a line to the developer in your next message ([A delegate's run](references/delivery-focus.md#a-delegates-run)).
+**Brief.** Before starting a subagent: Read [Delegation for Focus → Running a delegate](references/delegation.md#running-a-delegate) and [→ How](references/delegation.md#how) — continue, fork or fresh, the role file and blocks of each step, the session-fact lines, the read request, and the friction request every brief ends with. Each `Friction:` item becomes an Activity line of your task, a `workaround` item also a line to the developer in your next message and a `report` item of your work list ([A delegate's run](references/delivery-focus.md#a-delegates-run)).
 
 ## Active Context & Session Continuity
 
@@ -122,16 +122,20 @@ Write to the [session working memory](references/cache.md#session-working-memory
 
 ### Phase start checklist
 
-Before the first action of every phase — and of each `fix` step with its own role-style key: Read [`references/phase-start.md`](references/phase-start.md) and walk the phase's checklist file it describes — its items in order, then the **Start Checklist** of the phase file.
+Before the first action of every phase — and of each `fix` step with its own role-style key: Read [`references/phase-start.md`](references/phase-start.md) and walk the phase's checklist file it describes — its start items in order, then the **Start Checklist** of the phase file.
+
+### Phase end walk
+
+Before a phase ends, before its report, its stop and its [After completing a phase](phases/status.md#after-completing-a-phase) writes: Read [`references/work-list.md`](references/work-list.md) and walk the End items of the phase's checklist file.
 
 ### Rules for all phases
 
 - **Resource gate.** Before an expensive fetch check `.dev_flow/cache/_index.yaml`; after one, save the artifact back (`trust: public` + safety check for open-internet sources); transients to `/tmp/{project-slug}/` ([Resource Cache](references/cache.md)).
 - **Access and safety boundaries.** What the agent may do, and which further actions need the developer's confirmation, is set by the project rules (`.dev_flow/rules/`) and the agent's system instructions; file operations that cannot be undone follow **Recovery points** below. When the work needs a secret, a privileged or remote command, or a resource, dev-flow offers mechanisms: an input route outside the chat for the secret, the project runner for the command ([Proportionate Caution](references/proportionate-caution.md)), a sanctioned [access channel](references/access-channels.md) for the resource.
 - **Recovery points.** Before an operation changes or removes a file's existing content — edit, delete, move, in-place rewrite, vcs discard — its path needs a recovery point: an exception class, a file the task created, a repository that holds it, or a verified backup. No point → the first row of [Routes](references/recovery-points.md#routes) whose condition holds — a backup, a commit, the repository recommendation — else the refusal with its argument.
-- **Lost thread** (after a compaction, in a new session). Load the skill again when this text is absent; Read the task file — Current Work Item and `Next`; Read the section `Next` names; no `Next` or no known task → `resume` (`phases/status.md`).
+- **Lost thread** (after a compaction, in a new session). Load the skill again when this text is absent; Read the task file — Current Work Item, `Next`, your work list; Read the section `Next` names; no `Next` or no known task → `resume` (`phases/status.md`).
 - **Own compaction.** Editing or compressing your own context: keep the newest copy of this text, drop older ones, keep the task file path and the `Next` item.
-- **After a step.** Check off Progress, set `**Next:** <step> — <phase file> § <section>`, append Activity (incidents, ambiguous decisions, structural events only); refresh `Last updated`.
+- **After a step.** Check off Progress, set `**Next:** <step> — <phase file> § <section>`, append Activity (incidents, ambiguous decisions, structural events only), add the work list items that arose ([Work List → Add](references/work-list.md#add)); refresh `Last updated`.
 - **Phase boundary.** A targeted edit of the dashboard row. **Transition** (phase/subtask boundary, task switch): Read [Experience Capture → Transition Checkpoint](references/experience-capture.md#transition-checkpoint--the-primary-cadence) and run it; a lesson with no matching rule is written without asking, never an auto-`must`, never a fact about the developer or the machine ([Project Rules](references/conventions.md#project-rules)).
 - **Delivery focus.** Do only what the task's goal needs at the project stage; record the rest once with a stage trigger. Watch your own process for delay and correct it without being asked ([Delivery Focus](references/delivery-focus.md)).
 - **Security scope.** Security work follows the phase and the stage: none at `prototype` beyond a real secret, only as a subject in a concept, only as architecture in a spec or plan, the secure-coding baseline in code. A security finding blocks only as a [real-risk security finding](references/security-scope.md#risk--computed-not-judged) — a path from an actor outside the team to the harm, reachable now, or a real secret where secrets never live; a hypothetical one is a recommendation. Security protects, never restricts a function ([Security Scope](references/security-scope.md)).
@@ -154,7 +158,7 @@ Scale the ceremony to the change class first (see [do phase → Change Classes](
 
 **References** — `references/`, open when the topic comes up:
 
-- Read at a moment: [phase-start](references/phase-start.md) · [developer-checkpoints](references/developer-checkpoints.md) · [git-workflow](references/git-workflow.md)
+- Read at a moment: [phase-start](references/phase-start.md) · [work-list](references/work-list.md) · [developer-checkpoints](references/developer-checkpoints.md) · [git-workflow](references/git-workflow.md)
 - Authoring a document: [conventions](references/conventions.md) (statuses, versioning, IDs, `docs/` file set, rules layout, branch / PR mapping, entry routes) · [formatting](references/formatting.md) · [glossary](references/glossary.md) · [docs-scaling](references/docs-scaling.md) (thresholds, splits) · [output-styles](references/output-styles.md)
 - Deciding: [delivery-focus](references/delivery-focus.md) (project stage, needed now, delay watch) · [interview-mode](references/interview-mode.md) (a design fork) · [escalation](references/escalation.md) (a wrong doc → fix the doc) · [consequence-forecasting](references/consequence-forecasting.md) (build / seam / drop) · [task-intent](references/task-intent.md) (intent record, outcome check) · [impact](references/impact.md) (blast radius)
 - Writing code: [code-reuse](references/code-reuse.md) · [solid-architecture](references/solid-architecture.md) (project rules override it)

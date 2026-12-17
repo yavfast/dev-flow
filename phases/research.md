@@ -11,6 +11,7 @@
 - [Context Loading](#context-loading) — skill check and cache check gates, glossary load before investigating
 - [Cost Gate](#cost-gate) — framing fields (questions, scope, time-box, single/panel mode) and the A/B/C fork
 - [Procedure](#procedure) — Steps 1–6: frame, investigate (single or panel + synthesis), conclude, persist, close, hand off
+- [End Checklist](#end-checklist) — durable knowledge and what the spike unblocks, walked before the phase ends
 - [Prototype in the Project](#prototype-in-the-project) — the scratch place, build exemptions, the move of a working prototype into the project, show, the developer's verdict, promotion steps
 - [Spike Rules](#spike-rules) — throwaway status, binding time-box, no design decisions, prototypes kept out of the working tree
 - [Relation to Other Phases](#relation-to-other-phases) — table mapping research to concept, interview, ask, skill, cache, subtask, audit, do/plan
@@ -162,6 +163,13 @@ The same split applies to **artifacts**: staged files the spike's conclusions re
 ### Step 6: Hand off
 
 Report: verdict per question, recommended next phase (`concept` ready / more research needed / not viable — drop), and what was persisted where. A project prototype is shown here for its verdict ([Prototype in the Project](#prototype-in-the-project)). Update the task file per the standard [rules for all phases](../SKILL.md#rules-for-all-phases).
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Durable knowledge** — the findings that pass the non-triviality filter saved to `.dev_flow/skills/`, a hard constraint harvested as a rule, the artifacts to keep promoted to `.dev_flow/cache/` → the skills, rules and cache entries, `—` when none ([Step 4](#step-4-persist-durable-knowledge--artifacts))
+- [ ] **What the spike unblocks** — the `DEC_NN` it was the trigger of resolved or its trigger extended; the Pre-Concept answer restated, the concept's `Spike:` field → the records, `—` when the spike unblocks none ([Step 5](#step-5-close-what-the-spike-unblocks))
 
 ## Prototype in the Project
 

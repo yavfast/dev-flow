@@ -8,7 +8,7 @@ A [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skill that enfor
 - [The Pipeline](#the-pipeline) — phase chain with gates, the command per phase, the service commands
 - [Installation](#installation) — where the skill directory goes
 - [Quick Start](#quick-start) — first commands for a greenfield project and for taking over an existing codebase
-- [How It Works](#how-it-works) — the mechanisms behind the pipeline: IDs, gates, the phase start checklist, review and its bounds, delivery focus, proportionate caution, design decisions, role styles, research, todos, adoption, intent, escalation, cache, tickets, continuity, profile
+- [How It Works](#how-it-works) — the mechanisms behind the pipeline: IDs, gates, the phase start checklist and the phase end walk, review and its bounds, delivery focus, proportionate caution, design decisions, role styles, research, todos, adoption, intent, escalation, cache, tickets, continuity, profile
 - [File Structure](#file-structure) — what dev-flow creates inside a project (`docs/`, `.dev_flow/`)
 - [Skill Structure](#skill-structure) — the layout of this skill: `SKILL.md`, phases, references, templates, roles
 - [Key Principles](#key-principles) — the standing rules in one list
@@ -233,6 +233,10 @@ class RateLimiter:
 
 A rule nobody opened is not followed. Every phase starts with a short checklist: the common items of the [phase start checklist](references/phase-start.md) — read at each phase start by the step `SKILL.md` gives — the task and its next step, the project's rules, skills and tools, the phase file and the gate into it, the chat and documentation language, the role style, the profile, the docs — then the few preconditions of the phase itself, listed in its file. The agent writes these items, with the project's rules, skills and tools for the phase, into one checklist file per phase (`.dev_flow/checklists/<phase>.md`) the first time the phase starts, walks it at every start, and writes it again when the skill or the project's indexes change — no script, a list the model makes and checks itself. Each item answers with a fact, and the start ends with one line you see in the chat (and the task file keeps): what was loaded, in which language and style. A wrong language or a missing rule shows up at the start, not hours later. dev-flow ships no harness hook; when a project keeps missing a start item, the agent may propose a hook for that project, installed only on your yes.
 
+### Phase End Walk
+
+What a phase owes is easy to lose by its end: a check put off, a decision the agent took alone, a question that will not close here. Each phase keeps a short work list in the task file: the start opens it, and each step adds what arose — a check still owed, an event the report must name, an open question with its route. Before the phase ends the agent walks the end items of the same checklist file — the phase's own exit checks, the list, the Transition Checkpoint, the gate into the next phase as a self-check, the report — and answers each with a fact. The walked list is the source of the phase report and of the stop you see; its open items go to the next phase, a todo, a decision record or a blocking issue, and the list then folds into one Progress line. `checkpoint` and `resume` read it, so a fresh session sees what is still owed, and `audit` repairs a list that no longer matches the task ([Work List](references/work-list.md)).
+
 ### Pre-Commit Review
 
 Code review is performed by a **clean-context subagent** — a fresh AI instance that hasn't seen the implementation process. This eliminates implementer blind spots and catches issues the original author would miss: spec compliance, plan completeness, project rules, SOLID, and the usual security/naming/quality dimensions. The check matrix is in [`phases/review.md`](phases/review.md).
@@ -423,7 +427,7 @@ your-project/
     │   ├── _index.yaml
     │   └── {domain}/
     │       └── {skill}.md
-    ├── checklists/                 # Phase start checklists the agent generates, one per phase, walked at each start
+    ├── checklists/                 # Phase checklists the agent generates, one per phase: start items walked at each start, end items before the phase ends
     ├── tools/                      # Project tools: header contract, samples, card, binding written by audit (+ usage/) + run-privileged; gate-facts, journal-scan seeded from the skill's shipped cards
     │   ├── _index.yaml             # Tool router — derived from the cards
     │   ├── samples/{tool}/         # Acceptance samples (samples.yaml + material)

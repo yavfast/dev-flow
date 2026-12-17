@@ -7,6 +7,7 @@
 - [Role Responsible](#role-responsible) — The Implementer role used for the implementation step
 - [Start Checklist](#start-checklist) — Role-style key of the step, the evidence in hand, fix vs the full pipeline, the run map before `fix:verify`
 - [Procedure](#procedure) — Steps 0–6: skills/ticket check, analyze (confidence gate), plan + design sign-off, implement, verify, docs, reflect
+- [End Checklist](#end-checklist) — the exit checks of each key, walked at the end of its steps
 - [Diagnosis (optional)](#diagnosis-optional) — When the confidence gate fails: cost gate options A/B/C, the diagnosis loop, missing-seam finding, delegation, artifacts
 - [Interview Mode in Fix](#interview-mode-in-fix) — Root-cause and fix-strategy forks, sanctioned stop-gap, where decisions are recorded, advisory checks, spotted defects
 - [Rule Detection](#rule-detection) — Trigger words per language, severity mapping (must/should/prefer), examples, merge into an existing rule, no duplicates
@@ -135,6 +136,24 @@ A fix is the highest-yield **rule auto-discovery** moment: a bug just proved a g
 **Auto-apply, no permission prompt** — written through the structural rule/skill/tool gate; **never auto-write a `must`**, and route a would-be `must` or a contradiction with an existing rule to an [independent clean-context review](../references/delegation.md) first. Every write is visible in the commit diff. Then distill the segment, demote the raw diagnosis turns, and promote durable parts to the fix's task file. See **[Experience Capture](../references/experience-capture.md)**. (For a code-only fix, the auto-written rule and any open decision are recorded as in [Interview Mode in Fix](#interview-mode-in-fix).)
 
 **Commit sign-off.** Before `git commit`: changed files by repository of the task, the `Docs sync:` line when the project repository ignores `docs/`, review verdict with open advisories, intent verdict (+ pending outcome check), the proportionality block, the `access` needs and `improvement` proposals the harvest made, the open records the first external exposure lists when the `Stage` row became `production` after the design sign-off, unpushed commits by repository; "Ready to commit?"; at the commit that completes the work, offer the push as its own question ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6); wait ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). On the yes at the task's last commit: [close the task](status.md#on-task-completion) before `git commit`. The commit message carries one `Keep-Test` trailer per new permanent test ([Test Economy](../references/test-economy.md#keep-reasons)).
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2; a key's items at the end of its steps ([Keys](../references/work-list.md#reopen-keys-and-a-nested-phase)):
+
+### fix:analysis
+
+- [ ] **Intent** — the expected behavior recorded in the task file's `## Intent` → the line ([Step 1](#step-1-analyze) item 1)
+
+### fix:implement
+
+- [ ] **Every occurrence** — a pattern-level issue fixed at every occurrence Step 1 found → the places, `—` for a one-off ([Step 3](#step-3-implement) item 3)
+- [ ] **Auto-extracted rule** — the rule added or updated from an explicit directive, named in the result → the rule id, `—` when none ([Step 3](#step-3-implement) item 5)
+
+### fix:verify
+
+- [ ] **Diff re-read and cleanup** — changed files re-read; debug instrumentation, throwaway harnesses and in-tree temporary tests removed; the checks the fast variant turned off, run once after the last code edit → what was removed, the checks with their result ([Step 4](#step-4-verify) item 3)
+- [ ] **Docs sync** — the docs sync over the fix's change, its `Docs sync:` line in the result report → the line ([Step 5](#step-5-check-documentation-impact))
 
 ## Diagnosis (optional)
 

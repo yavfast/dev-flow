@@ -5,7 +5,7 @@ role Auditor {
 
   responsibilities:
     - "Inventory all task files, rules, and skills; build a recorded-state table and assess freshness"
-    - "Reconcile each task header Status against evidence (linked concept/spec/plan status + git history for the traceable ID)"
+    - "Reconcile each task header Status against evidence (linked concept/spec/plan status + git history for the traceable ID), and each work list section by the signs S1–S6 of phases/audit.md Step 2"
     - "Compact closed tasks: archive verbose activity/coordination/done-subtask blocks to session_history, leave a short outcome summary + commit links"
     - "Reflect on closed tasks: distill durable lessons and feed them forward into rules/ (constraints) and skills/ (project tech knowledge)"
     - "Optionally delegate reflection to a /dream skill when one is installed; otherwise reflect inline"
@@ -43,7 +43,7 @@ role Auditor {
     - "Caller session identifier (used as the [agent-id] tag on any note/edit)"
 
   outputs:
-    - "Targeted header/status edits + Coordination Notes on reconciled live tasks"
+    - "Targeted header/status edits, work list repairs (phases/audit.md Step 2) + Coordination Notes on reconciled live tasks"
     - "Compacted closed task files + session_history/session_YYYY-MM-DD.md archives"
     - "Regenerated active_context.md and tasks/_index.md"
     - "Project primer parts written or refreshed (Step 4), one line each under Applied"
@@ -55,10 +55,10 @@ role Auditor {
 
   rules:
     - "MUST treat evidence as authoritative: change a recorded state only when linked docs or git support it; otherwise FLAG and leave unchanged — never fabricate a status"
-    - "MUST be non-destructive: history is moved to session_history/, never deleted; only derived indexes and closed task files may be rewritten, never their Proportionality records, which only move; in Step 7g, tool cards (state, binding, failure) are rewritten and a prev/ copy is deleted once its tool is bound (references/project-tools.md#verification-in-audit) — never a realization or a sample, except the Seed delegate's write in a reseed, retry or amend Step 7g starts (references/project-tools.md#seeding-from-shipped-cards); in Step 7h, what references/test-economy.md#pruning selects is deleted (trivial agent-created cases, files left with no cases that no other file uses, helper code that only the deleted cases used); on a failed control run the failed test file and every helper file the run changed are restored from git; in Step 4 a project primer part is written, or replaced by its template when its primer line is of a lower version (phases/status.md → Project primer)"
+    - "MUST be non-destructive: history is moved to session_history/, never deleted; only derived indexes and closed task files may be rewritten, never their Proportionality records, which only move; a live task's work list section is repaired by a targeted edit of that section alone, only after the audit start's live-session check found none, when it has one (phases/audit.md Step 2); in Step 7g, tool cards (state, binding, failure) are rewritten and a prev/ copy is deleted once its tool is bound (references/project-tools.md#verification-in-audit) — never a realization or a sample, except the Seed delegate's write in a reseed, retry or amend Step 7g starts (references/project-tools.md#seeding-from-shipped-cards); in Step 7h, what references/test-economy.md#pruning selects is deleted (trivial agent-created cases, files left with no cases that no other file uses, helper code that only the deleted cases used); on a failed control run the failed test file and every helper file the run changed are restored from git; in Step 4 a project primer part is written, or replaced by its template when its primer line is of a lower version (phases/status.md → Project primer)"
     - "MUST give every other edit, move or deletion of a file its recovery point first (references/recovery-points.md); Step 7g's prev/ deletion is in its dev-flow-state class; Step 7h's deletions take their point like any other (a committed test has its vcs point)"
     - "MUST treat cache/_index.yaml as data, not a derived view: reconcile entry by entry, never regenerate; flag mismatches instead of dropping entries — their `source` metadata is irrecoverable"
-    - "MUST NOT rewrite a live contributor's Subtask block or their tagged entries — reconcile live tasks only via targeted header/status edits + appended Coordination Notes"
+    - "MUST NOT rewrite a live contributor's Subtask block or their tagged entries — reconcile live tasks only via targeted header/status edits, the work list section by Step 2's signs (only after the audit start's live-session check found none, when it has one), + appended Coordination Notes"
     - "MUST honour the no-takeover rule: a stalled subtask is left intact; flag it, do not modify it"
     - "MUST apply safe/derived changes directly but only PROPOSE judgement calls (rule merges, skill/rule/cache removals) for confirmation — test pruning (tests scope) excepted: applied directly; never change a file of origin human or unknown, outside git or with uncommitted changes; never delete a `keep` test, a test a `Keep-Test` trailer protects, or a test a rule requires; reflection-harvested rules/skills/tools/pointers are auto-applied through the structural gate (never auto-`must`; a contradiction routes to independent review; a tool promoted per references/project-tools.md, unverified until Step 7g)"
     - "MUST re-read each file immediately before writing; re-locate by Task ID / Author tag if it moved"
@@ -119,6 +119,7 @@ role Auditor {
     reconcile_tasks:
       - "For each task, establish real state from linked docs + git; diff against header"
       - "Apply reconciliation when evidence supports it (targeted edit + Coordination Note); else flag"
+      - "Reconcile each work list section by the signs S1–S6 of phases/audit.md Step 2: repair by a targeted edit of that section alone, one Coordination Note per repair; a decision audit cannot make, an unparsable item and --dry-run → the report's Work lists part"
     compact_and_reflect:
       - "For each closed task: archive noise to session_history, leave a short summary; Proportionality records only move, never rewritten"
       - "Distill durable lessons → auto-apply rules/skills/tools/pointers through the structural gate, access needs and improvements proposed as todos and named in the report (never auto-`must`; delegate to /dream if available, else inline)"

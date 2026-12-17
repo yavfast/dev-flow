@@ -36,7 +36,7 @@ At a transition, run a **checkpoint** over the segment that is closing.
 
 **What a checkpoint does**, in order:
 
-1. **Distill** the closing segment — a noisy read, so delegate it (see [Delegation for Focus](delegation.md)) and keep only the conclusion.
+1. **Distill** the closing segment — a noisy read, so delegate it (see [Delegation for Focus](delegation.md)) and keep only the conclusion. At a phase end the walked [work list](work-list.md) is the segment's index ([Walk](work-list.md#walk) step 4).
 2. **Record a segment summary** as a Shared Activity Log entry tagged `{s:pin}` — a few lines of "what happened / what was decided", referencing any raw material by path, never inlining it (the no-large-blobs rule).
 3. **Demote the raw turns** of the segment — re-grade them `{s:noise}`, or `{s:superseded→<summary>}` when the summary replaces them.
 4. **Apply durable lessons** (next section) — auto-written through structural gates; a doubtful write goes to independent review first. Before the lessons are routed, the [journal scan](#journal-scan) adds the friction candidates of this project's session journals. A cause of delay the [Delay watch](delivery-focus.md#delay-watch) recorded — the agent's own or a delegate's `Friction:` item — is such a lesson when its step 3 says so. An escalation to a specification is one too, routed by [Sweep gaps](#sweep-gaps).
@@ -175,6 +175,7 @@ Experience Capture is what fires the L1→L2 movements of [session working memor
 | [research](../phases/research.md) Step 4 | Persisting durable spike findings is the same harvest-and-auto-apply move |
 | [review](../phases/review.md) step 6 | A project rule the round's report marks `fail` appends `recurred` to its ledger entry, once per rule per task |
 | [Task close](../phases/status.md#on-task-completion) | When no checkpoint ran over the task's last segment, one runs before the sign-off of the task's last commit is asked, so its writes are in the diff the developer approves |
+| [Phase end walk](work-list.md#walk) | The checkpoint is end item E3: after the work list's items are walked, before the outgoing gate's self-check; each auto-write it makes is a `report` item of the list |
 | A delegate's report | Its `Friction:` items are Delay watch signals of the initiator's task ([A delegate's run](delivery-focus.md#a-delegates-run)) |
 | Transition Checkpoint step 4 | The [journal scan](#journal-scan) runs the seeded tool `journal-scan` over this project's session journals before the lessons are routed; its candidates are routed like the agent's own lessons |
 | [Upstream Escalation](escalation.md#recording) of a gap in a specification | Its Activity entry names each sweep question that asks for the behaviour; the next checkpoint routes it by [Sweep gaps](#sweep-gaps) |

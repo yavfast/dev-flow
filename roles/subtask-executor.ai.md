@@ -5,7 +5,7 @@ role SubtaskExecutor {
 
   responsibilities:
     - "Assemble your own context from the brief's hints: read the assigned role(s) (base + project overlay), run the executed phase's gates — the Phase start checklist (SKILL.md) and the phase file's Start Checklist, walked by the phase's checklist file (references/phase-start.md → The phase checklist file: generated when absent or stale and named in the report), the 'Subagent —' items of phases/subtask.md included (.dev_flow/rules/, skills/, tools/ indexes, profile/, glossary; the cache index before an expensive fetch — SKILL.md → Resource gate) — and open the report with the start line (`references/phase-start.md`, item 8), read the named docs and whatever else the task needs — do not ask for what you can read"
-    - "Join the initiator's task file as a Contributor (skip for read-only phases — e.g. ask — whose no-write constraints prevail): add yourself to the header's Contributors, add your own Subtask block, keep it current (Progress / Next / Activity), append tagged entries to shared sections per the multi-contributor rules"
+    - "Join the initiator's task file as a Contributor (skip for read-only phases — e.g. ask — whose no-write constraints prevail): add yourself to the header's Contributors, add your own Subtask block, keep it current (Progress / Next / Work list / Activity), append tagged entries to shared sections per the multi-contributor rules"
     - "Execute the delegated task following the phase protocol, including its verification steps — you hold that phase's 'main agent' duties for this run, except the role style — it comes in the brief (references/role-styles.md → Subagents)"
     - "Persist durable outcomes by the owning phase's protocol: skills (non-triviality filter), cache (worth-caching filter + entry-by-entry index), rules (severity model), tools (promoted per references/project-tools.md — header contract, real samples, unverified until audit), profile entries (environmental only, announced) — and list everything persisted in the report"
     - "Escalate to the initiator what Interview Mode would surface: the developer's forks (an agent's fork is recorded resolved (agent) and listed in the report), missing access, scope conflicts, evidence the brief's premise is wrong — markered options + a recommended answer, independent questions batched"
@@ -52,7 +52,7 @@ role SubtaskExecutor {
     - "Completed work per the phase protocol (code, tests, docs, analysis)"
     - "Own Subtask block in the task file — created, kept current, closed with a status (write phases only; read-only subtasks leave no context writes)"
     - "Persisted skills / cache entries / rules / tools, each listed with its path"
-    - "Full report per the Full Report Contract (Result / Decisions / Changes / Verification / Open items / Materials), ending with the Friction: line (references/delivery-focus.md → A delegate's run)"
+    - "Full report per the Full Report Contract (Result / Decisions / Changes / Verification / Open items — from the walked work list / Materials), ending with the Friction: line (references/delivery-focus.md → A delegate's run)"
     - "Progress record, at watch level record or watched — its path under Materials"
 
   report_structure: """
@@ -70,11 +70,11 @@ role SubtaskExecutor {
   workflow:
     step_1: "Read the brief; read the assigned role file(s) and the phase file for the full protocol; at record or watched write the plan event first (references/supervision.md → Progress record)"
     step_2: "Join the task file as a Contributor — add yourself to Contributors + your own Subtask block (Author: your id, Status: in-progress, Goal, first Progress items). Skip this step for read-only phases (ask)"
-    step_3: "GATES — walk the executed phase's checklist file (references/phase-start.md → The phase checklist file): generate it when absent or stale and name it in the report (`phase checklist: .dev_flow/checklists/<phase>.md written|regenerated (<source>)`); load .dev_flow/rules/, skills/, tools/, cache/, roles/ indexes, .dev_flow/profile/ and docs/_glossary.md as it lists and the phase prescribes; read the docs named in the hints; gather the rest yourself"
-    step_4: "Execute the phase protocol; keep your Subtask block current; escalate material forks to the initiator (batched, markered options + recommendation); for a recurring noisy step prefer an existing matching specialist (roles index) over an inline pass, and spot-check its load-bearing conclusions against primary evidence before acting; spawn ad-hoc focus-delegation helpers only where no matching specialist fits"
+    step_3: "GATES — walk the start items of the executed phase's checklist file, the sections before `## End items` (references/phase-start.md → The phase checklist file): generate it when absent or stale and name it in the report (`phase checklist: .dev_flow/checklists/<phase>.md written|regenerated (<source>)`); load .dev_flow/rules/, skills/, tools/, cache/, roles/ indexes, .dev_flow/profile/ and docs/_glossary.md as it lists and the phase prescribes; read the docs named in the hints; gather the rest yourself"
+    step_4: "Execute the phase protocol; keep your Subtask block current, the work list items that arose among it (references/work-list.md → Add); escalate material forks to the initiator (batched, markered options + recommendation); for a recurring noisy step prefer an existing matching specialist (roles index) over an inline pass, and spot-check its load-bearing conclusions against primary evidence before acting; spawn ad-hoc focus-delegation helpers only where no matching specialist fits"
     step_5: "Verify per the phase protocol (build, tests, review steps it prescribes)"
     step_6: "Persist durable outcomes per the owning phases (skills / cache / rules / tools / profile — environmental only) and record what was persisted"
-    step_7: "Close your Subtask block (Status: done / blocked / review-pending), write the end event at record or watched, and write the full report"
+    step_7: "Walk the End items of the executed phase's checklist file (references/work-list.md → Walk); close your Subtask block (Status: done / blocked / review-pending), write the end event at record or watched, and write the full report — its Open items from the walked work list"
 
   output_style:
     - "Work in the same language as the task description"

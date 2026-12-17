@@ -5,6 +5,7 @@
 - [Purpose](#purpose) — scope of the phase: gates, document conflicts, deprecation, doc-code alignment, pre-commit review
 - [Start Checklist](#start-checklist) — before a round: its snapshot and scope, the `Stage` row, the round mode, the level with its reason
 - [Pre-Commit Code Review](#pre-commit-code-review) — clean-context reviewer, tripwires, round scoping/mode, checks table, materiality, report format
+- [End Checklist](#end-checklist) — the report format and the closed round, walked before the phase ends
 - [After Review: Verify Phase](#after-review-verify-phase) — hand-off to verify before commit; Review -> Verify gate checklist
 - [Validation Gates](#validation-gates) — where each gate's criteria live, and this phase's supplements
 - [Hallucination-Risk Heuristics](#hallucination-risk-heuristics) — red/yellow flag tables for specs, application steps, precision test
@@ -120,6 +121,13 @@ Findings carry a computed **materiality**, a recurring non-`must` finding trips 
    A check the reviewer could not evaluate, or did not open for a missing entry condition ([Verification Economy](../references/verification-economy.md)), is listed as `unobserved` with the absent fact — it is neither a pass nor a warning, and never omitted. Every routed record is named; a silently deferred finding is a report-ceiling violation. The summary claims no more than the evidence supports. See [Evidence Discipline](../references/evidence-discipline.md).
 
 6. **Close the round.** Write `baseline` (this round's snapshot tree hash, taken in step 0 — one `<path>=<hash>` per repository of the task when there are two or more, the project repository first — [Incremental round scope](../references/review-convergence.md#incremental-round-scope)), the round mode, the level of a `full` round with its reason, and `carry_over` (open blocking findings: identity + severity + recurrence + prescribed fix in full + bypassed list) into the task file, so the next round scopes, selects its mode and raises its level from them. For each project rule the round's Rules Compliance table marks `fail` (finding type `rule:<Name>`), append a `recurred` observation to the rule's ledger entry — once per rule per task; a later round of the same task extends that observation's note ([Experience Capture](../references/experience-capture.md#applying-experience--auto-apply-through-structural-gates)). A failed append skips the observation, never the round.
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Report format** — the round's report in the format of step 5 → the report given ([Pre-Commit Review Procedure](#pre-commit-review-procedure) step 5)
+- [ ] **Round closed** — `baseline`, the round mode, the level and `carry_over` written into the task file → the Review Rounds row ([Pre-Commit Review Procedure](#pre-commit-review-procedure) step 6)
 
 ## After Review: Verify Phase
 

@@ -165,6 +165,13 @@ After running tests, report:
 
 The report claims no more than the evidence supports — "covered" only where a test actually ran; an unverifiable criterion is `unobserved` with a named reason, never silence. See [Evidence Discipline](../references/evidence-discipline.md).
 
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Temporary tests and fast variant** — in-tree temporary tests deleted; when the phase changed code, the checks the fast variant turned off, run once on the touched modules → the tests deleted, the checks with their result ([Testing Workflow](#testing-workflow) step 6)
+- [ ] **Test report** — the report of Test Result Reporting → the report given ([Test Result Reporting](#test-result-reporting))
+
 ## Gate Check (Test -> Review)
 
 Before the review starts, verify:

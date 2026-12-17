@@ -100,6 +100,14 @@ The checklist's sweep covers each input the spec reads across a boundary — a r
 - The project's rules whose selector holds the phase `spec` add their own questions — the questions grown from [sweep gaps](../references/experience-capture.md#sweep-gaps).
 - The answers are contract behaviour, not tests: [What gets a test](../references/test-economy.md#what-gets-a-test) still decides which of them get a test.
 
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Index row** — the specification's row in `docs/_index.md` → the row ([Structure](#structure) → Index)
+- [ ] **Glossary** — a new domain term of the specification added to the glossary → the terms, `—` when none ([Key Rules](#key-rules) → Follow the glossary)
+- [ ] **Used by** — each referenced document lists this one in `Used by` → the documents ([Explicit Cross-References](#explicit-cross-references), item 3)
+
 ## Gate Check (Specification -> Plan)
 
 Before the plan starts, verify:

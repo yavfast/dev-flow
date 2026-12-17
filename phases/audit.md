@@ -6,12 +6,13 @@
 - [Command](#command) — `/dev-flow audit [scope] [--dry-run]` syntax, the scope list, the Scope → steps table, invocation examples
 - [Role Responsible](#role-responsible) — The Auditor role and the per-lens fan-out of the `code` scope
 - [When to Run](#when-to-run) — Sweep triggers: cadence, status-reported drift, hygiene caps, lagging headers/doc statuses; `code` cadence, reduced mode
-- [Guiding Principles](#guiding-principles) — Reconcile not fabricate, non-destructive (tool `prev/` copies and test pruning excepted), source-of-truth order, safe under contention, apply-safe/propose
+- [Guiding Principles](#guiding-principles) — Reconcile not fabricate, non-destructive (tool `prev/` copies and test pruning excepted), source-of-truth order, safe under contention (a work list section repaired by Step 2), apply-safe/propose
 - [Start Checklist](#start-checklist) — Scope and `--dry-run`, the `code` scope's parsed intent and baseline, never commit
-- [Procedure](#procedure) — Steps 1–9: inventory, reconcile, compact & reflect, dashboard, catalog, rules, skills, docs/cache/access (7a–7f), tool verification (7g), tests (7h), report, code
-- [Report Structure](#report-structure) — Report templates: workspace/docs sweep (applied / harvested / proposed / flagged / clean) and the `code` scope summary
-- [Safety & Contention](#safety--contention) — What audit may rewrite (derived files, closed tasks) vs targeted-only edits on live task files; re-read before write
-- [Dry-Run](#dry-run) — What `--dry-run` covers (Steps 1–7h analysis + Step 8 report, no writes) and the `code` scope's preview-only equivalent
+- [Procedure](#procedure) — Steps 1–9: inventory, reconcile (task headers and work lists), compact & reflect, dashboard, catalog, rules, skills, docs/cache/access (7a–7f), tool verification (7g), tests (7h), report, code
+- [End Checklist](#end-checklist) — the `code` scope's source check, walked before the phase ends
+- [Report Structure](#report-structure) — Report templates: workspace/docs sweep (applied / work lists / harvested / proposed / flagged / clean) and the `code` scope summary
+- [Safety & Contention](#safety--contention) — What audit may rewrite (derived files, closed tasks) vs targeted-only edits on live task files, the work list section among them; re-read before write
+- [Dry-Run](#dry-run) — What `--dry-run` covers (Steps 1–7h analysis + Step 8 report, no writes; work list signs reported) and the `code` scope's preview-only equivalent
 - [Relation to Other Phases](#relation-to-other-phases) — Table of how audit reuses status, rule, skill, cache, propagate, research, review, onboard, implement/verify
 
 ## Purpose
@@ -87,7 +88,7 @@ This phase is handled by **Auditor**: [roles/auditor.ai.md](../roles/auditor.ai.
 1. **Reconcile, don't fabricate.** A task's real state is determined by evidence: the status of its linked concept/spec/plan in `docs/`, and the git history for its traceable ID. Change a recorded state only when evidence supports it. When evidence is missing or contradictory, **flag it in the report and leave the file unchanged** — never invent a status to make the dashboard look tidy.
 2. **Non-destructive by default.** History is moved, never deleted; the deletions are Step 7g's `prev/` copy of a tool once the tool is bound and Step 7h test pruning — git restores each deleted test and the commit diff shows it. Overflow logs, completed subtask blocks, and closed task files go to `.dev_flow/session_history/`, not to `/dev/null` — never a task file that still holds an open proportionality row. Indexes are regenerable, so they may be rewritten freely — with one exception: **`cache/_index.yaml` is data, not a derived view** (its `source` metadata exists nowhere else), so it is only ever reconciled entry by entry, never regenerated (see [Resource Cache](../references/cache.md)). Task files and history are not regenerable either — they are only ever appended to or relocated intact. Every other edit, move or deletion of a file needs its [recovery point](../references/recovery-points.md) — Step 7g's `prev/` deletion is in its `dev-flow-state` class; Step 7h's deletions take their point like any other (a committed test has its `vcs` point).
 3. **Source-of-truth order.** Task files win over the dashboard and catalog (those are derived). For task *reality*, `docs/` document status and git win over the task header. For rules/skills, the files on disk win over their `_index.yaml`. For the cache, disk decides *existence* (a missing file orphans its entry) but the index owns *metadata* (`source`/`summary` cannot be rebuilt from disk) — flag mismatches, never drop or regenerate entries wholesale (Step 7d).
-4. **Safe under contention.** Audit may run while other contributors hold open subtasks. It may fully rewrite *derived* indexes and *closed* task files — except `## Proportionality`, whose records it only moves, never rewrites — but it must never rewrite a live contributor's Subtask block or their tagged entries in shared sections — those are reconciled only with targeted edits, and only the header/status fields. Re-read immediately before each write.
+4. **Safe under contention.** Audit may run while other contributors hold open subtasks. It may fully rewrite *derived* indexes and *closed* task files — except `## Proportionality`, whose records it only moves, never rewrites — but it must never rewrite a live contributor's Subtask block or their tagged entries in shared sections — those are reconciled only with targeted edits, and only the header/status fields and, by Step 2's work list signs, the work list section. Re-read immediately before each write.
 5. **Apply the safe, propose the judgement.** Derived/reversible changes (index regen, dashboard trim, archival of done work, header reconciliation backed by git) are applied directly and reported. Judgement calls (merging two rules, deleting a skill, removing a cached resource) are **proposed for confirmation**. Step 7h test pruning is the exception: applied directly. Reflection-harvested lessons follow their own gate instead: written **automatically** through the structural [rule](rule.md)/[skill](skill.md) gate (never an auto-`must`; a contradiction routes to independent review), visible in the commit diff — see Step 3.
 
 ## Start Checklist
@@ -118,10 +119,27 @@ For each task, compare its recorded header `Status` against ground truth:
 
 Then:
 
-- If reality is clearly ahead of the header (committed / closed but header lags) → update the header `Status` by a targeted edit, refresh `Last updated`, and drop a `[your-id]` Coordination Note recording what evidence drove the change. Do **not** touch contributor Subtask blocks.
+- If reality is clearly ahead of the header (committed / closed but header lags) → update the header `Status` by a targeted edit, refresh `Last updated`, and drop a `[your-id]` Coordination Note recording what evidence drove the change. Do **not** touch contributor Subtask blocks — their work list sections excepted (**Work lists** below).
 - If the header says `done` but the task's files are uncommitted and no commit carries its ID → **flag in the report**, change nothing.
 - If reality and header disagree in a way evidence cannot settle → **flag in the report**, change nothing.
 - If a task references a document or traceable ID that no longer exists → flag as an orphan for the report; consider it for archival in Step 3 only if its work is demonstrably finished.
+
+**Work lists.** Then reconcile each [work list](../references/work-list.md#the-section) section of the task file, of any author, with reality. When the audit start checks for other sessions live in the project, the repairs run only after that check found none; open tasks never block them. An audit start with no such check repairs as well.
+
+| # | Sign | Repair |
+|---|------|--------|
+| S1 | a section `open` or `walked` whose phase is not the phase of its block's `**Phase start:**` line and no nested phase explains it | collapse it by what it holds ([Work List → Finish](../references/work-list.md#finish)); its `open` items into the author's current `open` section, else each a todo |
+| S2 | a closure names a file, an ID, a todo or a DEC that does not exist | where the target went is found (a rename, a new ID) → correct the closure; else reopen the item with a note of what is missing |
+| S3 | an open `check` whose result is already visible (the file exists, a commit carries the ID) | close it with the fact seen |
+| S4 | a section `open`, `walked` or `waiting` in a block with Status `done`, or any section in a task with header Status `done` | collapse it; its `open` items each a todo |
+| S5 | a `carried` section whose author started a later phase whose section does not hold the carried items, and no Coordination Note says another author took them | move them into that section, else each a todo |
+| S6 | a `carried` section whose every item is in a later section of the same task | delete the carried section |
+
+- Each repair is a targeted edit of the work list section alone, the task file re-read immediately before the write; the rest of the Subtask block stays untouched ([Safety & Contention](#safety--contention)).
+- One Coordination Note per repair: ``<audit id> — work list `<phase>` of <author>: S<n> → <repair> (<evidence>)``.
+- A repair that needs a decision `audit` cannot make (whether an open item still matters), an item that does not parse ([Work List → Rules and edge cases](../references/work-list.md#rules-and-edge-cases) V9), and every sign under `--dry-run` → the report, no edit.
+- A todo filed here follows the [todo phase](todo.md#step-4-file-the-planning-record)'s record form, the record id and the dashboard trace.
+- The report's Work lists part names, per task, the signs found and the repair or the reason it was not made ([Report Structure](#report-structure)).
 
 ### Step 3 — Compact & reflect on closed tasks
 
@@ -314,6 +332,12 @@ If `preview_only`: **stop** — report the plan, no hand-off. Otherwise, on deve
 
 If consolidation yields no actionable findings, the plan is empty, HandOff is a no-op, and the run stays a safe read-only pass — report it as clean.
 
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **`code` scope: no source change** — `git status` shows no source change after ProducePlan → its output, `—` for a run without the `code` scope ([Step 9](#step-9--code-scope-the-whole-codebase-audit))
+
 ## Report Structure
 
 Use this template:
@@ -337,6 +361,10 @@ Use this template:
    • docs/_framework.md: fixed <n> moved link paths
    • project primer: <path> v<N> written | refreshed v<M> → v<N>
    • tests: deleted <n> trivial agent test cases in <m> files (<file> — <case> — trivial: <sign>)
+
+📋 Work lists (Step 2)
+   • <task> · <author> · work list `<phase>`: S<n> → <repair>  (evidence: <fact>)
+   • <task> · <author> · work list `<phase>`: S<n> — not repaired: <a decision audit cannot make: <what> | unparsable item | dry-run: would <repair>>
 
 🔁 Reflection harvested (auto-applied; ⚑ = sent to independent review)
    • From <closed-task>: rule <Name> (<category>/<severity>)
@@ -422,13 +450,13 @@ For the **`code` scope** (Step 9) the output is the refactoring plan itself, sum
 
 ## Safety & Contention
 
-- Audit may run alongside other contributors. It freely rewrites **derived** files (`active_context.md`, `tasks/_index.md`) and **closed** task files — except `## Proportionality`, whose records it only moves, never rewrites — but on **live** task files it makes only targeted header/status edits and appends Coordination Notes — it never rewrites another contributor's Subtask block or tagged entries.
+- Audit may run alongside other contributors. It freely rewrites **derived** files (`active_context.md`, `tasks/_index.md`) and **closed** task files — except `## Proportionality`, whose records it only moves, never rewrites — but on **live** task files it makes only targeted header/status edits and appends Coordination Notes — it never rewrites another contributor's Subtask block or tagged entries; the one exception is the work list section, which [Step 2](#step-2--reconcile-task-state-with-reality) repairs by a targeted edit of that section alone, only after the audit start's live-session check found none, when it has one.
 - Re-read each file immediately before writing it; if a row/block moved, re-locate by Task ID / Author tag and re-apply (see [status targeted-edit safety](status.md#targeted-edit-safety)).
 - If you suspect another contributor is mid-write on the same task, prefer flagging over rewriting, and coordinate via a Coordination Note.
 
 ## Dry-Run
 
-`--dry-run` performs Steps 1–7h as analysis only and emits the Step 8 report without touching disk — no tool sample runs and no review is spawned in Step 7g. The report distinguishes what *would* be applied from what would be proposed.
+`--dry-run` performs Steps 1–7h as analysis only and emits the Step 8 report without touching disk — no tool sample runs and no review is spawned in Step 7g; Step 2's work list signs go to the report's Work lists part, each with the repair it would make. The report distinguishes what *would* be applied from what would be proposed.
 
 The **`code` scope** is read-only w.r.t. source through the plan regardless of any flag — its `--dry-run` equivalent is **preview-only intent** (e.g. "audit code … preview plan"), which runs ParseIntent + RunAnalysis + Consolidate + ProducePlan and then *stops* without offering the hand-off. (ProducePlan still writes the plan + report to `.dev_flow/audit/` and updates the framework map; those are derived artifacts, not source.)
 

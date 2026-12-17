@@ -10,7 +10,7 @@
 - [Start Checklist](#start-checklist) — One item per command: `status` changes nothing, `checkpoint` before its movements, `resume` never writes the working tree
 - [Read Protocol](#read-protocol) — Re-attention first, then Steps 1–5: read dashboard, read task file, validate freshness, output templates, continuation
 - [Write Protocol](#write-protocol) — Working-memory promotion; updates at phase start / step end / phase end / completion; the upstream look at a new task; project primer and project pointer; targeted-edit safety, append-only
-- [Checkpoint — Fix the Task for a Session Boundary](#checkpoint--fix-the-task-for-a-session-boundary) — On-demand fixation at a session boundary: four movements, readiness set R1–R7, the handoff record, what it must not do
+- [Checkpoint — Fix the Task for a Session Boundary](#checkpoint--fix-the-task-for-a-session-boundary) — On-demand fixation at a session boundary: four movements, readiness set R1–R8, the handoff record, what it must not do
 - [Resume — Re-enter a Task in a Fresh Session](#resume--re-enter-a-task-in-a-fresh-session) — Re-entry in a fresh session: reconcile against the tree, the unambiguous test, the brief, the work offer
 - [Regeneration Procedure](#regeneration-procedure) — How any contributor rebuilds `active_context.md` and `tasks/_index.md` from task headers, incl. Deferred (todos)
 - [Salience Markers](#salience-markers) — `{s:pin|noise|superseded→}` vocabulary, written form, task-scoped expiry, how dev-flow compaction honours salience
@@ -52,7 +52,7 @@ For the periodic whole-directory revision see the [audit phase](audit.md): `stat
 ├── output_styles.md           # Project style profiles — documentation + chat registers (Output Styles); absent → shipped defaults
 ├── profile/                   # user.md (consent required) + environment.md (announced) — developer/machine adaptation facts (Adaptation Profile); gitignored, created lazily
 ├── cache/                     # Durable resources (Figma exports, downloads, baselines) + _index.yaml (Resource Cache)
-├── checklists/                # <phase>.md — the phase checklist files the agent generates from the skill and the indexes, walked at each phase start (Phase Start Checklist); generated, do not edit
+├── checklists/                # <phase>.md — the phase checklist files the agent generates from the skill and the indexes, start items walked at each phase start (Phase Start Checklist), end items before the phase ends (Work List); generated, do not edit
 ├── tools/                     # _index.yaml (router) + realizations + samples/ + cards/ + usage/ + prev/ — project tools (Project Tools): header contract, acceptance samples, card, binding written by audit; run-privileged — the privileged runner (Proportionate Caution), written only with the developer's word
 ├── access/                    # channels.yaml — sanctioned access channels (committed); journal.log — hash-chained call journal (gitignored) (Access Channels)
 ├── proto/                     # <slug>/ — working project prototypes kept for the developer's verdict or promotion (research); git-ignored, never committed
@@ -223,7 +223,7 @@ Every dev-flow command MUST update context using this protocol. The goal is **to
 
 ### When a phase starts on a task
 
-Steps 1–5 carry out item 1 of the [Phase start checklist](../references/phase-start.md) on the context files, step 6 its item 5, step 7 the project primer; its other items run beside them, and its item 8 writes the start line into your Subtask block.
+Steps 1–5 carry out item 1 of the [Phase start checklist](../references/phase-start.md) on the context files, step 6 its item 5, step 7 the project primer; its other items run beside them, and its item 8 writes the start line into your Subtask block and, in the same write, opens your work list section ([Work List → Open](../references/work-list.md#open)).
 
 1. **Identify the task.** Is this a new task or continuation?
    - **New** — generate a Task ID:
@@ -259,11 +259,13 @@ The look runs once per new task; a continuation or a [resume](#resume--re-enter-
 
 ### After completing a step
 
-1. **In your own Subtask block:** check off the completed item in Progress, set the `Next` item, append a one-line entry to your block's Activity list. `Next` form: `- [ ] **Next:** <step> — <phase file, relative to the skill root> § <section heading>`; a step that belongs to no phase (waiting for the developer) → `- [ ] **Next:** <what is awaited>`. An `in-progress` Subtask block has exactly one `Next` item; a `done` task has none.
+1. **In your own Subtask block:** check off the completed item in Progress, set the `Next` item, append a one-line entry to your block's Activity list, and add the work list items that arose in the step ([Work List → Add](../references/work-list.md#add)). `Next` form: `- [ ] **Next:** <step> — <phase file, relative to the skill root> § <section heading>`; a step that belongs to no phase (waiting for the developer) → `- [ ] **Next:** <what is awaited>`. An `in-progress` Subtask block has exactly one `Next` item; a `done` task has none.
 2. **In the task header:** targeted edit of `Last updated`.
 3. **Do not touch** the dashboard or catalog yet — step-level updates only live in the task file.
 
 ### After completing a phase
+
+The [phase end walk](../references/work-list.md#walk) runs first; these writes are its E6, made in one write round with the collapse line that replaces your work list section ([Work List → Finish](../references/work-list.md#finish)).
 
 1. **In your own Subtask block:** update Status (`review-pending` / `done`), set final Activity entry.
 2. **In the task header:** targeted edit of `Status` (use the most active subtask's status, or "in-progress" if any subtask is still running; never `done` — [On task completion](#on-task-completion) writes it).
@@ -278,7 +280,7 @@ The task's last commit is the one after which no step of the task remains: every
 
 1. **Moment.** The developer's yes at the sign-off of the task's last commit (or `Autonomy: full`), before `git commit`. A declined sign-off writes nothing. A route with no commit (`research`, `ask`, `adopt`, a project without git) → when the work is done.
 2. **Write the closure:**
-   - **task file** — your Subtask block: `Status: done`, Progress checked off, no `Next` item; task-level `Status: done`; header `Last updated`; the final Shared Activity Log entry;
+   - **task file** — your Subtask block: `Status: done`, Progress checked off, the last phase's work list collapsed with no `carry` ([Work List → Finish](../references/work-list.md#finish)), no `Next` item; task-level `Status: done`; header `Last updated`; the final Shared Activity Log entry;
    - **dashboard** — targeted edit: move the task's row from "Active Tasks" to "Recently Completed". If that list now exceeds 5 entries, move the oldest into `session_history/session_YYYY-MM-DD.md` and remove the row from the dashboard;
    - **catalog** — the same move, from Active to Recently Completed;
    - **outcome entry** — when the task's `## Intent` carries an Outcome check line; refresh the dashboard's outcome-checks line ([Outcome check](../references/task-intent.md#outcome-check)).
@@ -388,7 +390,7 @@ Run them in order — each one assumes the previous has landed.
 
 ### Readiness set
 
-The task file must answer *what / where / why / next* on its own. Walk these seven elements; a repair that needs a decision you cannot make becomes a Blocking Issue instead of a guess.
+The task file must answer *what / where / why / next* on its own. Walk these eight elements; a repair that needs a decision you cannot make becomes a Blocking Issue instead of a guess.
 
 | # | Element | Where | Satisfied when | Repair |
 |---|---------|-------|----------------|--------|
@@ -399,6 +401,7 @@ The task file must answer *what / where / why / next* on its own. Walk these sev
 | R5 | Decisions | task file or the affected document | No material fork unrecorded; `proposed` / `open` records name their state and trigger ([Interview Mode](../references/interview-mode.md)) | Record the fork; never resolve it by your own hand |
 | R6 | Pointer set | `## Relevant Context` | Every document and file the next session must open is listed | Append rows tagged with your agent-id |
 | R7 | Tree disposition | your Subtask `Activity` or a Coordination Note | Uncommitted work described, or the tree stated clean | One line naming branch and dirty/clean |
+| R8 | Work list | your Subtask block | Your `open` or `walked` section names the phase of your `**Phase start:**` line — or, between phases, your last phase's collapse line is written, with its `carried` section when an item was routed `carry`; every item that arose in the session is written ([Work List](../references/work-list.md)) | Write the missing items; a section of a phase that ended without a walk → walk and finish it with no stop and no Status write of its E6 — a checkpoint marks no work done —, each `check` still open turned into `open` with ` · was check: phase ended without a walk` ([Work List → Walk](../references/work-list.md#walk)) |
 
 ### The handoff record
 
@@ -456,7 +459,7 @@ It composes what this file already defines — the [read protocol](#read-protoco
 
 ### The three movements
 
-1. **Re-attend, then read.** Re-read the [session working memory](../references/cache.md#session-working-memory-l1) area first — it survives a compaction — then the dashboard's `## Resume` section, the dashboard tables, and the relevant task files through the [read protocol](#read-protocol), **Steps 1–3 only** — Step 4's summary block and Step 5's continuation question belong to `status`, and resume runs its own decision below instead. In a task file read the Current Work Item and the `Next` item, then the section `Next` names.
+1. **Re-attend, then read.** Re-read the [session working memory](../references/cache.md#session-working-memory-l1) area first — it survives a compaction — then the dashboard's `## Resume` section, the dashboard tables, and the relevant task files through the [read protocol](#read-protocol), **Steps 1–3 only** — Step 4's summary block and Step 5's continuation question belong to `status`, and resume runs its own decision below instead. In a task file read the Current Work Item and the `Next` item with your work list section — `Next` says what to do next, the list what the phase still owes ([Work List](../references/work-list.md)) — then the section `Next` names.
 2. **Reconcile against reality.** Compare the recorded state with the working tree: branch, uncommitted changes, and whether the artifacts the task claims to have produced exist. The record is a **claim**; the tree is the **evidence**. Emit one verdict — `matches` · `diverged (<what>)` · `unverifiable (<why>)` — and never silently trust a claim the tree contradicts.
 3. **Decide and act.** Take exactly one branch:
 
@@ -493,11 +496,14 @@ Bounded by construction: the readiness set read back, plus the verdict. Never th
 📌  Work item   auth.sp.md — spec — SP_AUTH
 🎯  Intent      let users skip 2FA enrolment on first login
 ▶️  Next        extract PasswordValidator from the login handler
+📋  Work list   implement · open · check 1 · open 0
 ⚠️  Blockers    (rendered only when live — a task with one is never auto-continued)
 🔗  Pointers    docs/auth.sp.md · docs/auth.plan.md · src/auth/login.ts
 🌳  Tree        matches the record — branch feat/auth, 3 files modified
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
+
+The `Work list` line: `<phase> · <state> · check <open checks> · open <open items>`, `—` when you have none ([Work List](../references/work-list.md)).
 
 Continuation itself follows the [write protocol](#when-a-phase-starts-on-a-task): resume your own Subtask block if you have one, otherwise join the task as a new contributor with a fresh block and a Coordination Note.
 

@@ -53,6 +53,11 @@ A subtask is a thread of work claimed by one contributor. To join this task, add
 - [ ] **Next:** {what to do next — specific and actionable} — {phase file, e.g. phases/implement.md} § {section heading}
 - [ ] Remaining step
 
+**Work list:** `{phase}` · open · end items: `.dev_flow/checklists/{phase}.md` § End items
+<!-- What arose in the phase, one line per item: - [ ] `{check | report | open}` — {what} — {source}; closed: - [x] `{kind}` — {what} — {source} → {closure}.
+     Opened at the phase start, added to in the step where an item arises, walked before the phase ends,
+     then collapsed into one Progress line. See `references/work-list.md` (dev-flow skill). -->
+
 **Activity:**
 <!-- Content filter (see `references/docs-scaling.md`, dev-flow skill): only incidents (Delay watch signals included), ambiguous decisions,
      and structural events. A success report or interim status is not written (TRIVIAL_ENTRY) —

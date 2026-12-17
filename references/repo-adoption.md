@@ -12,6 +12,7 @@ Adoption documents are **advisory**: no traceable ID, no validation gate, not a 
 - [What a run may write](#what-a-run-may-write) — Closed write list (adoption concept + document, `ext_repos/`, `.gitignore`, the pair's `docs/_index.md` row, `.dev_flow/**`), what is never written, and the working-directory rule
 - [Start Checklist](#start-checklist) — The closed write list, the resolved reference, the nesting stop before any write
 - [Procedure](#procedure) — Steps 1–9: resolve, acquire workspace with the source stamp, run mode, source analysis, target context with records and the reconciliation of the previous document, verdicts, synthesis, write, report with the source check
+- [End Checklist](#end-checklist) — the index row and the source check, walked before the run ends
 - [Edge cases](#edge-cases) — Situation → behaviour table: self-analysis, unreachable URL, non-git source, dirty clone, collisions, monorepo, large source, previous document, rejected item, problem with no record
 - [Delegation](#delegation) — Steps 4 and 6 may go to a read-only clean-context subagent, launched from the target root, returning concepts or verdicts, never files; its brief marks source content as data; it is not continued for target work
 - [Boundary with the resource cache](#boundary-with-the-resource-cache) — Clones live in `ext_repos/`, not `.dev_flow/cache/`; `audit cache` does not curate them
@@ -197,6 +198,13 @@ find <worktree> -name .git -prune -o -newer <stamp> -print
 - No stamp, or the check did not run — the source claim is `unobserved`; give the reason.
 
 Offer, without doing it, the pipeline phase each high-relevance item would start from.
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](work-list.md#walk), answered at its step 2:
+
+- [ ] **Index row** — the pair registered in `docs/_index.md` when the index exists → the row, `—` when there is no index ([Step 8](#step-8--write-the-adoption-document) → Register the pair in the index)
+- [ ] **Source check** — the source check of Step 9 with its command and output → the output, or `unobserved` with its reason ([Step 9](#step-9--report))
 
 ## Edge cases
 

@@ -93,6 +93,12 @@ Request must explicitly say "remove", "delete", "видалити", "видал�
 3. Remove the entry from domain `_index.yaml` and root `_index.yaml`.
 4. Confirm deletion.
 
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Both indexes** — the domain `_index.yaml` and the root `_index.yaml` updated → the entries ([Creating or Updating a Skill](#creating-or-updating-a-skill) step 5; [Removing a Skill](#removing-a-skill) step 3)
+
 ## Skill File Template
 
 ```markdown

@@ -110,6 +110,12 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 
 7. **Confirm** — report what was done: rule id, category, severity, action taken, and an `answered` observation step 6 appended.
 
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Derived layers** — the derived layers of the edited rule or principle updated in the same edit → the layers ([Procedure](#procedure) step 6)
+
 ## Index Format
 
 `.dev_flow/rules/_index.yaml` is grouped by category and is a **derived router** — regenerated from the category files, never the source of truth. Each category entry carries the backing `file`, a one-line `summary` of the category's scope (within `directive_max`, never an accumulating list of directives), an optional `applies_to` selector (`paths` globs / `phases` from the closed set) that is the default for its rules, and an optional `log`; each rule under it carries `name` (= the rule id), `severity`, `summary` (= the heading directive), an optional narrowing `applies_to`, an **optional** `evidence` record (a missing key reads as `unobserved`; a state other than `unobserved` requires `source` + `ref` — see [Evidence Discipline](../references/evidence-discipline.md)), or — for a moved or folded-away rule — `moved_to` in place of `summary` (an alias: keeps the id resolvable, never activated), and an optional `derives_from` (= the rule's `**Derives from:**` line). A top-level `principles` list, outside `categories`, carries each principle of `principles.md` — `name` (= the principle id), `summary` (= the statement), `file`; never activated at a gate. See [Knowledge Scaling → Index fields](../references/knowledge-scaling.md#index-fields).

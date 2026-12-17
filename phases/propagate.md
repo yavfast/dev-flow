@@ -105,6 +105,13 @@ Every edit to a concept, specification, or plan must update:
 4. The `Progress` checkboxes (plans)
 5. Cross-reference fields (`Depends on`, `Used by` — same names in every document type) if dependencies changed
 
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Docs sync line** — the `Docs sync:` line in the phase report → the line ([Docs Sync at Task End](#docs-sync-at-task-end) → Record)
+- [ ] **Metadata** — each edited concept, specification or plan has its mandatory metadata updated → the documents ([Mandatory Metadata Updates](#mandatory-metadata-updates))
+
 ## Change-Type Propagation Matrix
 
 | Change type | Concept | Spec | Plan | Code | Test |

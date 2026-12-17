@@ -14,6 +14,7 @@
 - [Verification Workflow](#verification-workflow) — level-by-level procedure, fix cycle with `confirm`-scoped re-runs, upstream escalation, manual checklist
 - [Reflection — harvest verification lessons](#reflection--harvest-verification-lessons) — Transition Checkpoint: auto-apply rules/skills/tools from failure modes, gotchas and hand-rolled checks, never a `must`
 - [Verification Result Reporting](#verification-result-reporting) — report table (levels, counts, unobserved, intent verdict, fix cycles); evidence discipline
+- [End Checklist](#end-checklist) — the verification report and the plan status after `implement`, walked before the phase ends
 - [Gate Check (Verify -> Commit)](#gate-check-verify---commit) — checklist before commit, incl. reflection run and explicit commit sign-off
 - [Anti-Patterns](#anti-patterns) — skipping verification, partial fix cycles, coding around a disproved spec, unasked new scenarios, a heavy scenario without the developer's go
 
@@ -239,6 +240,13 @@ After running verification, report:
 | Runs | The run records reused in place of a run; the checks the fast variant turned off and where they ran; the full or release build — run, CI, or `unobserved`; the local switches turned on; each heavy run — run on the go, run by the developer, skipped (`unobserved`), or not started under `Autonomy: full` (`unobserved`, with its steps for the developer) ([Run Economy](../references/run-economy.md)) |
 
 No claim outruns its evidence — "verified" / "clean" only for what actually ran; everything else is `unobserved` with a named reason. See [Evidence Discipline](../references/evidence-discipline.md).
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Verification report** — the report of Verification Result Reporting → the report given, each claim within its evidence ([Verification Result Reporting](#verification-result-reporting))
+- [ ] **Plan status** — after `implement`: the plan phase `[DONE]` and its Progress checkboxes → the plan lines updated, `—` on another route ([implement → Implementation Workflow](implement.md#implementation-workflow) steps 12–13)
 
 ## Gate Check (Verify -> Commit)
 

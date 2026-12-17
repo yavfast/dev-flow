@@ -8,6 +8,7 @@
 - [Start Checklist](#start-checklist) — the design sign-off, the plan phase and its `Verify:`, the intent, the reach before the first edit
 - [Gate Check (Plan -> Code)](#gate-check-plan---code) — the gate criteria, the design sign-off, knowledge checks
 - [Implementation Workflow](#implementation-workflow) — the steps of one plan phase, from the plan's `Verify:` field to the commit sign-off
+- [End Checklist](#end-checklist) — the fast-variant checks and the docs sync, walked before the phase ends
 - [Delegation for Focus](#delegation-for-focus) — which steps go to a subagent and with which brief
 - [Reflection — harvest rules, skills, and tools](#reflection--harvest-rules-skills-and-tools) — the reflection checkpoint and its filters
 - [When the Spec Pushes Back](#when-the-spec-pushes-back) — upstream escalation instead of bending the code
@@ -108,6 +109,12 @@ Before writing code, verify:
 13. Update the plan Progress checkboxes.
 14. Reflection checkpoint — harvest rules/skills/tools, auto-applied through the structural gate; see [Reflection](#reflection--harvest-rules-skills-and-tools) below.
 15. Commit sign-off — changed files by repository of the task, the `Docs sync:` line when the project repository ignores `docs/`, review verdict with open advisories, intent verdict (+ pending outcome check), the proportionality block, the `access` needs and `improvement` proposals the harvest made, the open records the first external exposure lists when the `Stage` row became `production` after the design sign-off, unpushed commits by repository; "Ready to commit?"; at the commit that completes the work, offer the push as its own question ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6); wait ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)). On the yes at the task's last commit: [close the task](status.md#on-task-completion) before `git commit`. The commit message carries one `Keep-Test` trailer per new permanent test ([Test Economy](../references/test-economy.md#keep-reasons)).
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Fast variant and docs sync** — after the last code edit, the checks the fast variant turned off, run once on the touched modules; then the docs sync → the checks with their result, the `Docs sync:` line ([Implementation Workflow](#implementation-workflow) step 7)
 
 ## Delegation for Focus
 

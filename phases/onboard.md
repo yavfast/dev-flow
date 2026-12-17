@@ -7,6 +7,7 @@
 - [Working Directory](#working-directory) — layout of `.dev_flow/onboard/` checkpoint files
 - [Start Checklist](#start-checklist) — the once-only condition, the `--resume` state, the `--scope`
 - [Procedure Steps](#procedure-steps) — Steps 1–9: workspace, structure, layers, module analysis, rules/skills/glossary, docs, index, validation, cleanup
+- [End Checklist](#end-checklist) — the checks and the report of Step 8, walked before the phase ends
 - [Session Continuity](#session-continuity) — state/queue tracking and `--resume` behavior across sessions
 - [Parallelization Strategy](#parallelization-strategy) — what can run in parallel and the recommended subagent allocation
 - [state.yaml Format](#stateyaml-format) — schema of the progress file
@@ -221,6 +222,12 @@ For each analyzed module, starting from Layer 0:
 After the user reviews and approves the generated documentation:
 1. The `.dev_flow/onboard/` directory can be deleted or archived, except `dependency_graph.md` and `layers.md`: they stay as the dependency record the map's layers come from, read by the [docs sync](propagate.md#framework-map) when it creates or updates `docs/_framework.md`.
 2. Generated docs in `docs/` are now part of the dev-flow pipeline.
+
+## End Checklist
+
+Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
+
+- [ ] **Validation and report** — the checks of Step 8 and the report in `.dev_flow/onboard/report.md`; `state.yaml` at `status: completed` → each check's result, the report ([Step 8](#step-8-validation-and-report))
 
 ## Session Continuity
 
