@@ -128,10 +128,10 @@ Then:
 
 | # | Sign | Repair |
 |---|------|--------|
-| S1 | a section `open` or `walked` whose phase is not the phase of its block's `**Phase start:**` line and no nested phase explains it | collapse it by what it holds ([Work List → Finish](../references/work-list.md#finish)); its `open` items into the author's current `open` section, else each a todo |
+| S1 | a section `open` or `walked` whose phase is not the phase of its block's `**Phase start:**` line and no nested phase explains it | collapse it by what it holds ([Work List → Finish](../references/work-list.md#finish)); its `open` items with no closure into the author's current `open` section, else each a todo |
 | S2 | a closure names a file, an ID, a todo or a DEC that does not exist | where the target went is found (a rename, a new ID) → correct the closure; else reopen the item with a note of what is missing |
 | S3 | an open `check` whose result is already visible (the file exists, a commit carries the ID) | close it with the fact seen |
-| S4 | a section `open`, `walked` or `waiting` in a block with Status `done`, or any section in a task with header Status `done` | collapse it; its `open` items each a todo |
+| S4 | a section `open`, `walked` or `waiting` in a block with Status `done`, or any section in a task with header Status `done` | collapse it; its `open` items with no closure each a todo |
 | S5 | a `carried` section whose author started a later phase whose section does not hold the carried items, and no Coordination Note says another author took them | move them into that section, else each a todo |
 | S6 | a `carried` section whose every item is in a later section of the same task | delete the carried section |
 

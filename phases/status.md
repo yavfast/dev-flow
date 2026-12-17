@@ -259,7 +259,7 @@ The look runs once per new task; a continuation or a [resume](#resume--re-enter-
 
 ### After completing a step
 
-1. **In your own Subtask block:** check off the completed item in Progress, set the `Next` item, append a one-line entry to your block's Activity list, and add the work list items that arose in the step ([Work List → Add](../references/work-list.md#add)). `Next` form: `- [ ] **Next:** <step> — <phase file, relative to the skill root> § <section heading>`; a step that belongs to no phase (waiting for the developer) → `- [ ] **Next:** <what is awaited>`. An `in-progress` Subtask block has exactly one `Next` item; a `done` task has none.
+1. **In your own Subtask block:** check off the completed item in Progress, set the `Next` item, append a one-line entry to your block's Activity list, and add the work list items that arose in the step and close the `open` items it answered ([Work List → Add](../references/work-list.md#add)). `Next` form: `- [ ] **Next:** <step> — <phase file, relative to the skill root> § <section heading>`; a step that belongs to no phase (waiting for the developer) → `- [ ] **Next:** <what is awaited>`. An `in-progress` Subtask block has exactly one `Next` item; a `done` task has none.
 2. **In the task header:** targeted edit of `Last updated`.
 3. **Do not touch** the dashboard or catalog yet — step-level updates only live in the task file.
 
@@ -401,7 +401,7 @@ The task file must answer *what / where / why / next* on its own. Walk these eig
 | R5 | Decisions | task file or the affected document | No material fork unrecorded; `proposed` / `open` records name their state and trigger ([Interview Mode](../references/interview-mode.md)) | Record the fork; never resolve it by your own hand |
 | R6 | Pointer set | `## Relevant Context` | Every document and file the next session must open is listed | Append rows tagged with your agent-id |
 | R7 | Tree disposition | your Subtask `Activity` or a Coordination Note | Uncommitted work described, or the tree stated clean | One line naming branch and dirty/clean |
-| R8 | Work list | your Subtask block | Your `open` or `walked` section names the phase of your `**Phase start:**` line — or, between phases, your last phase's collapse line is written, with its `carried` section when an item was routed `carry`; every item that arose in the session is written ([Work List](../references/work-list.md)) | Write the missing items; a section of a phase that ended without a walk → walk and finish it with no stop and no Status write of its E6 — a checkpoint marks no work done —, each `check` still open turned into `open` with ` · was check: phase ended without a walk` ([Work List → Walk](../references/work-list.md#walk)) |
+| R8 | Work list | your Subtask block | Your `open` or `walked` section names the phase of your `**Phase start:**` line — or, between phases, your last phase's collapse line is written, with its `carried` section when an item was routed `carry`; every item that arose in the session is written, each answer that came closing its `open` item ([Work List](../references/work-list.md)) | Write the missing items and closures; a section of a phase that ended without a walk → walk and finish it with no stop and no Status write of its E6 — a checkpoint marks no work done —, each `check` still open turned into `open` with ` · was check: phase ended without a walk` ([Work List → Walk](../references/work-list.md#walk)) |
 
 ### The handoff record
 
@@ -503,7 +503,7 @@ Bounded by construction: the readiness set read back, plus the verdict. Never th
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
-The `Work list` line: `<phase> · <state> · check <open checks> · open <open items>`, `—` when you have none ([Work List](../references/work-list.md)).
+The `Work list` line: `<phase> · <state> · check <open checks> · open <open items with no closure>`, `—` when you have none ([Work List](../references/work-list.md)).
 
 Continuation itself follows the [write protocol](#when-a-phase-starts-on-a-task): resume your own Subtask block if you have one, otherwise join the task as a new contributor with a fresh block and a Coordination Note.
 

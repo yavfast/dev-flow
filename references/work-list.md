@@ -8,7 +8,7 @@ Bound to three moments of a phase: its start opens the list, a step adds what ar
 - [The section](#the-section) — its header, states and place in the Subtask block
 - [Items and closures](#items-and-closures) — the three kinds, when each is written, what closes it
 - [Open](#open) — at the phase start, with the start record
-- [Add](#add) — in the step where something arose; a delegate's report
+- [Add](#add) — in the step where something arose or an `open` item got its answer; a delegate's report
 - [Walk](#walk) — before the phase ends: the end items, the list among them, up to the stop
 - [Finish](#finish) — after the stop's yes: the collapse line and the carried items
 - [Reopen, keys and a nested phase](#reopen-keys-and-a-nested-phase) — a change request at the stop, the keys of `fix`, a phase inside another
@@ -19,7 +19,7 @@ Bound to three moments of a phase: its start opens the list, a step adds what ar
 
 ## Purpose
 
-The work list holds what arose in a phase that the phase still owes or must name: a check deferred, an event the report must name, a question that will not close here. The start opens it, each step adds to it, and before the phase ends the agent walks the End items of the phase checklist file, the list among them: a self-check, the source of the phase report and of the stop that follows, and the handoff to the next phase. `checkpoint` and `resume` read it ([Readiness set](../phases/status.md#readiness-set) R8, [The resume brief](../phases/status.md#the-resume-brief)); `audit` repairs it ([Step 2](../phases/audit.md#step-2--reconcile-task-state-with-reality)). It is written in the write of the step it belongs to and adds no write round ([Round-Trip Economy](round-trip-economy.md)).
+The work list holds what arose in a phase that the phase still owes or must name: a check deferred, an event the report must name, a question still open. The start opens it, each step adds to it, and before the phase ends the agent walks the End items of the phase checklist file, the list among them: a self-check, the source of the phase report and of the stop that follows, and the handoff to the next phase. `checkpoint` and `resume` read it ([Readiness set](../phases/status.md#readiness-set) R8, [The resume brief](../phases/status.md#the-resume-brief)); `audit` repairs it ([Step 2](../phases/audit.md#step-2--reconcile-task-state-with-reality)). It is written in the write of the step it belongs to and adds no write round ([Round-Trip Economy](round-trip-economy.md)).
 
 Who keeps a list: V1 in [Rules and edge cases](#rules-and-edge-cases).
 
@@ -54,10 +54,11 @@ An item is one line of at most two sentences: no output, log, diff or excerpt, n
 |------|--------------|-----------|
 | `check` | the agent defers a check it owes in this phase and does not close it in the same step: a re-read after an edit, a tool run after a change, a delegate's claim checked against its owner | the result seen — what was run or read and what it showed (`owner-copies: 0 lines`); `—: <reason>` when the phase removed the check's object. An open `check` holds the phase at the walk |
 | `report` | an event the phase report or a stop must name: an agent decision (`resolved (agent)`), an auto-write into `.dev_flow/`, a skipped step with its reason, an `unobserved` record ([Evidence state](evidence-discipline.md#evidence-state)), a `workaround` ([Delay watch](delivery-focus.md#delay-watch)) — always written, closed or not | the place it was named: `named: <place>[ + <place>]`, a place one of `phase report` · `message <HH:MM>` · `design sign-off` · `commit sign-off` · `commit message` |
-| `open` | a question or a deferral that will not close in this phase, and a delegate's Open item not answered in the step that read the report | its route: `todo <TD id>` · `DEC <document> <DEC id>` · `Blocking Issue` · `carry` |
+| `open` | a question or a deferral that does not close in the step where it arose, and a delegate's Open item not answered in the step that read the report | its answer, when it comes in this phase: `answered: <the answer> (<who>)`; else a route: `todo <TD id>` · `DEC <document> <DEC id>` · `Blocking Issue` · `carry` |
 
 - `<source>` — `<phase file> § <section>` of the step where it arose · `delegate <role> report` · `carried from <phase>`.
 - An `open` item a `check` turned into carries ` · was check: <reason>` after its source.
+- `answered` closes an `open` item whose question got its answer in this phase — the developer's reply, a fact found, a delegate's answer read; an answer that settles a design fork is a DEC and closes by the route `DEC`. `<who>` — `the developer`, `delegate <role>`, or the source the fact was read in. Example: `answered: the commits stay (the developer)`.
 - A route names a record that exists when the closure is written — the todo filed, the DEC recorded, the Blocking Issue written — in the same write round as the closure.
 - `carry` is no route on the task's last phase: the phase whose walk is followed by the task's last commit, or the end of the work on a route with no commit (V6).
 
@@ -80,9 +81,10 @@ At the phase start, in the same write as the start record ([Phase Start](phase-s
 In the step where something arose, in the same write as the step's other records ([After completing a step](../phases/status.md#after-completing-a-step)) — never a write round of its own:
 
 1. Take the kind by the table of [Items and closures](#items-and-closures). A `check` or an `open` that closes in this step → nothing is written.
-2. No `open` section — the phase started before the list shipped → [Open](#open) first.
-3. Append `- [ ] `<kind>` — <what> — <source>`; a `report` the step already named is written closed, `→ named: <place>`.
-4. Show the item on the session plan panel.
+2. An `open` item of the author's `open` or `waiting` section whose answer comes in this step → closed in the same write, `→ answered: <the answer> (<who>)`.
+3. No `open` section — the phase started before the list shipped → [Open](#open) first.
+4. Append `- [ ] `<kind>` — <what> — <source>`; a `report` the step already named is written closed, `→ named: <place>`.
+5. Show the item on the session plan panel.
 
 **A delegate's report**, when the initiator reads it: each Open item not answered in that step → an `open` item, source `delegate <role> report`; each claim the initiator must check against its owner → a `check`; each `Friction:` item stays an Activity line ([A delegate's run](delivery-focus.md#a-delegates-run)), and a `workaround` item is also a `report` item. The initiator never writes the delegate's list, nor the delegate the initiator's (V2).
 
@@ -94,7 +96,7 @@ Before the phase ends — before its report, before the stop that follows it, be
 2. **E1 — own exit checks**, the phase file's End Checklist; for `fix`, the subsection of the current key.
 3. **E2 — the list's items**, in order:
    - `check` → closed by the result seen. One that stays open is `CHECK_OPEN`: run it now; if it cannot run in this phase, turn it into `open` with ` · was check: <reason>` and a route — the report names it.
-   - `open` → closed by its route, the route's record written in this round. One with no route is `ROUTE_MISSING`: give it one, `carry` only when the phase is not the task's last.
+   - `open` → closed by its answer, or by its route with the route's record written in this round. One with neither an answer nor a route is `ROUTE_MISSING`: give it one, `carry` only when the phase is not the task's last.
    - `report` → closed at step 6.
 4. **E3 — Transition Checkpoint** over the closing segment ([Experience Capture](experience-capture.md#transition-checkpoint--the-primary-cadence)); its step 1 reads the walked list as the segment's index; each auto-write it makes is a `report` item.
 5. **E4 — outgoing gate**: each criterion of the gate that leaves the phase, as a self-check. A criterion the stop that follows meets → `—: the stop that follows`; a conditional gate whose next phase the route skips → `—: <the phase skipped, with its reason>`. The formal check stays at the next phase's start ([Phase Start](phase-start.md#the-checklist) item 3).
@@ -102,7 +104,7 @@ Before the phase ends — before its report, before the stop that follows it, be
 
 Then: no stop → [Finish](#finish) at once. A stop → the section becomes `walked`, the stop is presented from the walked list, and the agent waits.
 
-A phase that ends early — a route change, the developer stops it — walks with what it has: each `open` item gets a route, each open `check` is `CHECK_OPEN`. No section at the phase end → the end items alone, and the report block says `work list: absent`.
+A phase that ends early — a route change, the developer stops it — walks with what it has: each `open` item with no answer gets a route, each open `check` is `CHECK_OPEN`. No section at the phase end → the end items alone, and the report block says `work list: absent`.
 
 ## Finish
 
@@ -112,10 +114,10 @@ After the stop's yes, or right after the walk when no stop follows — in one wr
 2. **E7** — the collapse line in place of the section: one checked line of Progress, after the last checked item and before the `**Next:**` item.
 
    ```
-   - [x] Work list `<phase>` walked — end items <n> (— <m>) · check <c> · report <r> · open <o>[: <what> → <route>; …]
+   - [x] Work list `<phase>` walked — end items <n> (— <m>) · check <c> · report <r> · open <o>[: <what> → <closure>; …]
    ```
 
-   `<n>` — the end items walked (E1–E7 that applied; for `fix`, with the key subsections walked in the phase); `<m>` — of them answered `—`; `<c>`, `<r>`, `<o>` — the section's `check`, `report` and `open` items; `<what> → <route>` — each `open` item, its `what` cut to 60 characters, with its route. The line names no closure fact of a `check` or a `report`: those are in the phase report and, at a commit, in its message.
+   `<n>` — the end items walked (E1–E7 that applied; for `fix`, with the key subsections walked in the phase); `<m>` — of them answered `—`; `<c>`, `<r>`, `<o>` — the section's `check`, `report` and `open` items; `<what> → <closure>` — each `open` item, its `what` cut to 60 characters, with its answer or its route. The line names no closure fact of a `check` or a `report`: those are in the phase report and, at a commit, in its message.
 3. The `open` items routed `carry` → `**Work list:** carried from `<phase>`` with those items, in the same block.
 4. Close the phase's stage on the session plan panel.
 
@@ -135,7 +137,7 @@ The walk adds a block to the phase report, in the chat register:
 
 ```
 Work list `<phase>`: end items <n> — `—` <m>: <title> (<reason>); … · check <c> · report <r> · open <o>
-Open: <what> → <route>; …
+Open: <what> → <closure>; …
 ```
 
 - Each `report` item is named in the phase report — in its own place (an agent decision among the decisions, an auto-write among the writes) or in the block's line `Named: <what>; …`.
@@ -158,7 +160,7 @@ The list is the source: nothing is read back from the panel, a panel entry with 
 
 The End items section of a phase checklist file takes these items word for word, in the order E1–E7 with E1 and E4 from their sources ([The phase checklist file](phase-start.md#the-phase-checklist-file)):
 
-- [ ] **E2 · Work list items** — walk the work list section's items in order: a `check` closed by the result seen, else `CHECK_OPEN`; an `open` closed by its route with the route's record, else `ROUTE_MISSING`; a `report` left to E5 → `check <c> · report <r> · open <o>`, or `work list: absent` — `references/work-list.md` § Walk, step 3
+- [ ] **E2 · Work list items** — walk the work list section's items in order: a `check` closed by the result seen, else `CHECK_OPEN`; an `open` closed by its answer, or by its route with the route's record, else `ROUTE_MISSING`; a `report` left to E5 → `check <c> · report <r> · open <o>`, or `work list: absent` — `references/work-list.md` § Walk, step 3
 - [ ] **E3 · Transition Checkpoint** — run it over the closing segment, its step 1 reading the walked list; each auto-write it makes is a `report` item → the lessons and writes it made, `—` when none — `references/experience-capture.md` § Transition Checkpoint
 - [ ] **E5 · Report** — the phase report with the report block; each `report` item closed by the place it is named → the report given, every `report` item `named:` — `references/work-list.md` § Report
 - [ ] **E6 · After completing a phase** — the writes of that section, in Finish's write round → each write named, `—` with its reason for one that does not apply — `phases/status.md` § After completing a phase
@@ -171,7 +173,7 @@ The End items section of a phase checklist file takes these items word for word,
 - **V3 — Item form.** One line, the kind in backticks, `what` and `source` separated by ` — `, an optional ` · was check: <reason>` after the source, a closure after ` → `.
 - **V4 — When written.** `check` and `open` only when not closed in the step where they arose; `report` always.
 - **V5 — Closure.** By the kind ([Items and closures](#items-and-closures)); a bare "done", "ok" or "checked" is no closure.
-- **V6 — Last phase.** No `carry` on the task's last phase; its `open` items go to a todo, a DEC or a Blocking Issue.
+- **V6 — Last phase.** No `carry` on the task's last phase; its `open` items with no answer go to a todo, a DEC or a Blocking Issue.
 - **V7 — Counts.** As [The section](#the-section) states them.
 - **V8 — Panel is a view.** Nothing is read back from the panel; the list never waits for it.
 - **V9 — Parse rule**, one for every reader — the author, `checkpoint`, `resume`, `audit`. A section starts at a line that starts with `**Work list:**` and runs to the next line that starts with `**` or to the end of the block. An item line matches `- [ ] ` or `- [x] `, then a kind in backticks, then ` — <what> — <source>`, then optionally ` · was check: <reason>`, then optionally ` → <closure>`. A line inside the section that does not match is unparsable: its author rewrites it at the next write; `audit` reports it and changes nothing.
