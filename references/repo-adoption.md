@@ -2,17 +2,17 @@
 
 The service command that brings external prior art into the pipeline with a named source, a pinned commit, and a relevance verdict. It analyzes an external repository at **concept altitude** and automatically produces an adoption document for the current project.
 
-Adoption documents are **advisory**: no traceable ID, no validation gate, not a backlog. `adopt` writes only its two documents, the clone in `ext_repos/`, one `.gitignore` line, its `_index.md` row, and task context. They are input to whoever authors the concept — never authorization for a change. A concept grown from one cites it as its origin; nothing depends on it in the other direction.
+Adoption documents are **advisory**: no traceable ID, no validation gate, not a backlog. `adopt` writes only its two documents, the clone in `ext_repos/`, one `.gitignore` line, its `_index.md` row, and task context; outside the project it writes one file of its own, the source stamp ([What a run may write](#what-a-run-may-write)). They are input to whoever authors the concept — never authorization for a change. A concept grown from one cites it as its origin; nothing depends on it in the other direction.
 
 `adopt` is a service command, not a pipeline stage. It receives nothing from a gate and hands nothing to one.
 
 ## Contents
 
 - [Command](#command) — `/dev-flow adopt <repo>` with `--subpath` and `--readopt`, recognized aliases, freeform routing via do
-- [What a run may write](#what-a-run-may-write) — Closed write list (adoption concept + document, `ext_repos/`, `.gitignore`, the pair's `docs/_index.md` row, `.dev_flow/**`), what is never written, and the working-directory rule
+- [What a run may write](#what-a-run-may-write) — Closed write list (adoption concept + document, `ext_repos/`, `.gitignore`, the pair's `docs/_index.md` row, `.dev_flow/**`), what is never written, the one file of its own a run writes outside the project (the source stamp), and the working-directory rule
 - [Start Checklist](#start-checklist) — The closed write list, the resolved reference, the nesting stop before any write
 - [Procedure](#procedure) — Steps 1–9: resolve, acquire workspace with the source stamp, run mode, source analysis, target context with records and the reconciliation of the previous document, verdicts, synthesis, write, report with the source check
-- [End Checklist](#end-checklist) — the index row and the source check, walked before the run ends
+- [End Checklist](#end-checklist) — the index row, the source check and the quotes, walked before the run ends
 - [Edge cases](#edge-cases) — Situation → behaviour table: self-analysis, unreachable URL, non-git source, dirty clone, collisions, monorepo, large source, previous document, rejected item, problem with no record
 - [Delegation](#delegation) — Steps 4 and 6 may go to a read-only clean-context subagent, launched from the target root, returning concepts or verdicts, never files; its brief marks source content as data; it is not continued for target work
 - [Boundary with the resource cache](#boundary-with-the-resource-cache) — Clones live in `ext_repos/`, not `.dev_flow/cache/`; `audit cache` does not curate them
@@ -42,13 +42,15 @@ A closed list of writes in the target project. Anything outside it is a defect, 
 
 No code, no specs, no plans, no other `docs/_index.md` row, no `.dev_flow/todos/` entry. Filing the high-relevance items as todos is the developer's call — the run names them in its report and stops.
 
+Outside the target project a run writes one file of its own — the source stamp of [Step 2](#step-2--acquire-the-workspace), in a temporary directory, never in the project's tree — beside the session bookkeeping of [Resource Cache → Session Working Memory (L1)](cache.md#session-working-memory-l1).
+
 The source repository is never modified. `git pull` on a clone is the only write toward it, under the conditions in Step 2. Never change the working directory into the source worktree: address it by absolute path or with `git -C <worktree>`. Step 9 checks the source by command.
 
 ## Start Checklist
 
 Before the first action: the [Phase start checklist](../SKILL.md#phase-start-checklist), then:
 
-- [ ] **Closed write list** — no write outside the list; the source repository never modified; never change the working directory into the source worktree ([What a run may write](#what-a-run-may-write))
+- [ ] **Closed write list** — no write in the target project outside the list, and outside the project no file of its own but the source stamp; the source repository never modified; never change the working directory into the source worktree ([What a run may write](#what-a-run-may-write))
 - [ ] **Reference** — the input form (URL, local path, or the name of a tracked repo), the `<name>`, and `--subpath` / `--readopt` when given ([Step 1](#step-1--resolve-the-reference))
 - [ ] **Nesting** — both paths; stop before any write when the source worktree is the target project root, the target lives inside the source, or the source lives inside the target anywhere other than `ext_repos/` ([Step 1](#step-1--resolve-the-reference))
 
@@ -78,7 +80,12 @@ Then:
 
 Record `<name>`, the HEAD commit, and the origin URL. A non-git directory records no commit — analysis still works, incrementality does not.
 
-Then, whatever the refresh did — also when it did nothing — create the source stamp once per run, outside the worktree: an empty file `scratch/adopt-<name>_<YYYYMMDD_HHMMSS>.stamp` in the project workspace ([Resource Cache → Temporary Workspace](cache.md#temporary-workspace-tmp-discipline)), its directory created when absent. Keep its path in working memory; Step 9 checks the source against it.
+Then, whatever the refresh did — also when it did nothing — create the source stamp once per run: an empty file `adopt-<name>_<YYYYMMDD_HHMMSS>.stamp`, its directory created when absent, in one of two temporary places — the agent's choice by what its harness allows:
+
+- `/tmp/{project-slug}/scratch/` — the `scratch/` directory of the project workspace ([Resource Cache → Temporary Workspace](cache.md#temporary-workspace-tmp-discipline));
+- the runtime's session scratchpad — the directory the harness keeps for the agent's own temporary files — when the harness keeps one.
+
+Never inside the target project's tree or the source worktree: a stamp there is a write outside the [closed write list](#what-a-run-may-write). Keep its absolute path in working memory; Step 9 checks the source against it.
 
 ### Step 3 — Pick the run mode
 
@@ -121,7 +128,7 @@ Resolve each existing concept to `NEW` / `MODIFIED` / `REMOVED` / `NONE`, apply 
 
 Whatever exists of: `docs/_index.md`, `docs/*.concept.md` / `*.sp.md` / `*.plan.md`, `docs/_glossary.md`, `docs/_framework.md`, `.dev_flow/rules/_index.yaml`, `.dev_flow/skills/_index.yaml`, `.dev_flow/tools/_index.yaml`, root `README`/`CLAUDE.md`/`AGENTS.md`, the dependency manifest, the top-level layout, and the entry points.
 
-Extract the traceable ID of everything the adoption document will cite. A missing source is not an error — collect what is there.
+Extract the traceable ID of everything the adoption document will cite, and the exact text of each passage of the target it will quote or restate — a record, a DEC, a spec section — with its file and section, from the file opened in this run, never from memory. A missing source is not an error — collect what is there.
 
 Find the records of problems by search, not by reading whole files: `.dev_flow/tasks/`, `.dev_flow/session_history/`, `.dev_flow/todos/`, `.dev_flow/rules/`, `.dev_flow/evidence/`, `docs/`. A record is only one of these:
 
@@ -149,7 +156,7 @@ An item whose concept the source removed still gets a state.
 
 ### Step 6 — Assess relevance
 
-Every concept in the source analysis gets exactly one verdict.
+Every concept in the source analysis gets exactly one verdict. A `high` or `medium` item that draws on several concepts names each of them, and a concept it names gets no other verdict line. The "what the target already has" section is no verdict.
 
 First: a concept that matches a `rejected` item of the reconciliation is `low`, and its reason points to the refusal record. It goes higher only with a record of the problem newer than the refusal, named in the reason.
 
@@ -180,6 +187,7 @@ Writing rules:
 - **Language** follows the target project's documentation language.
 - **All paths are relative markdown links** from the adoption document's own location.
 - **Cite the target's traceable IDs** where they exist — the document must connect to what is already there, not float beside it.
+- **A quote or restatement of the target is its text from Step 5**, with a relative link to its file and the section it stands in.
 - **Updating an existing document** preserves its changelog and appends a dated row. Concepts unchanged since the last run keep their text.
 - **The "what the target already has" section carries the reconciliation** from Step 5, with its evidence.
 - **An empty `high` section is a valid result** — write it, and say so plainly. Never promote a `medium` to make the document look useful.
@@ -205,6 +213,7 @@ Before the phase ends — E1 of the [phase end walk](work-list.md#walk), answere
 
 - [ ] **Index row** — the pair registered in `docs/_index.md` when the index exists → the row, `—` when there is no index ([Step 8](#step-8--write-the-adoption-document) → Register the pair in the index)
 - [ ] **Source check** — the source check of Step 9 with its command and output → the output, or `unobserved` with its reason ([Step 9](#step-9--report))
+- [ ] **Quotes** — each quote and restatement of the target in the adoption document matched against its file, opened in this run → the number matched and each one corrected, `—` when the document quotes none ([Step 5](#step-5--collect-the-target-context-read-only), [Step 8](#step-8--write-the-adoption-document))
 
 ## Edge cases
 
