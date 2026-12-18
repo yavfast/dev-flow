@@ -139,7 +139,7 @@ with a short excerpt, the way around.
 None → `Friction: none`.
 ```
 
-What the initiator does with it: [Delay watch → A delegate's run](delivery-focus.md#a-delegates-run).
+What the initiator does with it: each `Friction:` item becomes an Activity line of your task, a `workaround` item also a line to the developer in your next message and a `report` item of your work list ([Delay watch → A delegate's run](delivery-focus.md#a-delegates-run)).
 
 Project-specific delegation practice (how *this* project runs its tests, where its live scenarios live, what counts as pass/fail) belongs in a project role overlay under `.dev_flow/roles/`, not here — see [Roles](roles.md) for using and creating them.
 
