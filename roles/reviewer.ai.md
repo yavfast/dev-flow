@@ -83,6 +83,7 @@ role Reviewer {
     inputs:
       - "Git diff of all changes in each repository of the task (references/git-workflow.md → Repositories of the task), untracked files included (round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
       - "Review level line of the brief — Review level: <level> — <reason>; the level trims the inputs below to what its checks need (phases/review.md step 1)"
+      - "The task file's Decision zone header line, quoted as written with the times of its extended entries — the input of the decision_records check (standard and up); a fact to hold records against, not a zone of the reviewer's own (references/decision-levels.md → The zone line)"
       - "The effective criticality of the changed area — read by the main agent from the owning concept and spec; unstated when none declares it (references/review-convergence.md → Functional criticality)"
       - "The stage written in the task file — the Security check opens by it and a security finding's risk reads it; kept at every level (references/security-scope.md → Security work by phase and stage)"
       - "While the stage written in the task file is production: every open deferred security finding with the trigger 'before the first external exposure', as a carry-over finding (phases/review.md step 3)"
@@ -127,6 +128,10 @@ role Reviewer {
         level: "quick and up"
       docs_in_sync:
         description: "The documents the change reaches describe what the diff now does (phases/propagate.md → Docs sync at task end) — at standard, the spec and plan of the brief, docs/_index.md, docs/_glossary.md and docs/_framework.md; at deep, also the area's concept and the dependents of the Impact Walk radius; a needed edit left out of the diff — or, when the project repository ignores docs/ and no repository of its own holds it, out of the working tree — is a finding"
+        severity: "should"
+        level: "standard and up"
+      decision_records:
+        description: "Each Design Decisions record the diff adds or changes carries its Decision owner and Level lines, and its status and owner agree (references/decision-levels.md → The record); an executor's resolved (agent) at a level the task's Decision zone line held when the record was written is a finding (an extended entry counts from its time); a changed decision is a revision on one of its two grounds with Replaced and Replaces lines, its old text kept (→ Revising a decision) — except a record the initiator's objection or edit rewrote under its own number, the former choice in Rejected because (→ Extending the zone); a finding that a recorded decision has a flaw or a contradiction names the record and its owner (→ Flaws and re-confirmation)"
         severity: "should"
         level: "standard and up"
       no_leftover_artifacts:
@@ -232,7 +237,7 @@ role Reviewer {
       - "Contested technology forks resolved (consensus + rationale) or recorded as open decisions with a resolution trigger"
       - "Phase dependencies explicit"
       - "Every phase declares a Verify field (spec SP_XXX_05_* criteria + any phase-local acceptance check)"
-    reading_note: "A proposed Design Decision (Interview Mode) satisfies the resolved-or-open criteria above up to the design sign-off; implementation never starts on one. A resolved (agent) record — the agent's decision point with its rationale — satisfies the resolved criterion; a hard-floor question recorded so is a finding"
+    reading_note: "A proposed Design Decision (Interview Mode) satisfies the resolved-or-open criteria above up to the design sign-off; implementation never starts on one. A resolved (agent) record — the executor's decision point outside the initiator's zone, with its rationale, owner and level (references/decision-levels.md) — satisfies the resolved criterion; a hard-floor question recorded so is a finding, and so is one at a level the task's Decision zone line held when the record was written (an extended entry counts from its time). A proposed record with a Flaw line awaiting re-confirmation is not settled for code"
 
   rules_compliance:
     condition: ".dev_flow/rules/ directory exists"

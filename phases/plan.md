@@ -30,6 +30,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 - [ ] **Specification** — the specification and the spec sections each phase will implement ([No orphaned phases](#key-rules))
 - [ ] **Intent** — the task's recorded intent (goal / target state / expected result) the Goal restates ([Goal restates the intent](#key-rules))
 - [ ] **Refactor or full plan** — `refactor` ([Refactoring Protocol](#refactoring-protocol)) when the change restructures modules, files, or internal organization without changing the specification contracts ([When This Applies](#when-this-applies)); otherwise the full plan
+- [ ] **Foreign edits** — a design document of the task this phase writes again, which the agent already wrote in the task: the changes the agent did not make, each the initiator's decision and a zone extension, or `—` ([Decision Levels → Foreign edits](../references/decision-levels.md#foreign-edits))
 - [ ] **Recovery points** — before the first operation on each existing file the change touches: its recovery point, or the route that gives one ([Recovery Points](../references/recovery-points.md#routes))
 
 ## Context Loading
@@ -42,7 +43,7 @@ Loading project knowledge is a **gate** (see [Project Knowledge Is Binding](../S
 
 ## Interview Mode for Technology Decisions
 
-Technology forks — language, framework, library, persistence, concurrency model — are hard to reverse. The Technology Decisions table records *what* was chosen; when a choice is genuinely contested (e.g. two libraries that both fit, a build-vs-buy call, a sync strategy), do not pick silently. The [decision owner](../references/interview-mode.md#decision-owner) test picks who answers: the developer's fork goes through an interview with 2–4 options and your **recommended answer**; the agent's fork is recorded `resolved (agent)`. Capture the *why* in **Design Decisions** either way.
+Technology forks — language, framework, library, persistence, concurrency model — are hard to reverse. The Technology Decisions table records *what* was chosen; when a choice is genuinely contested (e.g. two libraries that both fit, a build-vs-buy call, a sync strategy), do not pick silently. The [owner test](../references/decision-levels.md#owner-test) picks who answers by the fork's level against the initiator's zone: a fork of the zone goes through an interview with 2–4 options and your **recommended answer**, or is carried up by a delegate; any other fork is the executor's, recorded `resolved (agent)` with its owner and level, without asking. Capture the *why* in **Design Decisions** either way.
 
 A rule, an existing concept, or a documented convention that already settles a choice is **not** a decision point — follow it and cite it. Interview only the genuinely open technology forks. See **[Interview Mode](../references/interview-mode.md)**.
 
@@ -56,7 +57,7 @@ Before the phase ends — E1 of the [phase end walk](../references/work-list.md#
 
 ## Design Sign-off
 
-When the plan passes [its gate](implement.md#gate-check-plan---code), stop before implementation: present the developer's Design Decisions (question → options → recommendation; one not yet answered is asked in the dialog of [Interview Mode → Ask](../references/interview-mode.md#4-ask--and-how-to-ask)) and the agent's, one line each, the documents created or changed, the files implementation will touch (with no repository: the [repository recommendation](../references/recovery-points.md#repository-recommendation), or its recorded answer when it was made before), the project stage, the [proportionality block](../references/proportionate-caution.md#proportionality-block); wait. On the go, write the design sign-off line ([implement → Gate Check](implement.md#gate-check-plan---code)). Skipped only under `Autonomy: full`. See [SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints).
+When the plan passes [its gate](implement.md#gate-check-plan---code), stop before implementation: present what the design sign-off presents ([Developer Checkpoints → The stops](../references/developer-checkpoints.md#the-stops)) — the decision zone and the executor's decisions and revisions, one line each with owner and level ([Decision Levels → The design sign-off lines](../references/decision-levels.md#the-design-sign-off-lines)), the developer's Design Decisions (one not yet answered, and a record whose `Flaw` line awaits re-confirmation, is asked in the dialog of [Interview Mode → Ask](../references/interview-mode.md#4-ask--and-how-to-ask)), the documents created or changed, the files implementation will touch (with no repository: the [repository recommendation](../references/recovery-points.md#repository-recommendation), or its recorded answer when it was made before), the project stage, the [proportionality block](../references/proportionate-caution.md#proportionality-block); wait. On the go, write the design sign-off line ([implement → Gate Check](implement.md#gate-check-plan---code)). Skipped only under `Autonomy: full`. See [SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints).
 
 ## Structure
 
@@ -160,6 +161,8 @@ Omit if no technology choice was contested. One record per decision:
 
 > **Status:** proposed | resolved | resolved (delegated) | resolved (agent) | open
 > **Date:** YYYY-MM-DD
+> **Decision owner:** developer | agent (<role>)[ — delegated by the developer: «<words>»]
+> **Level:** concept | specification | plan | code
 
 **Question:** {the fork, in one sentence}
 

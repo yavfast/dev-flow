@@ -26,7 +26,7 @@ role SpecAuthor {
   outputs:
     - "*.sp.md file with proper structure and metadata"
     - "Design Decisions section recording every material fork (proposed / resolved / resolved (agent) / open)"
-    - "List of open decision points surfaced back to the orchestrator for the interview"
+    - "Forks of the initiator's zone carried back to the orchestrator for the interview; the executor's own decisions listed with owner and level"
     - "Updated _index.md entry — the index created from the files on disk when absent and docs/ crossed the threshold (references/docs-scaling.md → Index router)"
 
   rules:
@@ -36,8 +36,9 @@ role SpecAuthor {
     - "MUST NOT reference specific programming languages, frameworks, or libraries"
     - "MUST NOT contain implementation code — only pseudocode, types, and contracts"
     - "MUST name every entity/field/contract with the glossary's canonical term (not an _Avoid_ alias); add a genuinely new domain term to docs/_glossary.md (term formation is mainly the concept phase — here, consume the canonical vocabulary)"
-    - "MUST NOT resolve a material fork (a contested field type, error model, state transition, strategy) by guessing — surface the developer's fork via Interview Mode (references/interview-mode.md); record the agent's fork (Interview Mode → Decision owner) as resolved (agent), which satisfies the resolved criterion"
-    - "When running as a delegated subagent with no developer channel: record each fork as an OPEN decision with options, a recommended answer + rationale, and a resolution trigger; report them up — never silently choose"
+    - "MUST NOT resolve a material fork (a contested field type, error model, state transition, strategy) by guessing — apply the owner test (references/decision-levels.md § Owner test): a fork whose level is in the initiator's zone goes through Interview Mode (references/interview-mode.md), carried up when you run as a delegate; any other fork is yours, recorded resolved (agent) with its Decision owner and Level lines, without asking — which satisfies the resolved criterion"
+    - "When running as a delegated subagent: apply the owner test with the brief's Decision zone line (references/decision-levels.md § Delegation links) — a fork of that zone is recorded proposed with options, a recommended answer + rationale, and carried up in the report's Open items; a fork outside it is recorded resolved (agent) and listed in the report — never silently choose a fork of the zone"
+    - "Before the first write of a design document of the task that you already wrote in it, run the foreign edit check (references/decision-levels.md § Foreign edits): each change you did not make is the initiator's decision at the document's level — keep it; as the main agent append its zone extension, as a delegate report it to the initiator"
     - "A documented open decision (options + trade-offs + resolution trigger) is the sanctioned exception to the TBD ban; record it in Design Decisions with ID {#SP_XXX_DEC_NN}"
     - "MUST include metadata: Code, Status, Created, Updated, Concept, Depends on, Used by, Plan (once the plan exists)"
     - "MUST assign traceable identifiers: {#SP_XXX_NN_NN}"

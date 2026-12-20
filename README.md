@@ -295,11 +295,11 @@ Operations, routes, backups and the exception list: [`references/recovery-points
 
 ### Interview Mode
 
-The biggest architectural mistakes are made silently. When authoring a **concept**, **specification**, **plan**, or a **fix** hits a real fork — two or more viable, hard-to-reverse options (including the classic "band-aid vs proper fix") — dev-flow does **not** quietly pick one and bury it where no reviewer will catch it. Instead it records the fork. A fork that changes what you or your users see, decide, pay for or answer for — or that only a rebuild undoes — goes to a short **interview**: 2–4 marked options (A/B/C) and a **recommended answer**, and you decide. Any other fork is technical: dev-flow decides it, records why, and lists it in one line at the design sign-off, where you can overrule it.
+The biggest architectural mistakes are made silently. When authoring a **concept**, **specification**, **plan**, or a **fix** hits a real fork — two or more viable, hard-to-reverse options (including the classic "band-aid vs proper fix") — dev-flow does **not** quietly pick one and bury it where no reviewer will catch it. Instead it records the fork. Who decides depends on the fork's **level** — concept, specification, plan, code: you decide at the levels at which you set the task (the concept always), dev-flow at every other level it plans or implements. A fork of your zone goes to a short **interview**: 2–4 marked options (A/B/C) and a **recommended answer**, and you decide. Any other fork dev-flow decides itself, records with its owner, level and reasons, and lists in one line at the design sign-off, where you can overrule it — an overruling, like your own edit of a specification or a plan, takes that level into your zone for the rest of the task. A recorded decision changes only on new circumstances or an unexpected result, with the change documented; a known flaw in a decision comes back to its owner to re-confirm.
 
-Why the developer and not the AI? Because the developer holds the full context (roadmap, business constraints, team) and owns the consequences. A fork ends **resolved** — your choice, or the agent's for a technical fork, recorded with its rationale and the rejected alternatives — or **open**, with a **resolution trigger** naming the event or date by which it must close. An open decision without a trigger is a hidden "TBD" and is rejected.
+Why ask the developer at all? Because the developer holds the full context (roadmap, business constraints, team) and owns the consequences — yet is not asked about technical details outside their zone. A fork ends **resolved** — your choice, or the agent's for a fork outside your zone, recorded with its rationale and the rejected alternatives — or **open**, with a **resolution trigger** naming the event or date by which it must close. An open decision without a trigger is a hidden "TBD" and is rejected.
 
-Every fork lands in a traceable **Design Decisions** (ADR-style) section, and the validation gates will not pass while a material decision is open without a trigger. See [`references/interview-mode.md`](references/interview-mode.md).
+Every fork lands in a traceable **Design Decisions** (ADR-style) section, and the validation gates will not pass while a material decision is open without a trigger. See [`references/interview-mode.md`](references/interview-mode.md) and [`references/decision-levels.md`](references/decision-levels.md).
 
 ### Role Styles
 
@@ -337,7 +337,7 @@ A request states an *action*; the *reason* for it usually stays in the user's he
 
 ### Upstream Escalation
 
-The pipeline's default is "code must satisfy the spec" — but sometimes a downstream phase is where reality pushes back on the *document*: a live test disproves a spec'd limit, implementation finds two defensible readings of a contract, a plan's technology choice fails in practice. Instead of bending the code or silently editing the spec, dev-flow escalates: stop, fix the owning document (through an interview if it's a fork), re-pass its gate, then resume. See [`references/escalation.md`](references/escalation.md).
+The pipeline's default is "code must satisfy the spec" — but sometimes a downstream phase is where reality pushes back on the *document*: a live test disproves a spec'd limit, implementation finds two defensible readings of a contract, a plan's technology choice fails in practice. Instead of bending the code or silently editing the spec, dev-flow escalates: stop, fix the owning document (through an interview when the fork is of your decision zone; dev-flow decides and records any other), re-pass its gate, then resume. See [`references/escalation.md`](references/escalation.md).
 
 ### Resource Cache & Temp Workspace
 

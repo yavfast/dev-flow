@@ -94,9 +94,9 @@ A task-delegated subagent has the **same functional rights as the initiating age
 
 The subagent's escalation channel is its **initiator** — the developer channel stays with the main context:
 
-- **Escalate what Interview Mode would surface:** a material fork (2+ viable, hard-to-reverse options), missing access, a scope conflict, or evidence that the brief's premise is wrong ([Upstream Escalation](../references/escalation.md) applies inside subtasks too).
+- **Escalate what Interview Mode would surface:** a material fork (2+ viable, hard-to-reverse options) whose level is in the brief's decision zone — a fork outside it is yours, recorded `resolved (agent)` and listed in the report ([Decision Levels → Delegation links](../references/decision-levels.md#delegation-links)) — missing access, a scope conflict, or evidence that the brief's premise is wrong ([Upstream Escalation](../references/escalation.md) applies inside subtasks too).
 - **Same discipline as [Interview Mode](../references/interview-mode.md):** exhaust your own context assembly first — anything answerable from code, docs, or indexes is homework, not a question. Batch independent questions; attach a recommended answer to each.
-- **The initiator decides:** answer from the main-task picture, relay to the developer what only the developer can decide, or re-scope the task.
+- **The initiator decides:** it answers a carried fork whose level is outside its own initiator zone and carries the rest up — the main agent to the developer ([Decision Levels → A carried fork](../references/decision-levels.md#a-carried-fork)) — or re-scopes the task.
 - **Checkpoint dialogue is the default.** In most runtimes the end-of-turn report IS the channel: finish everything the question does not block, put the questions under the report's *Open items* (markered options + recommendation, Interview-Mode style); the initiator answers and **continues the same subagent** so its assembled context survives. Never stall mid-run waiting for an answer. Live mid-task dialogue is the exception, used when the harness supports it. A subagent with no continuation channel at all records open decisions exactly like a delegated subagent in Interview Mode — options, recommendation, resolution trigger.
 - **Early signal.** At watch level `record` or `watched`, a wrong premise or a conflict that blocks the rest is also a `note` line in the progress record, which wakes a watching initiator; the run goes on with what it does not block ([Supervising a Delegate → Delegate duties](../references/supervision.md#delegate-duties)).
 
@@ -158,6 +158,7 @@ Duties: before your first action read references/supervision.md § Delegate duti
 Shell: <name>[ — <notes>]
 Cut limit: <N> <unit>
 Recovery points: <path> · <point>[; …]
+Decision zone: <level>[, <level>]… — <level>: <ground>[; <level>: <ground>]…
 Follow the `<phase>` phase protocol (phases/<phase>.md). You are a full
 dev-flow participant with delegated rights — see phases/subtask.md →
 Delegated Rights & Boundaries. A base role's
@@ -184,8 +185,11 @@ phase's no-write constraints DO prevail.
 <the block from references/supervision.md → The brief>
 
 ## Communication
-Material fork / missing access / wrong premise → escalate to me: markered
-options + your recommendation, independent questions batched. The default
+A material fork whose level is in the Decision zone line above, a hard-floor
+question / missing access / wrong premise → escalate to me: markered options +
+your recommendation and the fork's level, independent questions batched. A
+material fork outside that zone is yours: decide it, record it `resolved (agent)`
+and list it in your report. The default
 channel is the checkpoint: finish what the question does not block, put the
 questions under "Open items" in your report — I will answer and continue you.
 Never stall mid-run waiting for an answer. A wrong premise or a conflict that
@@ -210,11 +214,11 @@ Choose the delegate's permission class:
 
 At `watched`, start the subagent in the background, arm one watcher after the spawn and handle its events ([Supervising a Delegate → The watcher](../references/supervision.md#the-watcher), [Handling a watcher event](../references/supervision.md#handling-a-watcher-event)); a `stall` goes down [the stall ladder](../references/supervision.md#the-stall-ladder).
 
-When the subagent escalates, answer with the same care as an Interview-Mode reply: pick a marker, amend, or relay the question to the developer. Continue the same subagent rather than respawning — its assembled context is the asset — unless [Running a delegate](../references/delegation.md#running-a-delegate) says to start fresh.
+When the subagent escalates, answer with the same care as an Interview-Mode reply, by [Decision Levels → A carried fork](../references/decision-levels.md#a-carried-fork): a fork whose level is outside your own initiator zone you decide — pick a marker or amend — recorded `resolved (agent)` with your role as the owner; a hard-floor fork and a fork of your zone you carry up — the main agent to the developer through Interview Mode. Continue the same subagent rather than respawning — its assembled context is the asset — unless [Running a delegate](../references/delegation.md#running-a-delegate) says to start fresh.
 
 ### Step 5: Receive the full report and integrate
 
-1. Read the report; spot-check the changes it claims (diff, key files). Write each run record the report returns into your working memory `runs` ([Run Economy → Run record](../references/run-economy.md#run-record)); a claimed pass is checked against its record — `state` equals your snapshot, `log` shows the exit ([Reuse](../references/run-economy.md#reuse)).
+1. Read the report; spot-check the changes it claims (diff, key files); hold each `resolved (agent)` decision of the report against your initiator zone — one at a level of that zone is a carried fork ([Decision Levels → A carried fork](../references/decision-levels.md#a-carried-fork)). Write each run record the report returns into your working memory `runs` ([Run Economy → Run record](../references/run-economy.md#run-record)); a claimed pass is checked against its record — `state` equals your snapshot, `log` shows the exit ([Reuse](../references/run-economy.md#reuse)).
 2. The subagent has already updated **its own** Subtask block and any shared entries it owns — verify the task file reflects reality; do not rewrite the subagent's block. (A read-only subtask made no context writes — record its outcome yourself in step 3.)
 3. Record the outcome in **your own** Subtask block / Shared Activity Log: `subtask completed (<phase>): <one line> — <key result>`.
 4. Carry *Open items* into the main flow: answer, escalate to the developer, or convert to tracked items (backlog with trigger, Blocking Issue, DEC record). An item not answered in this step is an `open` item of your work list, a claim of the report still to check a `check` item ([Work List → Add](../references/work-list.md#add)); a participant keeps its own list in its own block.

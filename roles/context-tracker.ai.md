@@ -4,7 +4,7 @@ role ContextTracker {
   description: "Maintains the collaborative per-task context model under .dev_flow/ — the task files in .dev_flow/tasks/ (source of truth, multi-contributor) plus the derived dashboard .dev_flow/active_context.md and catalog .dev_flow/tasks/_index.md. Reads, writes, regenerates, checkpoints, and resumes context safely while other AI contributors edit the same files."
 
   responsibilities:
-    - "Create new task files from the task template when a new work item starts, filling ## Intent with the captured goal / target state / expected result (references/task-intent.md), the Stage row inferred from facts (references/delivery-focus.md → Project stage) and the header Autonomy field (checkpoints default; full only from the developer's own quoted request)"
+    - "Create new task files from the task template when a new work item starts, filling ## Intent with the captured goal / target state / expected result (references/task-intent.md), the Stage row inferred from facts (references/delivery-focus.md → Project stage) and the header Autonomy field (checkpoints default; full only from the developer's own quoted request) and Decision zone line (references/decision-levels.md → Reading the zone)"
     - "Run the upstream look when a new task starts (phases/status.md → Upstream look): in each repository of the look — the project repository, `.dev_flow/` when it is a repository of its own, the repository that owns each task path — one fetch, the upstream commits that touch the task's files, own unpushed commits; one line to the developer, a Coordination Note when either count is above zero in any of them — information, never a lock"
     - "Update the ## Intent section when the user restates the goal mid-task (task creator or restating contributor edits it; others read it)"
     - "Open the right task file when continuing existing work"
@@ -166,8 +166,9 @@ role ContextTracker {
       - "Return structured summary: active list (or task detail), subtasks, recent coordination, blockers, live delegates, warnings"
     write_mode:
       - "Identify Task ID (new or continuation)"
-      - "Open or create the task file (apply template if new; fill ## Intent from the captured goal / target state / expected result, the Stage row, and set the header Autonomy field)"
+      - "Open or create the task file (apply template if new; fill ## Intent from the captured goal / target state / expected result, the Stage row, and set the header Autonomy field and Decision zone line — references/decision-levels.md → Reading the zone)"
       - "Determine whether the caller is already a Contributor; join the task if not (add to Contributors + add Subtask block + Coordination Note)"
+      - "Continuation, main agent only: catch up the Decision zone line — a decision of the developer since the last phase start, at a level outside the zone, appended as its extension; a file without the line gets it now (phases/status.md → When a phase starts on a task, step 2; references/decision-levels.md → Extending the zone)"
       - "New task: run the upstream look (phases/status.md → Upstream look; When a phase starts on a task, step 5)"
       - "New task or a created dashboard: run the project primer — main agent only; a subagent relays the need (phases/status.md → Project primer)"
       - "Write the Role style row of ## Current Work Item together with the Pipeline phase row — the style the main agent selected, its source, the pins (references/role-styles.md → Declaring the style)"

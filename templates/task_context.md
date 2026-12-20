@@ -6,6 +6,7 @@
 > **Status:** `in-progress` (one of: `in-progress` / `blocked` / `review-pending` / `done`)
 > **Contributors:** `<agent-id-1>`, `<agent-id-2>`, ...
 > **Autonomy:** `checkpoints` (one of: `checkpoints` / `full — "<quoted developer instruction>"`)
+> **Decision zone:** `concept` — always the developer's (then one entry per level, in level order, each after ` · `: the level key in backticks, ` — `, its ground — `request: «<words>»` / `profile: «<preference>»` / `extended YYYY-MM-DD HH:MM: <cause>` — see `references/decision-levels.md` (dev-flow skill) § The zone line)
 
 ## Current Work Item
 

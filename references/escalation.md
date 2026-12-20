@@ -15,14 +15,15 @@ Escalate when evidence from a downstream phase points at an upstream artifact:
 | A domain assumption is falsified — the mechanism or boundary itself is wrong | Concept |
 | A "fix" would change a published contract's meaning | Specification (this is a change, not a fix) |
 
-Do **not** escalate for code bugs (code disagrees with a clear, correct spec — just fix the code) or for personal disagreement with a settled, working design decision (that is a change request: raise it with the developer, route through [propagate](../phases/propagate.md) if accepted).
+Do **not** escalate for code bugs (code disagrees with a clear, correct spec — just fix the code) or for personal disagreement with a settled, working design decision (that is a change request: raise it with the developer, route through [propagate](../phases/propagate.md) if accepted). A decision the evidence shows not working is no disagreement: its owner revises it on its ground ([Decision Levels → Revising a decision](decision-levels.md#revising-a-decision)).
 
 ## The procedure
 
 1. **Stop the affected work item.** Do not write code against a document you have evidence is wrong or ambiguous, and do not pick a reading silently — a silent guess here buries the defect one layer deeper.
 2. **Locate the owning layer.** Walk up only as far as the evidence requires: spec first, plan if the issue is a technology decision, concept only if the domain assumption itself fails. Fix at the *lowest* wrong layer.
 3. **Surface it.** This is developer-facing by default:
-   - If the correction is a **material fork** (two or more viable ways to fix the document) — run [Interview Mode](interview-mode.md) with options and a recommendation, citing the downstream evidence.
+   - If the correction is a **material fork** (two or more viable ways to fix the document) — apply the [owner test](decision-levels.md#owner-test): a fork of the decision zone runs [Interview Mode](interview-mode.md) with options and a recommendation, citing the downstream evidence; any other is the executor's, recorded `resolved (agent)`.
+   - If the evidence breaks a **recorded decision** — what it was to achieve did not happen, or a fact unknown when it was decided appeared — its owner revises it on that ground (`unexpected result`, `new circumstances`); a decision the agent does not own goes to its owner as a flaw to re-confirm ([Decision Levels → Flaws and re-confirmation](decision-levels.md#flaws-and-re-confirmation)).
    - If it is a **plain factual correction** (the spec says 1000, reality needs 10 000 and nothing else changes) — propose the edit with the evidence and get confirmation.
    - If the missing piece is **researchable** (need numbers, prior art, library facts before the document can be fixed) — run [research](../phases/research.md) first, then return here.
 4. **Update the owning document** through its own phase discipline: Changelog entry, `Updated:` date, Design Decisions record for the fork, versioning if the change is breaking (see [Conventions → Versioning](conventions.md#versioning)).

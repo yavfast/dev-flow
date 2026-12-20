@@ -31,6 +31,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 
 - [ ] **Language independence** — no specific programming languages, frameworks, or libraries; abstract type notation and pseudocode ([Language Independence](#language-independence))
 - [ ] **Concept and criticality** — the concept named by `Concept:` and the `Criticality:` the spec inherits from its header ([Criticality is inherited, then refined](#key-rules))
+- [ ] **Foreign edits** — a design document of the task this phase writes again, which the agent already wrote in the task: the changes the agent did not make, each the initiator's decision and a zone extension, or `—` ([Decision Levels → Foreign edits](../references/decision-levels.md#foreign-edits))
 - [ ] **Recovery points** — before the first operation on each existing file the change touches: its recovery point, or the route that gives one ([Recovery Points](../references/recovery-points.md#routes))
 
 ## Context Loading
@@ -43,7 +44,7 @@ Loading project knowledge is a **gate** (see [Project Knowledge Is Binding](../S
 
 ## Interview Mode for Design Decisions
 
-A fork here — a field's type, an error model, a state transition, a sync strategy — binds consumers once shipped. When authoring surfaces **two or more materially different ways to model or contract something**, do not pick one silently. Stop and apply the [decision owner](../references/interview-mode.md#decision-owner) test: the developer's fork goes to an interview — 2–4 options and your **recommended answer**, a consensus, the recorded outcome; the agent's fork is recorded `resolved (agent)`.
+A fork here — a field's type, an error model, a state transition, a sync strategy — binds consumers once shipped. When authoring surfaces **two or more materially different ways to model or contract something**, do not pick one silently. Stop and apply the [owner test](../references/decision-levels.md#owner-test) — the fork's level against the initiator's zone: a fork of the zone goes to an interview — 2–4 options and your **recommended answer**, a consensus, the recorded outcome — or is carried up by a delegate; any other fork is the executor's, recorded `resolved (agent)` with its owner and level, without asking.
 
 See **[Interview Mode](../references/interview-mode.md)** for the full procedure. Record every proposed, resolved, or open decision in the spec's **Design Decisions** section.
 

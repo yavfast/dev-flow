@@ -142,12 +142,14 @@ If full rollback is not possible — document the minimum safe state and the man
 ## 07. Design Decisions  {#SP_XXX_DEC}
 
 <!-- One record per material fork surfaced via Interview Mode. Delete this section
-     if spec authoring surfaced no decision points. See `references/interview-mode.md` (dev-flow skill). -->
+     if spec authoring surfaced no decision points. See `references/interview-mode.md` (dev-flow skill); owner and level: `references/decision-levels.md` § The record. -->
 
 ### DEC_01 — {short question}  {#SP_XXX_DEC_01}
 
 > **Status:** {proposed | resolved | resolved (delegated) | resolved (agent) | open}
 > **Date:** YYYY-MM-DD
+> **Decision owner:** {developer | agent (<role>)[ — delegated by the developer: «<words>»]}
+> **Level:** {concept | specification | plan | code}
 
 **Question:** {the fork, in one sentence}
 

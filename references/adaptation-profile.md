@@ -21,7 +21,7 @@ Nothing outside this table is collected. A fact that fits no category is dropped
 | Category | File | Sensitivity | Volatility | Holds |
 |----------|------|-------------|-----------|-------|
 | `communication` | `user.md` | sensitive | stable | Language, verbosity, how options should be presented, preferred register |
-| `interaction` | `user.md` | sensitive | stable | Working habits: where to stop, which interim reports are wanted, what to explain |
+| `interaction` | `user.md` | sensitive | stable | Working habits: where to stop, which interim reports are wanted, what to explain, the decision levels the developer wants to decide at ([Decision Levels → Reading the zone](decision-levels.md#reading-the-zone)) |
 | `budget` | `user.md` | sensitive | stable | Subscription tier, usage limits, whether and how many expensive subagents may run |
 | `ai_access` | `user.md` | sensitive | stable | Access to other AI providers or local models — the fact of access only |
 | `system` | `environment.md` | environmental | stable | OS, distribution, kernel, shell, hardware |

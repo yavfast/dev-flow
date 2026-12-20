@@ -5,13 +5,13 @@
 - [Purpose](#purpose) — a concept answers "what" and "why": idea, architecture, mechanisms, philosophy
 - [Role Responsible](#role-responsible) — The ConceptAuthor role that executes this phase
 - [Language Independence](#language-independence) — no languages, frameworks, or libraries in a concept
-- [Start Checklist](#start-checklist) — language independence, the Pre-Concept Checklist answers and the Reuse Check findings for a new concept
+- [Start Checklist](#start-checklist) — language independence, the Pre-Concept Checklist answers and the Reuse Check findings for a new concept, foreign edits of a concept written again
 - [Pre-Concept Checklist](#pre-concept-checklist) — the questions to answer first; unverified answers go to research or an open decision
 - [Reuse Check](#reuse-check) — mandatory search of existing concepts, code, and `docs/ext_adoption/` before creating a new concept
 - [Context Loading](#context-loading) — skill/rule gates: load domain skills and architecture rules; no mechanism may violate a `must`
 - [Project Glossary](#project-glossary) — reuse canonical terms from `docs/_glossary.md`, add new terms inline, escalate only material conflicts
 - [Authoring Principles](#authoring-principles) — ideas over implementation, domain language, diagrams, boundaries, criticality header, formatting, Contents, changelog
-- [Interview Mode for Design Decisions](#interview-mode-for-design-decisions) — surface material forks as interviews; open decisions vs banned deferrals; forecast check
+- [Interview Mode for Design Decisions](#interview-mode-for-design-decisions) — the owner test: a fork of the decision zone as an interview, any other recorded by the executor; open decisions vs banned deferrals; forecast check
 - [Banned Phrases](#banned-phrases) — table of deferral phrases ("temporarily", "for now", "TBD", …) with what to write instead
 - [End Checklist](#end-checklist) — the glossary terms and the index row, walked before the phase ends
 - [Gate Check (Concept -> Specification)](#gate-check-concept---specification) — the criteria a concept meets before its specification starts
@@ -39,6 +39,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 - [ ] **Language independence** — no specific programming languages, frameworks, or libraries in the concept ([Language Independence](#language-independence))
 - [ ] **Pre-Concept Checklist (new concept)** — the six answers, each resting on verified knowledge; an unverified critical answer → [research](research.md) first; proceeding on it is a user decision, recorded as an open Design Decision with a resolution trigger ([Pre-Concept Checklist](#pre-concept-checklist))
 - [ ] **Reuse Check (new concept)** — the overlapping concepts, code, and adoption documents found, each with why a new concept is needed instead of extending the existing one, or `—` ([Reuse Check](#reuse-check))
+- [ ] **Foreign edits** — a design document of the task this phase writes again, which the agent already wrote in the task: the changes the agent did not make, each the initiator's decision and a zone extension, or `—` ([Decision Levels → Foreign edits](../references/decision-levels.md#foreign-edits))
 - [ ] **Recovery points** — before the first operation on each existing file the change touches: its recovery point, or the route that gives one ([Recovery Points](../references/recovery-points.md#routes))
 
 ## Pre-Concept Checklist
@@ -101,7 +102,7 @@ Boundary: the glossary says *what a word means*; this concept's Domain Model (§
 
 ## Interview Mode for Design Decisions
 
-When authoring surfaces **two or more materially different ways forward** (a different domain model, a different boundary, a different mechanism), do **not** pick one silently and bury it in the prose. Stop and apply the [decision owner](../references/interview-mode.md#decision-owner) test: the developer's fork goes to an interview — 2–4 options and your **recommended answer**, a consensus, the recorded outcome; the agent's fork is recorded `resolved (agent)`.
+When authoring surfaces **two or more materially different ways forward** (a different domain model, a different boundary, a different mechanism), do **not** pick one silently and bury it in the prose. Stop and apply the [owner test](../references/decision-levels.md#owner-test) — the fork's level against the initiator's zone: a fork of the zone goes to an interview — 2–4 options and your **recommended answer**, a consensus, the recorded outcome — or is carried up by a delegate; any other fork is the executor's, recorded `resolved (agent)` with its owner and level, without asking.
 
 See **[Interview Mode](../references/interview-mode.md)** for the full procedure — when a fork counts as a decision point (and when it does not), how to frame options with a recommendation, sequential vs batched questions, and the valid outcomes (consensus vs documented open alternatives with a resolution trigger). Record every proposed, resolved, or open decision in the concept's **Design Decisions** section.
 

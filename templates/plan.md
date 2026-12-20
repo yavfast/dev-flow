@@ -83,12 +83,14 @@ Items deferred from the current implementation cycle (each names the trigger tha
 ## Design Decisions  {#PL_XXX_DEC}
 
 <!-- One record per contested technology fork surfaced via Interview Mode. Delete
-     this section if no technology choice was contested. See `references/interview-mode.md` (dev-flow skill). -->
+     this section if no technology choice was contested. See `references/interview-mode.md` (dev-flow skill); owner and level: `references/decision-levels.md` § The record. -->
 
 ### DEC_01 — {short question}  {#PL_XXX_DEC_01}
 
 > **Status:** {proposed | resolved | resolved (delegated) | resolved (agent) | open}
 > **Date:** YYYY-MM-DD
+> **Decision owner:** {developer | agent (<role>)[ — delegated by the developer: «<words>»]}
+> **Level:** {concept | specification | plan | code}
 
 **Question:** {the fork, in one sentence}
 
