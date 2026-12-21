@@ -157,6 +157,7 @@ Inbox: /tmp/{project-slug}/agents/<run id>.inbox
 Duties: before your first action read references/supervision.md § Delegate duties, § Progress record and § Inbox; keep the duties of your watch level
 Shell: <name>[ — <notes>]
 Cut limit: <N> <unit>
+Alternatives: <kind> — `<means>` · works: <form>[ · differs: <scope>][; …] — use these in place of the default form; name in your report each better means you used that this line does not carry
 Recovery points: <path> · <point>[; …]
 Decision zone: <level>[, <level>]… — <level>: <ground>[; <level>: <ground>]…
 Follow the `<phase>` phase protocol (phases/<phase>.md). You are a full
@@ -202,7 +203,7 @@ the project workspace (/tmp/{project-slug}/, timestamped names), referenced by p
 <the friction line from references/delegation.md → How>
 ```
 
-Omit the `Role style:` line when the phase has no style. Omit the `Run:`, `Progress:`, `Inbox:` and `Duties:` lines at watch level `none`, and the `## Run bounds` block when the subagent executes no shell commands beyond a read-only search; drop the `note` sentence at `none`. Omit `Shell:` when the subagent runs no shell command, `Cut limit:` while the session knows no limit, and `Recovery points:` when you made no recovery point for the files the subagent changes ([Delegation for Focus → How](../references/delegation.md#how)). The `Shell:` notes carry each profile entry about a command the step will run — its failing form and its `works:` form, in the entry's words, or its symptom alone when it has no `works:` ([Delegation for Focus → How](../references/delegation.md#how)). The lines and the block: [Supervising a Delegate → The brief](../references/supervision.md#the-brief).
+Omit the `Role style:` line when the phase has no style. Omit the `Run:`, `Progress:`, `Inbox:` and `Duties:` lines at watch level `none`, and the `## Run bounds` block when the subagent executes no shell commands beyond a read-only search; drop the `note` sentence at `none`. Omit `Shell:` when the subagent runs no shell command, `Cut limit:` while the session knows no limit, `Alternatives:` when the profile records no better alternative, available to the subagent, for a kind of action its step will run, and `Recovery points:` when you made no recovery point for the files the subagent changes ([Delegation for Focus → How](../references/delegation.md#how)). The `Shell:` notes carry each profile entry about a command the step will run — its failing form and its `works:` form, in the entry's words, or its symptom alone when it has no `works:` ([Delegation for Focus → How](../references/delegation.md#how)). The lines and the block: [Supervising a Delegate → The brief](../references/supervision.md#the-brief).
 
 Choose the delegate's permission class:
 - **read-only delegate** — for `ask` (read-only search and analysis)
@@ -222,7 +223,7 @@ When the subagent escalates, answer with the same care as an Interview-Mode repl
 2. The subagent has already updated **its own** Subtask block and any shared entries it owns — verify the task file reflects reality; do not rewrite the subagent's block. (A read-only subtask made no context writes — record its outcome yourself in step 3.)
 3. Record the outcome in **your own** Subtask block / Shared Activity Log: `subtask completed (<phase>): <one line> — <key result>`.
 4. Carry *Open items* into the main flow: answer, escalate to the developer, or convert to tracked items (backlog with trigger, Blocking Issue, DEC record). An item not answered in this step is an `open` item of your work list, a claim of the report still to check a `check` item ([Work List → Add](../references/work-list.md#add)); a participant keeps its own list in its own block.
-5. Write each `Friction:` item as an Activity line of your task, and name each `workaround` item to the developer in your next message and write it as a `report` item of your work list; a cut an item reports with the size the harness returned is kept as a cut the session has seen ([Round-Trip Economy → Volume](../references/round-trip-economy.md#volume)); no line after a run that ended `blocked` or `stopped`, wrapped up, went down a step of the stall ladder, passed its run bounds, named a fact or an access it lacked, or was the third run of the same kind in the task → continue the subagent once and ask for it ([Delay watch → A delegate's run](../references/delivery-focus.md#a-delegates-run)).
+5. Write each `Friction:` item as an Activity line of your task, and name each `workaround` item to the developer in your next message and write it as a `report` item of your work list; a cut an item reports with the size the harness returned is kept as a cut the session has seen ([Round-Trip Economy → Volume](../references/round-trip-economy.md#volume)); no line after a run that ended `blocked` or `stopped`, wrapped up, went down a step of the stall ladder, passed its run bounds, named a fact or an access it lacked, or was the third run of the same kind in the task → continue the subagent once and ask for it ([Delay watch → A delegate's run](../references/delivery-focus.md#a-delegates-run)). Write each `Alternatives:` item the subagent did not record itself as an alternative entry of the profile and name it in your phase report ([Better Alternatives → Reaching the executor](../references/better-alternatives.md#reaching-the-executor)); an `absent` item becomes your proposal ([Better Alternatives → An absent alternative](../references/better-alternatives.md#an-absent-alternative)).
 6. Continue the main task using the results.
 
 ## Full Report Contract
@@ -240,6 +241,9 @@ Complete in **coverage**, conclusion in **style** — every section present, raw
 ## Open items    — questions (markered options + recommendation), follow-ups, risks
 ## Materials     — workspace paths to raw logs, dumps, captures; at `record` /
                    `watched` the line `Progress: <record path>`
+Alternatives: <kind> — `<means>` · works: <form> · in place of <default form>[ · differs: <scope>];
+              <kind> — `<means>` · absent · gives: <gain> · needs: <install | authorize | enable>: <what>; …
+                 — only for a better means used or found absent that the brief did not carry
 Friction: <signal — cause; …> | none   — the last line
 ```
 

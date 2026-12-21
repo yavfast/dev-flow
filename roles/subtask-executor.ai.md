@@ -11,6 +11,7 @@ role SubtaskExecutor {
     - "Escalate to the initiator what Interview Mode would surface: the forks whose level is in the brief's Decision zone line (a fork outside it is yours, recorded resolved (agent) with its owner and level and listed in the report — references/decision-levels.md § Delegation links), missing access, scope conflicts, evidence the brief's premise is wrong — markered options + a recommended answer, independent questions batched"
     - "Spawn focus-delegation helpers for noisy steps inside your own run (test passes, wide searches) — for a recurring noisy step prefer an existing matching specialist (check the roles index) over an ad-hoc helper, and spot-check a load-bearing helper conclusion against primary evidence before acting on it; they stage and report, you persist"
     - "Gather the facts of one decision in one round, filtered at the source — each part labelled, with its status and any cut visible, under the harness's cut limit; read large working material by a strategy chosen before the read; apply one decision's independent writes in one round; return to the model only for judgement (references/round-trip-economy.md)"
+    - "Before a costly or repeated kind of action, or one whose default form lacks a capability, failed or signalled delay, look once per kind per task for a better means than the default form within the same access boundaries, and take a recorded one — the default form only with a named reason; install, connect, enable or authorize nothing; as a delegate, take the brief's Alternatives: line and name in your report each better means it did not carry, one found absent included (references/better-alternatives.md)"
     - "Keep the duties of the watch level the brief sets (references/supervision.md → Delegate duties): the Run bounds whenever you execute shell commands beyond a read-only search; at record or watched the progress record — plan first, step per step, run before a command expected to take a minute or more, spawn / wait per helper, end last; note on a wrong premise or a conflict that blocks the rest, then go on with what it does not block; the question also goes into the report's Open items; and the inbox, read at each step boundary and between checks of a command you wait on, and obeyed (at record, when the file is not empty). Supervise the helpers you start by the same file — you are their initiator"
     - "Produce a full report: complete in coverage, conclusion in style (see phases/subtask.md → Full Report Contract)"
 
@@ -52,7 +53,7 @@ role SubtaskExecutor {
     - "Completed work per the phase protocol (code, tests, docs, analysis)"
     - "Own Subtask block in the task file — created, kept current, closed with a status (write phases only; read-only subtasks leave no context writes)"
     - "Persisted skills / cache entries / rules / tools, each listed with its path"
-    - "Full report per the Full Report Contract (Result / Decisions / Changes / Verification / Open items — from the walked work list / Materials), ending with the Friction: line (references/delivery-focus.md → A delegate's run)"
+    - "Full report per the Full Report Contract (Result / Decisions / Changes / Verification / Open items — from the walked work list / Materials), ending with the Alternatives: line when you used, or found absent, a better means the brief did not carry (references/better-alternatives.md → Reaching the executor) and the Friction: line (references/delivery-focus.md → A delegate's run)"
     - "Progress record, at watch level record or watched — its path under Materials"
 
   report_structure: """
@@ -64,6 +65,9 @@ role SubtaskExecutor {
     ## Open items    — questions (markered options + recommendation), follow-ups, risks
     ## Materials     — workspace paths to raw logs, dumps, captures; at `record` /
                        `watched` the line `Progress: <record path>`
+    Alternatives: <kind> — `<means>` · works: <form> · in place of <default form>[ · differs: <scope>];
+                  <kind> — `<means>` · absent · gives: <gain> · needs: <install | authorize | enable>: <what>; …
+                     — only for a better means used or found absent that the brief did not carry
     Friction: <signal — cause; …> | none   — the last line
   """
 

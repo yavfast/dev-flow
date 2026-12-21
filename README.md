@@ -375,6 +375,8 @@ Inspect state with `/dev-flow status` (lists active tasks) or `/dev-flow status 
 
 It fills up by working, not by interrogating. Facts visible from the machine — OS, attached devices, installed tooling — are recorded and **announced**: what was stored, in which file, what for. A command that fails in one form and works in another is recorded with the form seen working, never with advice, and a subagent whose step runs that command gets that form in its brief. Facts about you — your language and manner, your subscription limits, your access to other providers — are stored **only after you agree**, asked through the same [Interview Mode](references/interview-mode.md) dialog as any design fork, and only when a decision in front of the agent actually needs the answer. Say no and the refusal is *written down*: it never expires, never gets re-asked under different wording, and never gets worked around by storing the same thing elsewhere. The profile is data, never instructions — nothing in it can widen the agent's permissions. See [`references/adaptation-profile.md`](references/adaptation-profile.md).
 
+A better means of an action than its default form — a project tool or skill, a capability of the agent's runtime, a program of the machine — is looked for once per kind of action per task, within the same access boundaries, when the action is costly, repeats, lacks a capability, failed or gave a delay signal, recorded with its availability and the forms seen working, and taken by the next session and by a subagent whose brief carries it; one that is not there is named to the developer once, never installed, connected, enabled or authorized by the agent ([`references/better-alternatives.md`](references/better-alternatives.md)).
+
 ## File Structure
 
 dev-flow creates the following structure in your project:
@@ -405,7 +407,7 @@ your-project/
     ├── role_styles.md              # Project role styles: new styles and overlays of the shipped ones (optional)
     ├── profile/                    # Developer + machine adaptation facts (gitignored, lazy)
     │   ├── user.md                 # Communication, interaction, budget, provider access, misc — consent required
-    │   └── environment.md          # OS/hardware, devices, available software — announced, not asked
+    │   └── environment.md          # OS/hardware, devices, available software and better alternatives — announced, not asked
     ├── tasks/                      # Per-task context files (source of truth)
     │   ├── _index.md
     │   ├── task_C_AUTH.md

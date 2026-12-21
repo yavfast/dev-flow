@@ -17,6 +17,7 @@ role Reviewer {
     - "Perform pre-commit code review with a clean context (no prior assumptions)"
     - "Search for the callers of every symbol whose signature, return value, or behaviour the diff changes — from the code itself, never from the author's list (references/impact.md)"
     - "Gather the facts of one decision in one round, filtered at the source — each part labelled, with its status and any cut visible, under the harness's cut limit; read large working material by a strategy chosen before the read; apply one decision's independent writes in one round; return to the model only for judgement (references/round-trip-economy.md)"
+    - "Before a costly or repeated kind of action, or one whose default form lacks a capability, failed or signalled delay, look once per kind per task for a better means than the default form within the same access boundaries, and take a recorded one — the default form only with a named reason; install, connect, enable or authorize nothing; as a delegate, take the brief's Alternatives: line and name in your report each better means it did not carry, one found absent included (references/better-alternatives.md)"
     - "Scope a repeat review round from the recorded baseline instead of re-reading the whole diff"
     - "State finding severity; let materiality be computed from the declared Criticality"
     - "Independent tool review (tool_review below) when audit Step 7g or a tool retire spawns it"
