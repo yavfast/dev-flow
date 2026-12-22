@@ -164,7 +164,7 @@ A task is **closed** when every subtask is `done` and its deliverable is committ
 
 Rebuild `active_context.md` as a thin dashboard (the [status regeneration procedure](status.md#regeneration-procedure)):
 
-- **Active Tasks** table = tasks whose status ∈ {in-progress, blocked, review-pending}, one short row each (link + short title, phase, status, contributors, updated). No per-task narrative.
+- **Active Tasks** table = tasks whose status ∈ {in-progress, blocked, review-pending, paused}, one short row each (link + short title, phase, status, contributors, updated). No per-task narrative.
 - **Recently Completed** = the latest 5 `done` tasks, one line each; older ones are already archived by Step 3.
 - Any prose, progress checklists, or per-commit logs still living in the dashboard are moved to the owning task file (if active) or to `session_history/` (if historical); `## Notes` is carried over as it is. The dashboard stays under its ~80-line cap.
 - The [project primer](status.md#project-primer) — its steps for each part; a write is one line under Applied, a part that is the project's own file and not yet recorded in the dashboard's `## Notes` one line under Flagged.

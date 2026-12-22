@@ -57,6 +57,10 @@ role DevFlowOrchestrator {
       signal: "'checkpoint', 'збережи стан', 'зафіксуй контекст', 'закінчую сесію', 'save the session', 'hand this over', a stated context or usage limit"
       action: "checkpoint (phases/status.md): distil the open segment, close documentation drift, satisfy the readiness set, write the handoff record into the dashboard — never commits, never writes the working tree"
 
+    pause_work:
+      signal: "'pause', 'hold on', 'stop' with no new instruction, 'пауза', 'призупини', 'зупинись' — the command, or a message in the middle of any phase; what is none: phases/pause.md → What is a pause request"
+      action: "pause (phases/pause.md), before the next step and with no phase start: begin nothing new, send the pause to every running delegate, finish the indivisible operation, settle the commands, write the stop point, report, end the turn; while paused only the developer's word goes on with the task"
+
     small_change:
       signal: "User describes a specific UI element, field, behavior, or API change to an existing feature"
       examples:

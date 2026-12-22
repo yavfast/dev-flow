@@ -120,7 +120,7 @@ Keys are the values a card's `Fits` may name.
 | `audit` | audit, every scope | `meticulous` |
 
 - `test`, `review`, `verify`, `audit` and the step `fix:verify` are the **checking phases**; the others are the **making phases**.
-- Commands outside the map — `do` (routing), `status`, `checkpoint`, `resume`, `rule`, `skill`, `tool`, `todo`, cache management — have no style and declare nothing.
+- Commands outside the map — `do` (routing), `status`, `checkpoint`, `pause`, `resume`, `rule`, `skill`, `tool`, `todo`, cache management — have no style and declare nothing.
 - `subtask` has the style of the phase it runs.
 
 ## Selecting the style

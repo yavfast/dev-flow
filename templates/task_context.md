@@ -3,7 +3,7 @@
 > **Task ID:** `task_<ID>` (filename without `.md`)
 > **Created:** YYYY-MM-DD HH:MM
 > **Last updated:** YYYY-MM-DD HH:MM
-> **Status:** `in-progress` (one of: `in-progress` / `blocked` / `review-pending` / `done`)
+> **Status:** `in-progress` (one of: `in-progress` / `blocked` / `review-pending` / `paused` / `done`)
 > **Contributors:** `<agent-id-1>`, `<agent-id-2>`, ...
 > **Autonomy:** `checkpoints` (one of: `checkpoints` / `full — "<quoted developer instruction>"`)
 > **Decision zone:** `concept` — always the developer's (then one entry per level, in level order, each after ` · `: the level key in backticks, ` — `, its ground — `request: «<words>»` / `profile: «<preference>»` / `extended YYYY-MM-DD HH:MM: <cause>` — see `references/decision-levels.md` (dev-flow skill) § The zone line)
@@ -57,7 +57,9 @@ A subtask is a thread of work claimed by one contributor. To join this task, add
 **Work list:** `{phase}` · open · end items: `.dev_flow/checklists/{phase}.md` § End items
 <!-- What arose in the phase, one line per item: - [ ] `{check | report | open}` — {what} — {source}; closed: - [x] `{kind}` — {what} — {source} → {closure}.
      Opened at the phase start, added to in the step where an item arises, walked before the phase ends,
-     then collapsed into one Progress line. See `references/work-list.md` (dev-flow skill). -->
+     then collapsed into one Progress line. See `references/work-list.md` (dev-flow skill).
+     While the block is `paused`, its `**Stop point:**` section stands here, removed at the resume.
+     See `phases/pause.md` § The stop point (dev-flow skill). -->
 
 **Activity:**
 <!-- Content filter (see `references/docs-scaling.md`, dev-flow skill): only incidents (Delay watch signals included), ambiguous decisions,

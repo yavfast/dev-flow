@@ -110,7 +110,7 @@ One line per event, appended, never rewritten:
 | `spawn` | `<child run id> level=<level> exp=<M>m` | no | a helper started; a helper at `none` is named by its `<name>` |
 | `wait` | `<child run id or what> exp=<M>m` | yes | the run waits and does nothing else until it ends |
 | `note` | — | no | a wrong premise or a conflict that blocks the rest ([Delegate duties](#delegate-duties)) |
-| `end` | `done` \| `blocked` \| `stopped` | — | the last line; the report follows. The initiator writes it for a run it stopped ([The stall ladder](#the-stall-ladder)) |
+| `end` | `done` \| `blocked` \| `stopped` \| `paused` | — | the last line; the report follows — after `paused`, the pause report ([A delegate on pause](../phases/pause.md#a-delegate-on-pause)). The initiator writes it for a run it stopped ([The stall ladder](#the-stall-ladder)) |
 
 ```
 2026-11-16T19:40:05+02:00 plan steps=3 exp=20m -- run the auth suite, triage failures
@@ -138,6 +138,7 @@ A line that does not parse — a time that is not ISO 8601 with its offset, does
 | `stop` | ends at once: `end stopped`, a report of one line per finished step |
 | `info` | takes the fact into account |
 | `scope` | re-plans: a new `plan` |
+| `pause` | stops at the next boundary by the time its text gives, ends `end paused` with a pause report ([A delegate on pause](../phases/pause.md#a-delegate-on-pause)) |
 
 The direct initiator writes it; an ancestor only as [Nesting](#nesting) allows. At `record` the inbox stays empty until one of them writes to it. The delegate reads it after the same check as the initiator ([The brief](#the-brief)); a failed check → it leaves the inbox unread and writes a `note`. The delegate acts on the lines it has not acted on before; a line that does not parse — its time by the record's rule, or an unknown instruction — is skipped. Where the harness delivers a message to a running agent, the initiator may use it instead — it too arrives only when the delegate next takes its turn, so neither reaches a delegate blocked inside a command. A harness may move a foreground command to the background when the call's own timeout runs out and give the delegate its turn back; the command runs on, and the delegate waits for it with checks, reading the inbox between them ([The brief](#the-brief), Run bounds).
 
@@ -271,7 +272,7 @@ done
 
 To **re-arm** is to run the watcher again on the same run, with the `WATCH_FROM` and `WATCH_NOTED` it had — only while its delegate runs ([Only while the delegate runs](#the-watcher)). Two moves change one of them: after the initiator has acted on silence — judged a run "slow but alive", taken ladder step 2 or 3 — `WATCH_FROM=$(date +%s)`, so the silence it has just acted on does not fire again at once (to re-arm **from now**); after it has handled a `note`, `WATCH_NOTED="<run id> <time> <line>"` from that note. A note is not silence: it moves no floor.
 
-- `done` → where the harness reports the finish (the harness's completion notice), wait for that notice — the report comes with it; then read the report: the conclusion, not the dump.
+- `done` → where the harness reports the finish (the harness's completion notice), wait for that notice — the report comes with it; then read the report: the conclusion, not the dump. The outcome `paused` → its pause report goes into the stop point ([Pause](../phases/pause.md#the-pause)).
 - `note` → read the line; answer through the inbox or a harness message, or let the run go on; re-arm with `WATCH_NOTED` set to its key.
 - `stall` → [the stall ladder](#the-stall-ladder).
 - `expired` → re-arm.
@@ -295,6 +296,8 @@ Step 1's verdict picks the first step to take; after it, each step only when the
 | 6 Re-delegate once | a fresh delegate with the salvage and the cause of the stall in its brief, or finish inline; the same work stalls a second time → stop delegating it and tell the developer the cause | — |
 
 **Which process step 2 may stop.** The match uses the `run` event of the command step 1 named. That command has no `run` line, or its text is empty up to its first quote or shell operator (it begins with one, or there is none) → no process qualifies: an empty text is in every command line. List the processes with their ages and command lines (`LC_ALL=C ps -eo pid,ppid,etimes,args`; a start time is now − `etimes`). A candidate started within a minute of that event, and its command line contains the event's text up to its first quote or shell operator (`'` `"` `$` `` ` `` `|` `&` `;` `<` `>` `(`) — a process's command line shows its arguments with the shell's quotes removed, so `python3 -c 'import time'` is matched by `python3 -c`. Drop every candidate that is an ancestor of another candidate — the shell a harness wraps the command in. Exactly one left, and it is the command step 1 named or the shell wrapping it → stop it and its descendants by process id, deepest first: a script that hands over to another program (`./gradlew` → `java`) or a compound command (`cd x && cmd`) leaves only the wrapper as a candidate, and the hung program is its descendant. Otherwise — none, several, or another command — step 3. Never a pattern kill (`pkill -f`, `killall`): a harness may run the main agent's and every subagent's commands under one parent.
+
+**At a pause** the initiator takes steps 4 and 5 alone (no harness stop → `stop` in the inbox and no `end` line: the run stays `running` until it writes its own), for a run that has not ended at the pause limit, unless it or a run of its subtree runs a command that is unsafe to cut, then settles what was left running; that stop is no stall and counts toward no repeat of step 6 ([Pausing delegates](../phases/pause.md#pausing-delegates)).
 
 **Who acts.** The initiator, on its own, through step 6; its next message to the developer names the stall and the steps taken.
 

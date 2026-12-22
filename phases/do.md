@@ -8,7 +8,7 @@
 - [Start Checklist](#start-checklist) — Before routing: a due outcome check, the named ticket, the named review level, the intent type and change class
 - [Procedure](#procedure) — Steps 1–7: load context + gates, interpret intent (intent table, Change Classes), clarify, route Scenarios A–D, wrap-up
 - [Batch of Tasks](#batch-of-tasks) — two or more tasks in one request: disjoint file sets, one design sign-off, one commit sign-off table, one commit per approved row in each repository of its task
-- [Routing Decision Tree](#routing-decision-tree) — ASCII tree from request shape to target phase: resume, checkpoint, change, fix, docs, status, catalogues, audit, ask, adopt, todo
+- [Routing Decision Tree](#routing-decision-tree) — ASCII tree from request shape to target phase: resume, checkpoint, pause, change, fix, docs, status, catalogues, audit, ask, adopt, todo
 - [Output Style](#output-style) — Chat vs documentation registers and the Style gate the orchestrator passes to the executing phase
 
 ## Purpose
@@ -91,6 +91,7 @@ Analyze the freeform request against the loaded context to determine:
 |-------------|-----------|-----------|
 | **Continue / re-enter** | "continue", "resume", "продовжуй", "де зупинились", a fresh session with no new information, active context has a next step | [resume](status.md#resume--re-enter-a-task-in-a-fresh-session) — it establishes state first, then continues via Scenario A |
 | **Fix the state before leaving** | "checkpoint", "збережи стан", "зафіксуй контекст", "закінчую сесію", "save the session", "hand this over", "I'm hitting the context limit" | [checkpoint](status.md#checkpoint--fix-the-task-for-a-session-boundary) |
+| **Pause the work** | "pause", "hold on", "stop" with no new instruction, "пауза", "призупини", "зупинись" — by [What is a pause request](pause.md#what-is-a-pause-request) | [pause](pause.md) |
 | **Add/change feature** | UI element, field, behavior description, "додай", "зміни", "add", "change" | spec → plan → implement |
 | **New feature or idea** | Broad new capability, no existing documents match | concept → spec → plan → implement |
 | **Fix documentation** | "update docs", "propagate", "оновити специфікацію" | propagate |
@@ -238,6 +239,10 @@ User request received
 ├─ "checkpoint" / "save the state" / "ending the session" / context limit reached
 │   └─ checkpoint → distil, close doc drift, satisfy the readiness set,
 │                  write the handoff record into the dashboard
+│
+├─ "pause" / "hold on" / "stop" with no new instruction
+│   └─ pause → stop the delegates and commands, finish the indivisible operation,
+│              write the stop point; resume goes on from it
 │
 ├─ Describes UI/API/behavior change
 │   ├─ Small (affects 1–2 spec sections)

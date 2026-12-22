@@ -104,7 +104,7 @@ Before the phase ends — before its report, before the stop that follows it, be
 
 Then: no stop → [Finish](#finish) at once. A stop → the section becomes `walked`, the stop is presented from the walked list, and the agent waits.
 
-A phase that ends early — a route change, the developer stops it — walks with what it has: each `open` item with no answer gets a route, each open `check` is `CHECK_OPEN`. No section at the phase end → the end items alone, and the report block says `work list: absent`.
+A phase that ends early — a route change, the developer stops it; a [pause](../phases/pause.md) ends no phase — walks with what it has: each `open` item with no answer gets a route, each open `check` is `CHECK_OPEN`. No section at the phase end → the end items alone, and the report block says `work list: absent`.
 
 ## Finish
 
@@ -168,7 +168,7 @@ The End items section of a phase checklist file takes these items word for word,
 
 ## Rules and edge cases
 
-- **V1 — Who keeps a list.** A command that writes a task file and runs as a phase of its own: `onboard`, `research`, `concept`, `spec`, `plan`, `implement`, `test`, `review`, `verify`, `propagate`, `fix`, `rule`, `skill`, `tool`, `audit`, `adopt`; a `subtask` participant running one of them keeps its list in its own block. No list: `ask` and `status` (with `checkpoint` and `resume`: they read and repair the current list, and give the start record's chat line only, so the `**Phase start:**` line keeps naming the list's phase), a request of `rule`, `skill` or `tool` that writes nothing (list, show, find), `todo` (a planning record only), `do` (a router: each phase it runs keeps its own, the trivial route included), a command running inside another phase (an inline `todo`, a `subtask` initiator), a delegate briefed for one step.
+- **V1 — Who keeps a list.** A command that writes a task file and runs as a phase of its own: `onboard`, `research`, `concept`, `spec`, `plan`, `implement`, `test`, `review`, `verify`, `propagate`, `fix`, `rule`, `skill`, `tool`, `audit`, `adopt`; a `subtask` participant running one of them keeps its list in its own block. No list: `ask` and `status` (with `checkpoint` and `resume`: they read and repair the current list, and give the start record's chat line only, so the `**Phase start:**` line keeps naming the list's phase), `pause` (the list of the phase it interrupts keeps its state — [Pause](../phases/pause.md)), a request of `rule`, `skill` or `tool` that writes nothing (list, show, find), `todo` (a planning record only), `do` (a router: each phase it runs keeps its own, the trivial route included), a command running inside another phase (an inline `todo`, a `subtask` initiator), a delegate briefed for one step.
 - **V2 — Single writer.** Only the block's author writes its sections; the exception is `audit` [Step 2](../phases/audit.md#step-2--reconcile-task-state-with-reality). An initiator never writes a delegate's list, nor a delegate the initiator's.
 - **V3 — Item form.** One line, the kind in backticks, `what` and `source` separated by ` — `, an optional ` · was check: <reason>` after the source, a closure after ` → `.
 - **V4 — When written.** `check` and `open` only when not closed in the step where they arose; `report` always.

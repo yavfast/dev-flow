@@ -1,4 +1,4 @@
-> dev-flow project primer · `.dev_flow/` · version 5 — generated from the dev-flow skill (`templates/primer_dev_flow.md`); do not edit: the skill replaces this file with a newer version.
+> dev-flow project primer · `.dev_flow/` · version 6 — generated from the dev-flow skill (`templates/primer_dev_flow.md`); do not edit: the skill replaces this file with a newer version.
 
 # `.dev_flow/` — the working directory of dev-flow
 
@@ -42,7 +42,7 @@ A directory appears when it is first needed; a project may have only some of the
 
 The task files under `tasks/` are the source of truth. `active_context.md` and `tasks/_index.md` are derived views: when they disagree with the task files, the task files win and the views are rebuilt from them.
 
-A task file is shared by several agents. Its header carries the task's `Status` (`in-progress`, `blocked`, `review-pending`, `done`), its contributors and `Autonomy` — `checkpoints`, or `full` only when the developer's request ordered an unattended run, quoted. `## Intent` holds the goal, the target state and the expected result. Each contributor owns one `### Subtask:` block — goal, progress, exactly one `**Next:**` item while it is in progress, the work list of its running phase, activity.
+A task file is shared by several agents. Its header carries the task's `Status` (`in-progress`, `blocked`, `review-pending`, `paused`, `done`), its contributors and `Autonomy` — `checkpoints`, or `full` only when the developer's request ordered an unattended run, quoted. `## Intent` holds the goal, the target state and the expected result. Each contributor owns one `### Subtask:` block — goal, progress, exactly one `**Next:**` item while it is in progress, the work list of its running phase, activity. A `paused` block also holds a `**Stop point:**` — where the work stopped; it goes on only when the developer says so.
 
 The rules for writing it, quoted:
 
@@ -50,7 +50,7 @@ The rules for writing it, quoted:
 - "Check off Progress, set `**Next:** <step> — <phase file> § <section>`, append Activity (incidents, ambiguous decisions, structural events only), add the work list items that arose (Work List → Add); refresh `Last updated`." — the phase file and section name a file of the skill; Work List is the skill's `references/work-list.md`.
 - "No logs, diffs, or narratives in context files; never link a `/tmp` path from a doc or task file".
 
-Source: SKILL.md § Rules for all phases
+Source: SKILL.md § Rules for all phases; phases/pause.md § While paused
 
 `todos/` holds work captured for later: what to do, why, and the trigger that brings it back. A record is not a task: it runs when the developer asks for it. `session_history/` keeps what was archived from the task files and the dashboard.
 

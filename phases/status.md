@@ -4,7 +4,7 @@
 
 - [Purpose](#purpose) — What this phase loads, fixes, and re-enters; owns the read/write protocol every phase follows; reports drift, audit resolves it
 - [Command](#command) — The three invocations: `status [task_id]` reports, `checkpoint [note]` fixes a session boundary, `resume [task_id]` re-enters
-- [Roles](#roles) — Each phase role updates its own subtask block; ContextTracker is the dedicated read/write/regenerate/checkpoint/resume worker
+- [Roles](#roles) — Each phase role updates its own subtask block; ContextTracker is the dedicated read/write/regenerate/checkpoint/resume worker, and writes the record of a pause
 - [Context Files](#context-files) — `.dev_flow/` layout, source-of-truth rule (task files win over derived indexes), templates, legacy single-file migration
 - [Collaboration Model (read first)](#collaboration-model-read-first) — Table of who may edit each region of a shared task file; no exclusive locking, no time-based takeover
 - [Start Checklist](#start-checklist) — One item per command: `status` changes nothing, `checkpoint` before its movements, `resume` never writes the working tree
@@ -20,7 +20,7 @@
 
 Load the active development context into the session so you can quickly resume where you (or other contributors) left off, without re-reading all documents from scratch.
 
-This phase owns the whole **session boundary**, not just the report: `status` tells you where things stand, [`checkpoint`](#checkpoint--fix-the-task-for-a-session-boundary) fixes a task into durable state before a session ends, and [`resume`](#resume--re-enter-a-task-in-a-fresh-session) re-enters it in a fresh one. The three share one protocol, so a task written by any of them is readable by all.
+This phase owns the whole **session boundary**, not just the report: `status` tells you where things stand, [`checkpoint`](#checkpoint--fix-the-task-for-a-session-boundary) fixes a task into durable state before a session ends, and [`resume`](#resume--re-enter-a-task-in-a-fresh-session) re-enters it in a fresh one, or after a [pause](pause.md). The three share one protocol, so a task written by any of them is readable by all.
 
 Status also defines the **read/write protocol** that every other phase follows when touching the context files — read this whenever you need to update task state safely under multiple AI contributors.
 
@@ -41,7 +41,7 @@ For the periodic whole-directory revision see the [audit phase](audit.md): `stat
 ## Roles
 
 - Each phase role updates its own subtask block as it runs.
-- **ContextTracker** ([context-tracker.ai.md](../roles/context-tracker.ai.md)) is the dedicated worker for every mode of this phase — read, write, regenerate, checkpoint, resume; invoke it when context needs refreshing without executing a phase.
+- **ContextTracker** ([context-tracker.ai.md](../roles/context-tracker.ai.md)) is the dedicated worker for every mode of this phase — read, write, regenerate, checkpoint, resume — and for the record of a [pause](pause.md); invoke it when context needs refreshing without executing a phase.
 
 ## Context Files
 
@@ -173,6 +173,8 @@ For `/dev-flow status` (no argument):
 ```
 
 When the current branch has an upstream, **Warnings** names the unpushed commits — the count and the age of the oldest; the commit sign-off shows them in the same form ([Developer Checkpoints](../references/developer-checkpoints.md)). `status` changes nothing, so it counts against the last fetched state and does not fetch. No git, no upstream, or nothing unpushed → no line.
+
+A `paused` task stands in **Active** with the time of its pause — `• task_C_AUTH — implement — paused since 14:05` — and `status <task_id>` adds the lines of its [stop point](pause.md#the-stop-point).
 
 If `/tmp/{project-slug}/agents/` holds live progress records — the last event not `end`, the last line younger than a day — include **Live delegates**, one line per run: run id, `k/N` of its last `step`, its last event, the minutes since it against its `exp`, and `silent` when the [silence threshold](../references/supervision.md#silence-threshold) is passed. No live record → no block. `status` reads the records only; it never stops or messages a run.
 
@@ -377,7 +379,7 @@ It is the [Transition Checkpoint](../references/experience-capture.md#transition
 
 **"Checkpoint" in three senses.** The *command* is this section. The *Transition Checkpoint* is the reflection procedure it invokes in movement 1 — also fired at ordinary phase and subtask boundaries by the [write protocol](#write-protocol). A *developer checkpoint* is neither: it is a stop where the agent waits for the developer ([SKILL.md → Developer Checkpoints](../SKILL.md#developer-checkpoints)).
 
-**When to run it.** Before ending a session with work still open; when [context pressure](../references/experience-capture.md#context-pressure--a-tiered-proxy-driven-trigger) reaches `recommend-handoff`; before handing a task to another contributor; before any long interruption.
+**When to run it.** Before ending a session with work still open; when [context pressure](../references/experience-capture.md#context-pressure--a-tiered-proxy-driven-trigger) reaches `recommend-handoff`; before handing a task to another contributor; before any long interruption. To stop the work and stay in the session, run [`pause`](pause.md); a checkpoint of a `paused` task leaves its status and its stop point as they are.
 
 **Before the movements.** If the dashboard is unparseable, run the [regeneration procedure](#regeneration-procedure) first; if the task file is over its line cap, run the [archive cycle](#session-history-archive) first; then checkpoint.
 
@@ -461,7 +463,7 @@ It composes what this file already defines — the [read protocol](#read-protoco
 
 ### The three movements
 
-1. **Re-attend, then read.** Re-read the [session working memory](../references/cache.md#session-working-memory-l1) area first — it survives a compaction — then the dashboard's `## Resume` section, the dashboard tables, and the relevant task files through the [read protocol](#read-protocol), **Steps 1–3 only** — Step 4's summary block and Step 5's continuation question belong to `status`, and resume runs its own decision below instead. In a task file read the Current Work Item and the `Next` item with your work list section — `Next` says what to do next, the list what the phase still owes ([Work List](../references/work-list.md)) — then the section `Next` names.
+1. **Re-attend, then read.** Re-read the [session working memory](../references/cache.md#session-working-memory-l1) area first — it survives a compaction — then the dashboard's `## Resume` section, the dashboard tables, and the relevant task files through the [read protocol](#read-protocol), **Steps 1–3 only** — Step 4's summary block and Step 5's continuation question belong to `status`, and resume runs its own decision below instead. In a task file read the Current Work Item and the `Next` item with your work list section — `Next` says what to do next, the list what the phase still owes ([Work List](../references/work-list.md)) — then the section `Next` names. A `**Stop point:**` in your block, or in the block whose work you take over → the task is paused, and [Resume a paused task](pause.md#resume-a-paused-task) adds its steps to these movements.
 2. **Reconcile against reality.** Compare the recorded state with the working tree: branch, uncommitted changes, and whether the artifacts the task claims to have produced exist. The record is a **claim**; the tree is the **evidence**. Emit one verdict — `matches` · `diverged (<what>)` · `unverifiable (<why>)` — and never silently trust a claim the tree contradicts.
 3. **Decide and act.** Take exactly one branch:
 
@@ -536,7 +538,7 @@ When the indexes look wrong (missing rows, stale entries, conflict markers, file
 1. List `tasks/task_*.md`.
 2. For each file, read the header (Task ID, Contributors, Status, Last updated, Current Work Item.Pipeline phase, title from `# Task: …`).
 3. Rewrite `active_context.md`:
-   - Active table from files with `Status` ∈ {in-progress, blocked, review-pending}.
+   - Active table from files with `Status` ∈ {in-progress, blocked, review-pending, paused}.
    - Recently Completed from files with `Status: done`, sorted by Last updated desc, keeping the latest 5.
    - **`## Resume`** section from the existing handoff records: keep a record only while its task is in the rebuilt Active table, keep the latest record per Task ID, drop the rest. A record is never *invented* here — regeneration reproduces what a [checkpoint](#checkpoint--fix-the-task-for-a-session-boundary) wrote or omits the section entirely.
    - **`## Notes`** carried over as it is.

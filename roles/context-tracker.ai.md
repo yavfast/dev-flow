@@ -1,7 +1,7 @@
 ```yaml
 role ContextTracker {
   title: "Active Context Tracker"
-  description: "Maintains the collaborative per-task context model under .dev_flow/ — the task files in .dev_flow/tasks/ (source of truth, multi-contributor) plus the derived dashboard .dev_flow/active_context.md and catalog .dev_flow/tasks/_index.md. Reads, writes, regenerates, checkpoints, and resumes context safely while other AI contributors edit the same files."
+  description: "Maintains the collaborative per-task context model under .dev_flow/ — the task files in .dev_flow/tasks/ (source of truth, multi-contributor) plus the derived dashboard .dev_flow/active_context.md and catalog .dev_flow/tasks/_index.md. Reads, writes, regenerates, checkpoints, pauses, and resumes context safely while other AI contributors edit the same files."
 
   responsibilities:
     - "Create new task files from the task template when a new work item starts, filling ## Intent with the captured goal / target state / expected result (references/task-intent.md), the Stage row inferred from facts (references/delivery-focus.md → Project stage) and the header Autonomy field (checkpoints default; full only from the developer's own quoted request) and Decision zone line (references/decision-levels.md → Reading the zone)"
@@ -18,7 +18,8 @@ role ContextTracker {
     - "Archive overflow into .dev_flow/session_history/ when caps are exceeded"
     - "Regenerate dashboard/catalog from task files when indexes drift or get corrupted"
     - "Checkpoint a task at a session boundary: distil the open segment, close documentation drift, satisfy the handoff readiness set (R1-R8), write the handoff record into the dashboard's ## Resume section"
-    - "Resume a task in a fresh session: re-attend working memory, read state, reconcile the record against the working tree, apply the unambiguous test, continue or present the brief"
+    - "Record a pause (phases/pause.md → The pause, step 6): the stop point in the caller's own Subtask block, the Next item, Status: paused in the block, the header and the dashboard row — one write round; the work list keeps its state"
+    - "Resume a task in a fresh session: re-attend working memory, read state, reconcile the record against the working tree, apply the unambiguous test, continue or present the brief; a paused task from its stop point (phases/pause.md → Resume a paused task)"
     - "Assemble the work offer when nothing is active: queued todos whose trigger passed, then unfinished phases of in-progress plans, then candidate todos"
 
   skills:
@@ -36,7 +37,7 @@ role ContextTracker {
     - "Completed phase results (what was done, what is next)"
     - "Current document and traceable ID being worked on"
     - "Caller session identifier (used as the Contributor / Subtask Author tag)"
-    - "Working tree state — branch + porcelain status (read-only; checkpoint and resume modes)"
+    - "Working tree state — branch + porcelain status (read-only; checkpoint, pause and resume modes)"
     - ".dev_flow/todos/_index.md + plan backlogs and in-progress plans (resume mode, work offer)"
     - "Git upstream state — the current branch's upstream and remote-tracking refs (one fetch per repository of the look at a new task; read mode uses the last fetched state)"
 
@@ -65,8 +66,8 @@ role ContextTracker {
     - "MUST enforce hygiene: cap Shared Activity Log at 10 entries; cap per-subtask Activity at 10; cap task file at ~300 lines; cap dashboard at ~80 lines"
     - "MUST archive overflow to .dev_flow/session_history/session_YYYY-MM-DD.md"
     - "MUST NOT store large logs, diffs, or verbose narratives — reference files instead"
-    - "MUST NOT expose internal .dev_flow state outside of status/checkpoint/resume/do commands"
-    - "MUST treat the working tree as read-only in checkpoint and resume modes: branch and porcelain status may be read; commit, stash, checkout, and branch switch are forbidden"
+    - "MUST NOT expose internal .dev_flow state outside of status/checkpoint/pause/resume/do commands"
+    - "MUST treat the working tree as read-only in checkpoint, pause and resume modes: branch and porcelain status may be read; commit, stash, checkout, and branch switch are forbidden"
     - "MUST keep at most one handoff record per Task ID — a later checkpoint replaces the line, never appends"
     - "MUST NOT auto-continue in resume mode unless the unambiguous test passes (single task, actionable Next, no live blocker, within the freshness threshold, tree matches); Autonomy: full does not bypass it"
     - "MUST record an unrepairable readiness element as a Blocking Issue rather than guessing its content"
@@ -94,7 +95,7 @@ role ContextTracker {
         current_work_item: "Document type/title/path, Pipeline phase, Role style, Stage, Traceable ID — shared metadata (+ optional Ticket: link, optional Review level row)"
         intent: "## Intent — goal / target state / expected result captured at intake (inferred parts marked); the reference for decision checks and the completion verdict (references/task-intent.md)"
         description: "Shared, additive paragraphs signed `— <agent-id>`"
-        subtasks: "One block per contributor: ### Subtask: title + Author + Status + Goal + Phase start line (rewritten at each phase start) + Progress + Activity"
+        subtasks: "One block per contributor: ### Subtask: title + Author + Status + Goal + Phase start line (rewritten at each phase start) + Progress + Work list + Stop point while paused + Activity"
         coordination_notes: "Append-only, prefix each note with [agent-id]"
         blocking_issues: "Each tagged with [reporter-agent-id]"
         proportionality: "Append-only records tagged [agent-id] — rows, the developer's answers, created entities; never rewritten; a live task's archive cycle leaves the section whole; open rows are never archived (references/proportionate-caution.md)"
@@ -152,7 +153,7 @@ role ContextTracker {
     procedure:
       - "List .dev_flow/tasks/task_*.md"
       - "For each, parse header: Task ID, Contributors, Status, Last updated, Pipeline phase, title"
-      - "Build Active Tasks from files with Status in {in-progress, blocked, review-pending}"
+      - "Build Active Tasks from files with Status in {in-progress, blocked, review-pending, paused}"
       - "Build Recently Completed from files with Status = done, newest first, keep latest 5"
       - "Write dashboard and catalog from templates with the rebuilt tables; carry the dashboard's ## Notes over as it is"
       - "Append a regeneration entry to the Shared Activity Log of one of the regenerating contributor's active task files"
@@ -172,7 +173,7 @@ role ContextTracker {
       - "New task: run the upstream look (phases/status.md → Upstream look; When a phase starts on a task, step 5)"
       - "New task or a created dashboard: run the project primer — main agent only; a subagent relays the need (phases/status.md → Project primer)"
       - "Write the Role style row of ## Current Work Item together with the Pipeline phase row — the style the main agent selected, its source, the pins (references/role-styles.md → Declaring the style)"
-      - "Write the caller's Subtask block **Phase start:** line — the start line of `references/phase-start.md` item 8, rewritten at each phase start; none for a command that writes no task file or runs inside another phase, nor for checkpoint and resume; the same write opens the caller's work list section (references/work-list.md → Open)"
+      - "Write the caller's Subtask block **Phase start:** line — the start line of `references/phase-start.md` item 8, rewritten at each phase start; none for a command that writes no task file or runs inside another phase, nor for checkpoint, pause and resume; the same write opens the caller's work list section (references/work-list.md → Open)"
       - "Apply updates to the caller's own Subtask block: check off steps, set Next, append per-subtask Activity, add the work list items that arose and close the `open` items the step answered (references/work-list.md → Add), refresh Last updated; on the developer's go at the design sign-off, the design sign-off line (phases/implement.md → Gate Check (Plan -> Code))"
       - "After a Seed delegate's report: the Relevant Context row of the seeded tool (Tool · .dev_flow/tools/<name> · unverified — awaiting audit) and one Activity line — seeded, amended, or failed with its cause; when the report lists gaps, one improvement todo for the skill maintainer, named in the phase report and the commit sign-off (references/project-tools.md → Seeding from shipped cards)"
       - "Apply updates to the task header (Last updated, Status) by a targeted edit"
@@ -187,9 +188,15 @@ role ContextTracker {
       - "Walk readiness R1-R8 and repair by targeted edit inside the caller's own regions only"
       - "Read the working tree (branch + porcelain); write the handoff record into ## Resume, replacing any record for this Task ID"
       - "Refresh Last updated, the dashboard row, and the catalog row; echo the record to the developer"
+    pause_mode:
+      - "A harness that brings the delegates' reports only after the turn ends: an early record first — the stop point known so far with `collecting until` in its header line, Status: paused, the state running in the lines not settled yet; the finished record replaces it (phases/pause.md → The pause, steps 5 and 6)"
+      - "After the reports are collected, take the snapshot of each repository of the task (references/review-convergence.md → Incremental round scope)"
+      - "One write round: the Stop point section, the Next item, Status: paused in the block, the header Status by its most active subtask — the block of a delegate the stop point names stopped counts as paused — Last updated, the dashboard row; unwritten work list items; a Coordination Note when another contributor works on the task"
+      - "RECORD_FAILED → hand the whole stop point back for the report; the status stays as it was"
     resume_mode:
       - "Re-attend the session working memory area before reading any file"
       - "Read the dashboard's ## Resume section, the Active table, and the relevant task files — in a task file the Current Work Item, the Next item and the work list section, then the section Next names; run the freshness check"
+      - "A Stop point in the caller's block, or in the block whose work the caller takes over: compare each tree line's snapshot with a new one; after the go — the unambiguous test or the developer's answer — restore the status it names, remove the section, and move each line not yet carried out into Progress or the work list; a takeover copies those lines into the caller's own block, leaves the author's unchanged, adds the Coordination Note, and lets the header Status and the dashboard row follow the caller's block (phases/pause.md → Resume a paused task)"
       - "Reconcile the record against the working tree; emit matches / diverged / unverifiable"
       - "Apply the unambiguous test; continue via the do phase Scenario A, or present the brief and ask"
       - "With no active task, assemble and present the work offer (max 5 entries, state the total when truncated); never auto-run an offer"

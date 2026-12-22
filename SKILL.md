@@ -5,7 +5,7 @@ description: >
   per-task context in .dev_flow/ survives session limits.
   Use in a project with docs/ or .dev_flow/ for any feature, bug-fix, or docs work: concept/spec/plan authoring, implementation, tests, verification,
   pre-commit review, code->docs propagation, impact assessment, read-only codebase/feasibility questions,
-  research spikes, todos, subtask delegation, codebase onboarding, status, project rules, knowledge skills and project tools,
+  research spikes, todos, subtask delegation, codebase onboarding, status, pausing running work, project rules, knowledge skills and project tools,
   auditing .dev_flow/, docs/ and agent-made tests, session checkpoint/resume ("save state", "continue where we left off"),
   and analyzing an external repo for what to borrow ("adopt", "analyze this repo")
   — preferred over a standalone repo-analysis skill.
@@ -45,7 +45,8 @@ Concept -> [Gate] -> Specification -> [Gate] -> Plan -> [Gate] -> Code -> [Gate]
 | `tool <request>` | Manage project tools |
 | `status` | Show current state; changes nothing |
 | `checkpoint [note]` | Save the current task at a session boundary |
-| `resume [task_id]` | Re-enter in a fresh session: continue the task or offer the next work |
+| `pause [note]` | Halt the session's work on the task, subagents included |
+| `resume [task_id]` | Re-enter in a fresh session or after a pause: continue the task or offer the next work |
 | `audit [scope] [--dry-run]` | Revise `.dev_flow/` and `docs/`, verify project tools, prune trivial agent tests |
 | `adopt <repo>` (aliases `analyze-repo`, `adoption`) | Analyze an external repo → advisory document: what to borrow, what to skip |
 | `ask <question>` | Read-only Q&A about code or feasibility |
@@ -134,6 +135,7 @@ Before a phase ends, before its report, its stop and its [After completing a pha
 - **Access and safety boundaries.** What the agent may do, and which further actions need the developer's confirmation, is set by the project rules (`.dev_flow/rules/`) and the agent's system instructions; file operations that cannot be undone follow **Recovery points** below. When the work needs a secret, a privileged or remote command, or a resource, dev-flow offers mechanisms: an input route outside the chat for the secret, the project runner for the command ([Proportionate Caution](references/proportionate-caution.md)), a sanctioned [access channel](references/access-channels.md) for the resource.
 - **Recovery points.** Before an operation changes or removes a file's existing content — edit, delete, move, in-place rewrite, vcs discard — its path needs a recovery point: an exception class, a file the task created, a repository that holds it, or a verified backup. No point → the first row of [Routes](references/recovery-points.md#routes) whose condition holds — a backup, a commit, the repository recommendation — else the refusal with its argument.
 - **Lost thread** (after a compaction, in a new session). Load the skill again when this text is absent; Read the task file — Current Work Item, `Next`, your work list; Read the section `Next` names; no `Next` or no known task → `resume` (`phases/status.md`).
+- **Pause.** The developer asks to pause — `pause`, or a message mid-work («пауза», "hold on") → act before the next step, with no phase start: begin nothing new, send the pause to every running subagent, finish the indivisible operation, follow [`phases/pause.md`](phases/pause.md). A `paused` task goes on only on the developer's word.
 - **Own compaction.** Editing or compressing your own context: keep the newest copy of this text, drop older ones, keep the task file path and the `Next` item.
 - **After a step.** Check off Progress, set `**Next:** <step> — <phase file> § <section>`, append Activity (incidents, ambiguous decisions, structural events only), add the work list items that arose ([Work List → Add](references/work-list.md#add)); refresh `Last updated`.
 - **Phase boundary.** A targeted edit of the dashboard row. **Transition** (phase/subtask boundary, task switch): Read [Experience Capture → Transition Checkpoint](references/experience-capture.md#transition-checkpoint--the-primary-cadence) and run it.

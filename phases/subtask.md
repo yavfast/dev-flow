@@ -217,6 +217,8 @@ At `watched`, start the subagent in the background, arm one watcher after the sp
 
 When the subagent escalates, answer with the same care as an Interview-Mode reply, by [Decision Levels → A carried fork](../references/decision-levels.md#a-carried-fork): a fork whose level is outside your own initiator zone you decide — pick a marker or amend — recorded `resolved (agent)` with your role as the owner; a hard-floor fork and a fork of your zone you carry up — the main agent to the developer through Interview Mode. Continue the same subagent rather than respawning — its assembled context is the asset — unless [Running a delegate](../references/delegation.md#running-a-delegate) says to start fresh.
 
+The developer pauses the work → the running subagents are paused with it ([Pausing delegates](pause.md#pausing-delegates)); one that ended `paused` comes back at the resume ([Resume a paused task](pause.md#resume-a-paused-task)).
+
 ### Step 5: Receive the full report and integrate
 
 1. Read the report; spot-check the changes it claims (diff, key files); hold each `resolved (agent)` decision of the report against your initiator zone — one at a level of that zone is a carried fork ([Decision Levels → A carried fork](../references/decision-levels.md#a-carried-fork)). Write each run record the report returns into your working memory `runs` ([Run Economy → Run record](../references/run-economy.md#run-record)); a claimed pass is checked against its record — `state` equals your snapshot, `log` shows the exit ([Reuse](../references/run-economy.md#reuse)).
@@ -228,7 +230,7 @@ When the subagent escalates, answer with the same care as an Interview-Mode repl
 
 ## Full Report Contract
 
-Complete in **coverage**, conclusion in **style** — every section present, raw material referenced by path, never inlined:
+Complete in **coverage**, conclusion in **style** — every section present, raw material referenced by path, never inlined; a run its initiator paused returns the pause report in its place ([A delegate on pause](pause.md#a-delegate-on-pause)):
 
 ```
 ▶ <phase>[:<key>] · …  — the start line (`references/phase-start.md`, item 8), the first line
