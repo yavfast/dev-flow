@@ -56,7 +56,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 1. Read `.dev_flow/active_context.md` (the dashboard) if it exists. Identify which task this request relates to:
    - User said "continue" → resume the most recently updated active task that already lists your session in `Contributors`. If only one active task exists, resume it.
    - User described a specific item → match against active task titles/IDs.
-   - No match → this is a new task; a new `tasks/task_<ID>.md` is created before Step 4 routes into the first phase (fields: Step 6), and the [upstream look](status.md#upstream-look) runs before Step 4 routes into the first design or code step, then the [project primer](status.md#project-primer).
+   - No match → this is a new task; a new `tasks/task_<ID>.md` is created before Step 4 routes into the first phase (fields: Step 6; for a request routed to `audit`, only after the audit's Live session item — [Step 0](audit.md#step-0--live-session-check-every-scope) — and not at all when the run is report only, stopped, or under `--dry-run` outside the `code` scope), and the [upstream look](status.md#upstream-look) runs before Step 4 routes into the first design or code step, then the [project primer](status.md#project-primer).
    - The dashboard shows an open outcome check whose trigger is due → offer to reconcile it ([Outcome check](../references/task-intent.md#outcome-check)); run it on the developer's yes, then continue with the request.
 
 2. For the chosen task (continuation), read its file `.dev_flow/tasks/task_<ID>.md`:
@@ -209,7 +209,7 @@ A request that names two or more tasks forms a batch: each checkpoint is held on
 
 **Form.**
 
-1. Open each named task as its own task — file, Intent, change class, route.
+1. Open each named task as its own task — file, Intent, change class, route; an `audit` member gets its file only as [Step 1](#step-1-load-context) says, after its Step 0.
 2. Establish each member's file set: from its design documents and the [Impact Walk](../references/impact.md); for a Trivial change, the files to edit.
 3. Two members' file sets intersect → the task named later in the request leaves the batch and runs after it. An intersection found during the work → the task that reached the shared file second leaves.
 4. Fewer than two members remain → no batch.

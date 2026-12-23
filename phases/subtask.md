@@ -167,7 +167,7 @@ helper-position constraints do not bind you as the phase executor; a read-only
 phase's no-write constraints DO prevail.
 
 ## Context assembly (yours — do first)
-- Join the task file as a Contributor (skip for read-only phases like `ask`):
+- Join the task file as a Contributor (skip for read-only phases like `ask`; for `audit` — after its Step 0, and not at all when the run writes nothing):
   <.dev_flow/tasks/task_<ID>.md> — add yourself to `Contributors`, add your own
   `### Subtask:` block; never edit other contributors' content.
 - Run the phase's own gates: .dev_flow/rules/, skills/, cache/, roles/ indexes and profile/,

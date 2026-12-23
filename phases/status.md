@@ -178,7 +178,7 @@ A `paused` task stands in **Active** with the time of its pause — `• task_C_
 
 If `/tmp/{project-slug}/agents/` holds live progress records — the last event not `end`, the last line younger than a day — include **Live delegates**, one line per run: run id, `k/N` of its last `step`, its last event, the minutes since it against its `exp`, and `silent` when the [silence threshold](../references/supervision.md#silence-threshold) is passed. No live record → no block. `status` reads the records only; it never stops or messages a run.
 
-If `.dev_flow/todos/_index.md` exists, include the **Deferred (todos)** line with the count of `candidate` entries (omit the line when the register is absent or empty). `queued` follow-ups are not counted here — they surface at their originating task's completion, not in this view. It is a pointer, not a listing — `todo` files them, `audit` grooms them. If `.dev_flow/evidence/ledger.yaml` has `open` entries under `outcomes:`, add the outcome-checks line: their count and the nearest trigger ([Outcome check](../references/task-intent.md#outcome-check)).
+If `.dev_flow/todos/_index.md` exists, include the **Deferred (todos)** line with the count of `candidate` entries (omit the line when the register is absent or empty). `queued` follow-ups are not counted here — they surface at their originating task's completion, not in this view. It is a pointer, not a listing — `todo` files them, `audit` grooms them. If `.dev_flow/evidence/ledger.yaml` has `open` entries under `outcomes:`, add the outcome-checks line: their count and the nearest trigger ([Outcome check](../references/task-intent.md#outcome-check)). An `in-progress` plan under `.dev_flow/audit/` → its dashboard line too.
 
 For `/dev-flow status <task_id>`:
 
@@ -296,7 +296,8 @@ The task's last commit is the one after which no step of the task remains: every
    - **dashboard** — targeted edit: move the task's row from "Active Tasks" to "Recently Completed". If that list now exceeds 5 entries, move the oldest into `session_history/session_YYYY-MM-DD.md` and remove the row from the dashboard;
    - **catalog** — the same move, from Active to Recently Completed;
    - **outcome entry** — when the task's `## Intent` carries an Outcome check line; refresh the dashboard's outcome-checks line ([Outcome check](../references/task-intent.md#outcome-check));
-   - **todo record** — a record this task marked `promoted` whose work it did not do → its earlier status back, as the mark names it, with the reason, and the dashboard's counts.
+   - **todo record** — a record this task marked `promoted` whose work it did not do → its earlier status back, as the mark names it, with the reason, and the dashboard's counts;
+   - **audit plan** — the task ran an item of a plan under `.dev_flow/audit/` → its line in the dashboard's Deferred section: the new count, or the line removed when the plan is no longer `in-progress`.
 3. **Stage**, in each [repository of the task](../references/git-workflow.md#repositories-of-the-task), the task's changes and the closure files it tracks — `.dev_flow/` kept as a repository of its own is one. A file its owning repository ignores, or one in no repository → nothing to stage.
 4. **Commit.** One yes covers commits in several repositories → the closure is written before the first and goes into the commit of the repository that tracks it. Order: a submodule before its superproject, whose commit stages the submodule's new commit; apart from that, the repository that tracks the closure files last. A failed commit stops the ones after it. The commit fails (a hook rejects it) → a retry on the same tree keeps the closure staged; a fix that changes the tree → undo the closure and return to review. The commit is abandoned → undo the closure.
 5. **After the commit:** the push, at the commit that completes the work — when approved, or under `Autonomy: full` ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6); the tracker writes, each confirmed, and after a push the *Done* proposals for every ticket it carries ([Ticket Tracker Integration](../references/ticket-tracker.md#what-dev-flow-does-with-it)). Nothing after the commit is written to a file git tracks.
@@ -526,7 +527,7 @@ Continuation itself follows the [write protocol](#when-a-phase-starts-on-a-task)
 When nothing is active, assemble the offer from two sources and present it **ordered**:
 
 1. `queued` records in `.dev_flow/todos/` (and plan backlogs) whose trigger has passed — deferred *because* their context overlapped a task that has since closed.
-2. Unfinished phases of plans whose `Status` is `in-progress` — work already started.
+2. Unfinished phases of plans whose `Status` is `in-progress`, the plans of `audit code` under `.dev_flow/audit/` included — work already started.
 3. `candidate` records in `.dev_flow/todos/` — parked intent.
 
 At most five entries; state the total when the list truncates. Each entry names its source, its reference, what the work is, the trigger it was waiting for (for a `queued` record — and whether it has passed), and the invocation that would start it. Nothing in the offer runs until the developer picks it — the executed work then passes its own gates and commit approval. See [todo](todo.md).
@@ -552,7 +553,7 @@ When the indexes look wrong (missing rows, stale entries, conflict markers, file
    - Recently Completed from files with `Status: done`, sorted by Last updated desc, keeping the latest 5.
    - **`## Resume`** section from the existing handoff records: keep a record only while its task is in the rebuilt Active table, keep the latest record per Task ID, drop the rest. A record is never *invented* here — regeneration reproduces what a [checkpoint](#checkpoint--fix-the-task-for-a-session-boundary) wrote or omits the section entirely.
    - **`## Notes`** carried over as it is.
-   - **Deferred (todos)** section from `.dev_flow/todos/_index.md` + plan backlogs: counts of `candidate`/`queued`, plus a flag line for any record bound to an already-closed plan/task; the outcome-checks line from the `open` entries of `outcomes:` in `evidence/ledger.yaml`. Omit the section if there are no todos and no open outcome checks.
+   - **Deferred (todos)** section from `.dev_flow/todos/_index.md` + plan backlogs: counts of `candidate`/`queued`, plus a flag line for any record bound to an already-closed plan/task; a line for each `in-progress` plan with at least one item under `.dev_flow/audit/`; the outcome-checks line from the `open` entries of `outcomes:` in `evidence/ledger.yaml`. Omit the section if there are no todos, no such plans and no open outcome checks.
 4. Rewrite `tasks/_index.md` the same way.
 5. Append a regeneration entry to the Shared Activity Log of one of your active task files (`HH:MM [your-id] — regenerated indexes`), or to a coordination task if you have none.
 

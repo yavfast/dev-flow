@@ -7,8 +7,8 @@
 - [Role Responsible](#role-responsible) — The Auditor role and the per-lens fan-out of the `code` scope
 - [When to Run](#when-to-run) — Sweep triggers: cadence, status-reported drift, hygiene caps, lagging headers/doc statuses; `code` cadence, reduced mode
 - [Guiding Principles](#guiding-principles) — Reconcile not fabricate, non-destructive (tool `prev/` copies and test pruning excepted), source-of-truth order, safe under contention (a work list section repaired by Step 2), apply-safe/propose
-- [Start Checklist](#start-checklist) — Scope and `--dry-run`, the `code` scope's parsed intent and baseline, never commit
-- [Procedure](#procedure) — Steps 1–9: inventory, reconcile (task headers and work lists), compact & reflect, dashboard, catalog, rules, skills, docs/cache/access (7a–7f), tool verification (7g), tests (7h), report, code
+- [Start Checklist](#start-checklist) — Scope and `--dry-run`, no other live session, the `code` scope's parsed intent and baseline, never commit
+- [Procedure](#procedure) — Steps 0–9: live-session check, inventory, reconcile (task headers and work lists), compact & reflect, dashboard, catalog, rules, skills, docs/cache/access (7a–7f), tool verification (7g), tests (7h), report, code
 - [End Checklist](#end-checklist) — the `code` scope's source check, walked before the phase ends
 - [Report Structure](#report-structure) — Report templates: workspace/docs sweep (applied / work lists / harvested / proposed / flagged / clean) and the `code` scope summary
 - [Safety & Contention](#safety--contention) — What audit may rewrite (derived files, closed tasks) vs targeted-only edits on live task files, the work list section among them; re-read before write
@@ -35,7 +35,7 @@ Audit is also the **declared home of a corpus-wide comparison**. A sweep with no
 
 ### Scope → steps
 
-Each scope runs a defined subset of the [procedure](#procedure); `all` runs the workspace + `docs` + `tests` steps in order (it does **not** run `code`). Skip steps outside the requested scope.
+Each scope runs a defined subset of the [procedure](#procedure); `all` runs the workspace + `docs` + `tests` steps in order (it does **not** run `code`). Skip steps outside the requested scope; Step 0 runs in every scope.
 
 | Scope | Steps | Reconciles |
 |-------|-------|------------|
@@ -88,20 +88,35 @@ This phase is handled by **Auditor**: [roles/auditor.ai.md](../roles/auditor.ai.
 1. **Reconcile, don't fabricate.** A task's real state is determined by evidence: the status of its linked concept/spec/plan in `docs/`, and the git history for its traceable ID. Change a recorded state only when evidence supports it. When evidence is missing or contradictory, **flag it in the report and leave the file unchanged** — never invent a status to make the dashboard look tidy.
 2. **Non-destructive by default.** History is moved, never deleted; the deletions are Step 7g's `prev/` copy of a tool once the tool is bound and Step 7h test pruning — git restores each deleted test and the commit diff shows it. Overflow logs, completed subtask blocks, and closed task files go to `.dev_flow/session_history/`, not to `/dev/null` — never a task file that still holds an open proportionality row. Indexes are regenerable, so they may be rewritten freely — with one exception: **`cache/_index.yaml` is data, not a derived view** (its `source` metadata exists nowhere else), so it is only ever reconciled entry by entry, never regenerated (see [Resource Cache](../references/cache.md)). Task files and history are not regenerable either — they are only ever appended to or relocated intact. Every other edit, move or deletion of a file needs its [recovery point](../references/recovery-points.md) — Step 7g's `prev/` deletion is in its `dev-flow-state` class; Step 7h's deletions take their point like any other (a committed test has its `vcs` point).
 3. **Source-of-truth order.** Task files win over the dashboard and catalog (those are derived). For task *reality*, `docs/` document status and git win over the task header. For rules/skills, the files on disk win over their `_index.yaml`. For the cache, disk decides *existence* (a missing file orphans its entry) but the index owns *metadata* (`source`/`summary` cannot be rebuilt from disk) — flag mismatches, never drop or regenerate entries wholesale (Step 7d).
-4. **Safe under contention.** Audit may run while other contributors hold open subtasks. It may fully rewrite *derived* indexes and *closed* task files — except `## Proportionality`, whose records it only moves, never rewrites — but it must never rewrite a live contributor's Subtask block or their tagged entries in shared sections — those are reconciled only with targeted edits, and only the header/status fields and, by Step 2's work list signs, the work list section. Re-read immediately before each write.
+4. **Safe under contention.** Audit may run while other contributors hold open subtasks, it writes nothing beside another live session ([Step 0](#step-0--live-session-check-every-scope)). It may fully rewrite *derived* indexes and *closed* task files — except `## Proportionality`, whose records it only moves, never rewrites — but it must never rewrite a live contributor's Subtask block or their tagged entries in shared sections — those are reconciled only with targeted edits, and only the header/status fields and, by Step 2's work list signs, the work list section. Re-read immediately before each write.
 5. **Apply the safe, propose the judgement.** Derived/reversible changes (index regen, dashboard trim, archival of done work, header reconciliation backed by git) are applied directly and reported. Judgement calls (merging two rules, deleting a skill, removing a cached resource) are **proposed for confirmation**. Step 7h test pruning is the exception: applied directly. Reflection-harvested lessons follow their own gate instead: written **automatically** through the structural [rule](rule.md)/[skill](skill.md) gate (never an auto-`must`; a contradiction routes to independent review), visible in the commit diff — see Step 3.
 
 ## Start Checklist
 
-Before the first action: the [Phase start checklist](../SKILL.md#phase-start-checklist), then:
+Before the first action: the **Live session** item below, ahead of the phase start's own writes (the phase checklist file, the task file, its dashboard and catalog rows, the primer); then the [Phase start checklist](../SKILL.md#phase-start-checklist), then:
 
 - [ ] **Scope and `--dry-run`** — the scope and its steps from the table (`code` only when named); `--dry-run` → no changes on disk ([Scope → steps](#scope--steps))
+- [ ] **Live session** — no other agent session live in this project, with what shows it; one live → the pause and the developer's choice ([Step 0](#step-0--live-session-check-every-scope))
 - [ ] **`code` scope: intent and baseline** — the parsed `scope`, `lenses`, `depth`, `mode`, `preview_only`, `stage`, each default or assumption stated back, and `REDUCED` when its step 3 marks it; `n/a` for another scope ([Step 9.0](#step-90--parseintent--context-gates))
 - [ ] **Never commit** — `no commit`: present the changes and follow the standard approval rule ([Step 8](#step-8--report))
 
 ## Procedure
 
 Run the steps in order. Skip steps outside the requested `scope`.
+
+### Step 0 — Live-session check (every scope)
+
+Open tasks never stop an audit; another agent session at work in this project does: its writes and the audit's would meet in the same files.
+
+1. **Determine** whether another agent session is live in this project — before the audit's first write, in every scope, `code` included, and again before the first write of a session that resumes an audit. Your own session, the session that delegated the audit to you, and the delegates of either are not another one; a session at work in another project is not in this one. How to find out is yours to choose, by what your runtime, the machine and the project let you see. No way gives an answer → ask the developer.
+2. **None is live**, at once or after a wait → make the phase start's writes not yet made, then go on with the scope's steps.
+3. **One is live** → write nothing, the phase start's records included: the start gives its chat line only. Warn the developer — which session, and what shows that it is live — and pause with three offers; going on with writes beside a live session is not one of them:
+   - **wait** — repeat this step when the developer says so;
+   - **report only** — run the scope as under [`--dry-run`](#dry-run); for the `code` scope the plan and the report are given in the chat, with no file written;
+   - **stop**.
+4. **Nobody to ask** (`Autonomy: full`, a scheduled run) and a session is live, or no way gave an answer → report only. A delegate returns the warning and the three offers to its initiator and writes nothing until the answer.
+
+Under `--dry-run` a scope of Steps 1–7h writes nothing, so it does not pause; the `code` scope pauses with `--dry-run` or a preview-only intent too, because ProducePlan writes ([Dry-Run](#dry-run)). The report's `Live sessions` line says what was found and what it rests on.
 
 ### Step 1 — Inventory & freshness
 
@@ -124,7 +139,7 @@ Then:
 - If reality and header disagree in a way evidence cannot settle → **flag in the report**, change nothing.
 - If a task references a document or traceable ID that no longer exists → flag as an orphan for the report; consider it for archival in Step 3 only if its work is demonstrably finished.
 
-**Work lists.** Then reconcile each [work list](../references/work-list.md#the-section) section of the task file, of any author, with reality. When the audit start checks for other sessions live in the project, the repairs run only after that check found none; open tasks never block them. An audit start with no such check repairs as well.
+**Work lists.** Then reconcile each [work list](../references/work-list.md#the-section) section of the task file, of any author, with reality. The repairs run only after [Step 0](#step-0--live-session-check-every-scope) found no other live session; open tasks never block them.
 
 | # | Sign | Repair |
 |---|------|--------|
@@ -144,6 +159,8 @@ Then:
 ### Step 3 — Compact & reflect on closed tasks
 
 A task is **closed** when every subtask is `done` and its deliverable is committed or otherwise demonstrably finished (per Step 2). For each closed task:
+
+**Outcome entry** — before Compact, which may archive the Intent: the task's `## Intent` carries an Outcome check line and `outcomes:` of `.dev_flow/evidence/ledger.yaml` has no entry of the task → its closure missed the write: open the entry now and refresh the dashboard's outcome-checks line ([Outcome check](../references/task-intent.md#outcome-check)).
 
 **Compact** — shrink it to durable state, archive the noise:
 - Move verbose per-subtask Activity, Coordination Notes overflow, and `done` Subtask blocks into `.dev_flow/session_history/session_YYYY-MM-DD.md` (see the [status archive procedure](status.md#session-history-archive)).
@@ -209,7 +226,7 @@ Runs under scope `docs` (and `all`). Keep the project glossary lean and true (se
 Open deferrals are sanctioned only while their trigger lives — this step is what keeps them from quietly becoming permanent (see [Interview Mode → open decisions](../references/interview-mode.md)):
 
 1. **Open Design Decisions** — scan `docs/*.concept.md|*.sp.md|*.plan.md` for `DEC_NN` records with `Status: open`. For each, check the **resolution trigger** against evidence (dates passed; the named event visible in git, docs, or task files). Trigger expired → flag it in the report and **propose the closing route**: a [research](research.md) run if the missing information is researchable, otherwise an interview with the developer. Never resolve a decision yourself; an open record with a still-live trigger is healthy — leave it.
-2. **Plan backlogs** — flag backlog items that carry no return trigger/owner or whose trigger has expired; propose converting each to an open `DEC_NN` with a trigger, scheduling it into a plan phase, or dropping it explicitly.
+2. **Plan backlogs** — flag backlog items that carry no return trigger/owner or whose trigger has expired; propose converting each to an open `DEC_NN` with a trigger, scheduling it into a plan phase, or dropping it explicitly. The plans of `audit code` (every `*.plan.md` under `.dev_flow/audit/`) are swept too: one `in-progress` whose `Updated` is 30 days old or more and that no active task names → every item done: set `completed` and remove its dashboard line; otherwise take it to the developer with its counts of done and open items: run it, defer it with a trigger (written in the plan's header; the sweep passes the plan until the trigger fires), or close it (`deprecated`, with the reason).
 3. **Todos register** — in `.dev_flow/todos/_index.md` (deferred work filed by [todo](todo.md)). A `candidate` simply sitting is a **normal** backlog state — do not nag it for age alone. Act on:
    - **triggerless / expired-trigger** entries → propose re-triggering or explicit drop;
    - **orphaned** entries whose relevant docs no longer exist, and `promoted` entries with no matching task → propose reconciling/dropping;
@@ -287,7 +304,7 @@ A check that could not be run — a *blocked* path, not the no-op of an absent d
 
 ### Step 9 — `code` scope: the whole-codebase audit
 
-The opt-in `code` scope is its **own multi-stage procedure**, not a subset of Steps 1–8 — it audits *source code*, where the rest of audit reconciles the `.dev_flow/` + `docs/` workspace. It owns the read-only stages — **RunAnalysis → Consolidate → ProducePlan** — preceded by **ParseIntent** (step 0), and stops at the Plan→Code gate; execution is the standard pipeline (**HandOff**). The full lens menu, per-lens checklists, the shared bottom-up walk, the SOLID/DRY heuristics, the antipattern catalogue, and the refactoring playbook live in **[references/code-audit.md](../references/code-audit.md)**.
+The opt-in `code` scope is its **own multi-stage procedure**, not a subset of Steps 1–8 — it audits *source code*, where the rest of audit reconciles the `.dev_flow/` + `docs/` workspace. It owns the read-only stages — **RunAnalysis → Consolidate → ProducePlan** — preceded by **ParseIntent** (Step 9.0), after [Step 0](#step-0--live-session-check-every-scope), and stops at the Plan→Code gate; execution is the standard pipeline (**HandOff**). The full lens menu, per-lens checklists, the shared bottom-up walk, the SOLID/DRY heuristics, the antipattern catalogue, and the refactoring playbook live in **[references/code-audit.md](../references/code-audit.md)**.
 
 **Scope guiding constraints** (layered on audit's *non-committing* character):
 
@@ -318,7 +335,8 @@ One agent (single writer) merges every lens's Findings into ConsolidatedFindings
 1. Split consolidated findings into **top-N by priority** (plan items) and the **backlog** (each with a return trigger) — **nothing dropped silently**; the report names anything deferred or excluded.
 2. Stamp the run once (`ts = YYYYMMDD_HHMMSS`) and emit, **under `.dev_flow/audit/` — not `docs/`**:
    - the plan **`.dev_flow/audit/<scope>_<ts>.plan.md`** (`Status: in-progress`) — each item carries its change-class (`trivial`/`standard`/`architectural`), affected files, rationale, and **links to ≥1 ConsolidatedFinding** (no orphan refactors). See the [refactoring playbook](../references/code-audit.md#refactoring-playbook).
-   - the run report **`.dev_flow/audit/code-audit_<ts>.report.md`** — the [Report Structure](#report-structure) block, persisted (conclusions only; links its sibling plan).
+   - the run report **`.dev_flow/audit/code-audit_<ts>.report.md`** — the [Report Structure](#report-structure) block, persisted (conclusions only; links its sibling plan);
+   - a line for a plan with at least one item in the dashboard's **Deferred (todos)** section ([template](../templates/active_context.md)), so a plan nobody runs stays in view; whoever changes the plan's status or closes its item updates or removes the line in the same write.
 3. Update **`docs/_framework.md`** from the abstraction-candidates — created from [templates/framework.md](../templates/framework.md) when absent; `Coverage: full` and `Not mapped yet` emptied only when the parsed `scope` is `whole`, the parsed `mode` is `full` and the cost gate did not narrow the run (Step 9.0); otherwise the areas the run analyzed leave `Not mapped yet` — a map the run creates lists every other top-level area of the source tree there — and `Coverage` follows the list: empty → `full`, otherwise `partial` — overview + links to the `.dev_flow/rules/`/`.dev_flow/skills/` that hold the detail; **no enforceable detail inlined**. The map stays in `docs/` (loaded as code-touch context).
 4. Harvest rules/skills, auto-applied through the structural gate ([Experience Capture](../references/experience-capture.md) — no permission prompt; default `should`, never auto-`must`; would-be `must`/contradictions go to independent review). Route any finding that is really a *wrong document* to [Upstream Escalation](../references/escalation.md), not into the plan.
 5. **Fast-track security:** a `security` or `dependencies` finding of risk `real`, or a `secret-exposure` ([Security Scope → Risk](../references/security-scope.md#risk--computed-not-judged)), is surfaced for an immediate [fix](fix.md)/escalation, **not** parked in the backlog; one of risk `deferred` goes to the plan backlog with the trigger "before the first external exposure", its item naming the finding's identity (normalized location + type), severity, risk argument and fix — what [review](review.md) step 1 passes on as carry-over; one of risk `hypothetical` is listed under the run report's security recommendations — no blocker, no fast-track. Persist AuditState (`planning`).
@@ -345,6 +363,8 @@ Use this template:
 ```
 ━━━ /dev-flow audit — <scope> <(dry-run)?> ━━━
 
+👥 Live sessions: none | <session> | not determined — <what it rests on>
+
 ✅ Applied (safe / derived)
    • Reconciled <task> status <old> → <new>  (evidence: commit <sha> / plan completed)
    • Compacted <task>: archived N log entries + M done subtasks → session_history/<file>
@@ -353,10 +373,12 @@ Use this template:
    • rules/_index.yaml: +<a> entries, −<b> orphans, fixed <c> summaries
    • rules: regenerated <d> digests (<l> legacy lines), added <e> anchors, normalized <f> severity words (<old> → <new> each), de-accumulated <g> category summaries, regenerated <h> principle layers (principle-drift)
    • evidence/ledger.yaml: +<v> verdicts appended; <p> prune candidates proposed; +<o> dormant entries opened for rules with none (<RuleName>, …); +<b> answered backfilled (<RuleName>, …)
+   • evidence/ledger.yaml: +<n> outcome entries a closure missed (<task>, …)
    • skills indexes: +<a>/−<b>
    • cache: extended valid_until on <n> entries (cheap check confirmed unchanged)
    • docs/_glossary.md: resolved <b> stale ambiguities (flags dropped)
    • docs: auto-fixed <n> mechanical statuses (plan all-[DONE] → completed)
+   • Audit plan <file>: every item done → `completed`, its dashboard line removed
    • docs/_index.md: rebuilt (+<a>/−<b> entries, fixed <c> status columns)
    • docs/_framework.md: fixed <n> moved link paths
    • project primer: <path> v<N> written | refreshed v<M> → v<N>
@@ -387,6 +409,7 @@ Use this template:
    • Remove cached <domain/file> (unreferenced since <date> / superseded by <newer>)
    • Close <DocID>_DEC_NN — trigger expired (<trigger>); route: research / interview
    • Backlog item "<item>" in <plan> has no return trigger; convert to DEC / schedule / drop
+   • Audit plan <file>: <d> of <n> items done, idle since <the plan's Updated> — run / defer with a trigger / close
    • Re-grade <task>: pin ratio implausibly high (<n> pins) — propose demoting the stale ones
    • Reconcile <doc> status <X> → <Y> (judgement: long-draft with active dependents / deprecated still referenced)
    • Fix one-directional ref <A> → <B> (B missing <A> under Used by)
@@ -417,12 +440,15 @@ For the **`code` scope** (Step 9) the output is the refactoring plan itself, sum
 ```
 ━━━ /dev-flow audit code — <scope> <(preview)?> ━━━
 
+👥 Live sessions: none | <session> | not determined — <what it rests on>
+
 🔍 Run
    • Scope <scope> · lenses {<list>} · depth <d> · mode <full|incremental> · <REDUCED mode? recommend onboard>
    • Assumptions (defaulted, not prompted): <field=value, …>
    • Excluded / sampled (no silent truncation): <what + why>
 
 📋 Refactoring plan → .dev_flow/audit/<scope>_<ts>.plan.md (in-progress)
+   • Dashboard: its line added to Deferred (todos)
    • Top-<N> items (priority desc): <id> <one-line> [<change-class>] → <affected> (from <finding-ids>)
    • Backlog: <m> items, each with a return trigger
    • cross-lens-conflict(s): <preserved as explicit decision input>
@@ -450,7 +476,7 @@ For the **`code` scope** (Step 9) the output is the refactoring plan itself, sum
 
 ## Safety & Contention
 
-- Audit may run alongside other contributors. It freely rewrites **derived** files (`active_context.md`, `tasks/_index.md`) and **closed** task files — except `## Proportionality`, whose records it only moves, never rewrites — but on **live** task files it makes only targeted header/status edits and appends Coordination Notes — it never rewrites another contributor's Subtask block or tagged entries; the one exception is the work list section, which [Step 2](#step-2--reconcile-task-state-with-reality) repairs by a targeted edit of that section alone, only after the audit start's live-session check found none, when it has one.
+- Audit may run while other contributors' tasks are open; it writes nothing beside another live session ([Step 0](#step-0--live-session-check-every-scope)). It freely rewrites **derived** files (`active_context.md`, `tasks/_index.md`) and **closed** task files — except `## Proportionality`, whose records it only moves, never rewrites — but on **live** task files it makes only targeted header/status edits and appends Coordination Notes — it never rewrites another contributor's Subtask block or tagged entries; the one exception is the work list section, which [Step 2](#step-2--reconcile-task-state-with-reality) repairs by a targeted edit of that section alone, only after [Step 0](#step-0--live-session-check-every-scope) found no other live session.
 - Re-read each file immediately before writing it; if a row/block moved, re-locate by Task ID / Author tag and re-apply (see [status targeted-edit safety](status.md#targeted-edit-safety)).
 - If you suspect another contributor is mid-write on the same task, prefer flagging over rewriting, and coordinate via a Coordination Note.
 
@@ -458,7 +484,7 @@ For the **`code` scope** (Step 9) the output is the refactoring plan itself, sum
 
 `--dry-run` performs Steps 1–7h as analysis only and emits the Step 8 report without touching disk — no tool sample runs and no review is spawned in Step 7g; Step 2's work list signs go to the report's Work lists part, each with the repair it would make. The report distinguishes what *would* be applied from what would be proposed.
 
-The **`code` scope** is read-only w.r.t. source through the plan regardless of any flag — its `--dry-run` equivalent is **preview-only intent** (e.g. "audit code … preview plan"), which runs ParseIntent + RunAnalysis + Consolidate + ProducePlan and then *stops* without offering the hand-off. (ProducePlan still writes the plan + report to `.dev_flow/audit/` and updates the framework map; those are derived artifacts, not source.)
+The **`code` scope** is read-only w.r.t. source through the plan regardless of any flag — its `--dry-run` equivalent is **preview-only intent** (e.g. "audit code … preview plan"), which runs ParseIntent + RunAnalysis + Consolidate + ProducePlan and then *stops* without offering the hand-off. (Except in the report-only run of [Step 0](#step-0--live-session-check-every-scope), ProducePlan still writes the plan + report to `.dev_flow/audit/`, adds the plan's dashboard line and updates the framework map; those are derived artifacts, not source.)
 
 ## Relation to Other Phases
 

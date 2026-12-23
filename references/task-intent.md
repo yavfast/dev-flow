@@ -41,7 +41,7 @@ An optional line of the record, after Expected result: `- **Outcome check:** <si
 
 **Verdict form** — at the sign-off of the task's last commit: `intent: <verdict> — outcome pending (<trigger>)`.
 
-**Open** — when the task becomes `done` — with its closure, before its last commit ([status](../phases/status.md#on-task-completion)) — the contributor that sets it appends one entry to `outcomes:` in the ledger ([Evidence Discipline](evidence-discipline.md#outcome-entries)) and refreshes the dashboard's outcome-checks line. One entry per task: a task that has an entry gets no second one.
+**Open** — when the task becomes `done` — with its closure, before its last commit ([status](../phases/status.md#on-task-completion)) — the contributor that sets it appends one entry to `outcomes:` in the ledger ([Evidence Discipline](evidence-discipline.md#outcome-entries)) and refreshes the dashboard's outcome-checks line. One entry per task: a task that has an entry gets no second one. An entry a closure missed is opened by [audit](../phases/audit.md) Step 3.
 
 **Reconcile** — when the trigger of an open entry is due: in [audit](../phases/audit.md) Step 7b, at `do` intake as an offer that runs on the developer's yes, or on the developer's request. Append one verdict:
 
@@ -75,6 +75,6 @@ Then:
 | [verify](../phases/verify.md) | Expected-result check beside the `Verify:` criteria; verdict row in the report |
 | [subtask](../phases/subtask.md) | Intent handed down in the brief (Step 2 / prompt `## Subtask`) |
 | [status](../phases/status.md) | Outcome entry opened on task completion; the dashboard line of open outcome checks |
-| [audit](../phases/audit.md) | Due outcome checks reconciled in Step 7b |
+| [audit](../phases/audit.md) | An entry a closure missed opened in Step 3; due outcome checks reconciled in Step 7b |
 | task context ([template](../templates/task_context.md)) | The `## Intent` section is the record's home |
 | commit sign-off ([Git Workflow](git-workflow.md#commit-rules) rule 6) | A named scope quoted in Target state holds the push offer until it is done |

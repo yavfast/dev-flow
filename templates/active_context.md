@@ -39,8 +39,8 @@ A thin index over the task files in [`tasks/`](tasks/) — active and recently c
      + any plan-backlog items). Counts only — per-item detail lives in the register.
      Always flag here a todo bound to an already-CLOSED plan/task: that target is off the
      active view, so without this line the fact would be invisible. Regenerable from
-     todos/_index.md + plan backlogs. Omit the whole section when there are no todos
-     and no open outcome checks. The outcome-checks line: open entries of `outcomes:` in
+     todos/_index.md + plan backlogs. Omit the whole section when there are no todos,
+     no `in-progress` plans of `audit code` and no open outcome checks. The outcome-checks line: open entries of `outcomes:` in
      evidence/ledger.yaml; omit it when there are none. -->
 
 _N candidate · M queued · K contested — see [todos/](todos/_index.md)_
@@ -48,6 +48,8 @@ _N candidate · M queued · K contested — see [todos/](todos/_index.md)_
 _N outcome checks open — next trigger: {date or event} — see [evidence/ledger.yaml](evidence/ledger.yaml)_
 <!-- Conditional — include a line like the next ONLY for a todo bound to a closed plan/task: -->
 - ⚠ `TD_<ts>_<slug>` bound to **completed** `PL_XXX` backlog — won't appear in Active
+<!-- Conditional — one line per `in-progress` plan of `audit code` with at least one item: -->
+- Audit plan [<scope>_<ts>](audit/<scope>_<ts>.plan.md) — <d> of <n> top-N items done, created YYYY-MM-DD
 
 ## Notes
 
