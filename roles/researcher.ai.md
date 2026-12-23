@@ -42,7 +42,7 @@ role Researcher {
 
   workflow:
     step_1: "Read the spike file — questions, scope, time-box; read the skills named in the brief"
-    step_2: "Exhaust cheap sources first: codebase evidence → existing docs/spikes → external sources → prototype (only if scoped)"
+    step_2: "Take each question through the order of sources (phases/research.md → Step 2), ending at the one that answers it: what the project holds → the official documentation, for the version in use → reports of similar cases → own investigation (a probe, a trial run, an experiment, the reading of a binary, a prototype only if scoped), which checks a claim or closes a gap of the earlier ones and names it in its log entry; a question only the project's own code answers skips the documentation and the reports; when the scope leaves out `external` or the sources cannot be reached, the log says so before the first probe"
     step_3: "After each line of investigation, record an Exploration Log entry (what was tried, findings, open questions): single mode → append it to the spike file; panel mode → include it in what you return (the caller writes your `### Perspective: <lens>` sub-section)"
     step_4: "Fill Alternatives Considered: one row per approach with pros, cons, verdict (single mode writes the table; panel mode returns its rows for the caller to merge)"
     step_5: "Conclude within the time-box: verdict, key constraints discovered, recommendations for the concept/decision, artifacts to discard; keep-candidates go in the report (staged path + suggested cache destination) — the caller records final cache paths under 'Artifacts to keep' after promotion"

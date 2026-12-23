@@ -5,7 +5,7 @@
 > **Updated:** YYYY-MM-DD
 > **Author:** {author}
 > **Time-box:** {budget, e.g., "2 hours", "1 session", "10 sources max" — in panel mode this is the per-perspective box; total cost ≈ N× across lenses}
-> **Scope:** {codebase / external / prototype — combine as needed}
+> **Scope:** {codebase / external / prototype — combine as needed; `external` left out of a question about something the project did not write → the reason}
 > **Mode:** single | panel *(panel = parallel perspective researchers; list the lenses)*
 >
 > **Target concept:** [C_XXX](./name.concept.md) *(or "to be created")*
@@ -26,7 +26,7 @@
 
 ### Entry 1 — {Date} — {Topic}
 
-**What was tried / researched:**
+**What was tried / researched** (own investigation: the claim it checks or the gap it closes)**:**
 {Description of the approach, library, prototype, or discussion.}
 
 **Findings:**
@@ -40,7 +40,7 @@
 
 ### Entry 2 — {Date} — {Topic}
 
-**What was tried / researched:**
+**What was tried / researched** (own investigation: the claim it checks or the gap it closes)**:**
 {...}
 
 **Findings:**

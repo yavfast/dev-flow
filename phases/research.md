@@ -10,7 +10,7 @@
 - [Start Checklist](#start-checklist) — research vs another route, the framed spike and its cost fork, the target concept or open `DEC_NN`
 - [Context Loading](#context-loading) — skill check and cache check gates, glossary load before investigating
 - [Cost Gate](#cost-gate) — framing fields (questions, scope, time-box, single/panel mode) and the A/B/C fork
-- [Procedure](#procedure) — Steps 1–6: frame, investigate (single or panel + synthesis), conclude, persist, close, hand off
+- [Procedure](#procedure) — Steps 1–6: frame, investigate (the order of sources; single or panel + synthesis), conclude, persist, close, hand off
 - [End Checklist](#end-checklist) — durable knowledge and what the spike unblocks, walked before the phase ends
 - [Prototype in the Project](#prototype-in-the-project) — the scratch place, build exemptions, the move of a working prototype into the project, show, the developer's verdict, promotion steps
 - [Spike Rules](#spike-rules) — throwaway status, binding time-box, no design decisions, prototypes kept out of the working tree
@@ -89,7 +89,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 Before starting, frame it explicitly (same discipline as the [fix phase's diagnosis gate](fix.md)):
 
 1. **Questions** — 1–3 specific questions the spike must answer. Not "learn about X" but "can X do Y under constraint Z?".
-2. **Scope** — which sources are in bounds: `codebase` (read existing code/docs), `external` (web, package registries, official docs), `prototype` (throwaway code in a scratch area; one that needs the project's code — [Prototype in the Project](#prototype-in-the-project)). Combine as needed.
+2. **Scope** — which sources are in bounds: `codebase` (read existing code/docs), `external` (web, package registries, official docs), `prototype` (throwaway code in a scratch area; one that needs the project's code — [Prototype in the Project](#prototype-in-the-project)). Combine as needed. A question about something the project did not write has `external` in its scope, or the reason it is left out.
 3. **Time-box** — the budget ("2 hours", "1 session", "10 sources max"). When the box is spent, the spike concludes with whatever it has — `concluded` or `inconclusive`, honestly.
 4. **Mode** — `single` (one investigation) or `panel` (a fan-out of parallel perspective researchers — see [Step 2b](#step-2b-perspective-panel-optional)). A narrow, factual question is `single`; a broad or contested topic where the *right answer depends on which lens you look through* (theoretical vs practical, conservative vs progressive, user vs operational) is where a `panel` earns its multiplied cost. Default to `single` and escalate to `panel` only when the topic is genuinely many-sided.
 
@@ -113,8 +113,17 @@ Apply the cost gate above. Create `docs/{name}.spike.md` from the [spike templat
 
 ### Step 2: Investigate (delegated)
 
+**Order of sources.** Each question goes through its sources in this order, and ends at the one that answers it:
+
+1. **What the project holds** — the skills and cached resources of [Context Loading](#context-loading), the code, the docs, earlier spikes; reading only.
+2. **The official documentation** of the thing the question is about, for the version in use.
+3. **Reports of similar cases** — issue trackers, release notes, forums: the same symptom, error text or goal, met by others.
+4. **Own investigation** — whatever runs, measures or takes apart the subject: a live probe, a trial run, an experiment, the reading of a binary, a prototype (only if scoped). It checks a claim sources 1–3 make or closes a gap they leave, and its log entry names which.
+
+The order binds the main agent too, before the delegation and beside it. Sources 2 and 3 serve a question about something the project did not write — a library, a tool, a platform, a service, a format; a question only the project's own code answers goes from 1 to 4. When the scope leaves out `external` or the sources cannot be reached, the log says so before the first probe. Ideas written down before any source is read (the [exploratory](../references/role-styles.md#exploratory) style) are no investigation; testing them is.
+
 For a `single`-mode spike, spawn one [Researcher](../roles/researcher.ai.md) subagent with the spike file as its brief, opened by `Skill root: <absolute path of the skill>` and `Read first: roles/researcher.ai.md` ([Delegation for Focus → How](../references/delegation.md#how)). The researcher:
-- exhausts cheap sources first (codebase evidence → existing docs → external sources → prototype only if scoped),
+- takes each question through the order of sources above,
 - logs each exploration entry in the spike file (what was tried, findings, open questions),
 - stages fetched artifacts (downloads, design exports) under the project workspace `/tmp/{project-slug}/downloads/` and lists their paths in the report (see [Resource Cache](../references/cache.md) — helper subagents never write `.dev_flow/` outside a [prototype place](#prototype-in-the-project); the agent running this phase persists),
 - fills the Alternatives Considered table,

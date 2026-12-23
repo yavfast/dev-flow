@@ -159,7 +159,7 @@ Before the phase ends — E1 of the [phase end walk](../references/work-list.md#
 
 An optional sub-step of **Step 1**, entered only when the confidence gate fails — you have no confident, evidence-corroborated cause. Skipping is the default; *entering* is the justified choice.
 
-**Before diagnosing — get context and a plan.** Do not start reproducing blindly. First gather the context the diagnosis needs and decide *how* you will obtain a pass/fail signal and roughly what it will cost. Then apply the cost gate.
+**Before diagnosing — get context and a plan.** Do not start reproducing blindly. First gather the context the diagnosis needs. When the symptom involves something the project did not write — a library, a tool, a platform, a service, a format — that context takes in, after what the project holds and before any probe, its official documentation, for the version in use, and reports of the same symptom or error text; a cause named there is a hypothesis to check against this project's evidence ([research → Step 2](research.md#step-2-investigate-delegated), Order of sources). Then decide *how* you will obtain a pass/fail signal and roughly what it will cost, and apply the cost gate.
 
 **Cost gate (surface as a decision — [Interview Mode](../references/interview-mode.md)).** When a reliable signal is expensive or uncertain to build, present the options instead of silently sinking tokens into reproduction:
 - `A` — **Diagnose (Recommended when feasible)** — run the loop below; when a signal is cheap to build.
