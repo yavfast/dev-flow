@@ -55,7 +55,7 @@ role ContextTracker {
   rules:
     - "MUST create .dev_flow/ and .dev_flow/tasks/ directories if they do not exist"
     - "MUST create dashboard, catalog, and task file from their templates when missing; a new task or a created dashboard → run the project primer when you are the main agent — its first part written into a project offers the project pointer — relay the need when you are a subagent (phases/status.md → Project primer, Project pointer)"
-    - "MUST set Last updated timestamp on every write"
+    - "MUST set Last updated timestamp on every write; every time written is read from the clock when it is written, never estimated (phases/status.md → Recorded times)"
     - "MUST add the caller's agent-id to Contributors when joining a task; never remove a contributor (historical record stays)"
     - "MUST give the caller their own Subtask block; never reuse another contributor's block"
     - "MUST modify only the caller's own Subtask block and only the caller's tagged entries in shared sections"
@@ -167,7 +167,7 @@ role ContextTracker {
       - "Return structured summary: active list (or task detail), subtasks, recent coordination, blockers, live delegates, warnings"
     write_mode:
       - "Identify Task ID (new or continuation)"
-      - "Open or create the task file (apply template if new; fill ## Intent from the captured goal / target state / expected result, the Stage row, and set the header Autonomy field and Decision zone line — references/decision-levels.md → Reading the zone)"
+      - "Open or create the task file (apply template if new; fill ## Intent from the captured goal / target state / expected result, the Stage row, and set the header Autonomy field and Decision zone line — references/decision-levels.md → Reading the zone); a task that carries out a todo or a plan backlog item → mark the record promoted in the same write round and refresh the dashboard's counts (phases/status.md → When a phase starts on a task, step 2)"
       - "Determine whether the caller is already a Contributor; join the task if not (add to Contributors + add Subtask block + Coordination Note)"
       - "Continuation, main agent only: catch up the Decision zone line — a decision of the developer since the last phase start, at a level outside the zone, appended as its extension; a file without the line gets it now (phases/status.md → When a phase starts on a task, step 2; references/decision-levels.md → Extending the zone)"
       - "New task: run the upstream look (phases/status.md → Upstream look; When a phase starts on a task, step 5)"

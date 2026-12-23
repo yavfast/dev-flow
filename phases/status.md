@@ -9,7 +9,7 @@
 - [Collaboration Model (read first)](#collaboration-model-read-first) — Table of who may edit each region of a shared task file; no exclusive locking, no time-based takeover
 - [Start Checklist](#start-checklist) — One item per command: `status` changes nothing, `checkpoint` before its movements, `resume` never writes the working tree
 - [Read Protocol](#read-protocol) — Re-attention first, then Steps 1–5: read dashboard, read task file, validate freshness, output templates, continuation
-- [Write Protocol](#write-protocol) — Working-memory promotion; updates at phase start / step end / phase end / completion; the upstream look at a new task; project primer and project pointer; targeted-edit safety, append-only
+- [Write Protocol](#write-protocol) — Working-memory promotion; updates at phase start / step end / phase end / completion; recorded times; the upstream look at a new task; project primer and project pointer; targeted-edit safety, append-only
 - [Checkpoint — Fix the Task for a Session Boundary](#checkpoint--fix-the-task-for-a-session-boundary) — On-demand fixation at a session boundary: four movements, readiness set R1–R8, the handoff record, what it must not do
 - [Resume — Re-enter a Task in a Fresh Session](#resume--re-enter-a-task-in-a-fresh-session) — Re-entry in a fresh session: reconcile against the tree, the unambiguous test, the brief, the work offer
 - [Regeneration Procedure](#regeneration-procedure) — How any contributor rebuilds `active_context.md` and `tasks/_index.md` from task headers, incl. Deferred (todos)
@@ -233,7 +233,8 @@ Steps 1–5 carry out item 1 of the [Phase start checklist](../references/phase-
      - Otherwise → `task_YYYYMMDD_HHMMSS_<slug>`.
    - **Continuation** — read `active_context.md` to find the existing Task ID.
 2. **Open or create the task file.**
-   - New → write `tasks/task_<ID>.md` from the [task template](../templates/task_context.md). Add yourself to `Contributors`. Fill `## Intent` (goal / target state / expected result — [Task Intent](../references/task-intent.md)), the `Stage` row — inferred from facts ([Delivery Focus → Project stage](../references/delivery-focus.md#project-stage)) — the header's `Autonomy` field — `full — "<quote>"` only when the request itself orders it, otherwise `checkpoints` ([Developer Checkpoints → Autonomy](../references/developer-checkpoints.md#autonomy)) — and its `Decision zone` line ([Decision Levels → Reading the zone](../references/decision-levels.md#reading-the-zone)). Add one `### Subtask:` block with you as `Author` and `Status: in-progress`; write its `Next` item in the form of [After completing a step](#after-completing-a-step). Set `Last updated` to now.
+   - New → write `tasks/task_<ID>.md` from the [task template](../templates/task_context.md). Add yourself to `Contributors`. Fill `## Intent` (goal / target state / expected result — [Task Intent](../references/task-intent.md)), the `Stage` row — inferred from facts ([Delivery Focus → Project stage](../references/delivery-focus.md#project-stage)) — the header's `Autonomy` field — `full — "<quote>"` only when the request itself orders it, otherwise `checkpoints` ([Developer Checkpoints → Autonomy](../references/developer-checkpoints.md#autonomy)) — and its `Decision zone` line ([Decision Levels → Reading the zone](../references/decision-levels.md#reading-the-zone)). Add one `### Subtask:` block with you as `Author` and `Status: in-progress`; write its `Next` item in the form of [After completing a step](#after-completing-a-step). Set `Last updated` to now ([Recorded times](#recorded-times)).
+   - The task carries out a todo or a plan backlog item, whichever command opened it → in the same write round mark the record `promoted — task_<ID> (was <status>)`: its register row and its entry's status, a plan backlog item by an appended `— promoted: task_<ID>`; refresh the counts of the dashboard's Deferred section. A running task that takes a record up marks it in the step that takes it. A deferred security finding with the trigger "before the first external exposure" is the exception: it stays open until the review that closes it marks it ([review](review.md#pre-commit-review-procedure) step 3).
    - Existing → read the file. Then:
      - If your `<agent-id>` is already in `Contributors` and you have a Subtask block → resume it.
      - If you are not yet a contributor → add yourself to `Contributors` (targeted edit of the header), append a new `### Subtask:` block at the end of the Subtasks section, and add a Coordination Notes entry like `HH:MM [your-id] — joined, starting on <goal>`.
@@ -263,8 +264,16 @@ The look runs once per new task; a continuation or a [resume](#resume--re-enter-
 ### After completing a step
 
 1. **In your own Subtask block:** check off the completed item in Progress, set the `Next` item, append a one-line entry to your block's Activity list, and add the work list items that arose in the step and close the `open` items it answered ([Work List → Add](../references/work-list.md#add)). `Next` form: `- [ ] **Next:** <step> — <phase file, relative to the skill root> § <section heading>`; a step that belongs to no phase (waiting for the developer) → `- [ ] **Next:** <what is awaited>`. An `in-progress` Subtask block has exactly one `Next` item; a `done` task has none.
-2. **In the task header:** targeted edit of `Last updated`.
+2. **In the task header:** targeted edit of `Last updated` ([Recorded times](#recorded-times)).
 3. **Do not touch** the dashboard or catalog yet — step-level updates only live in the task file.
+
+### Recorded times
+
+Every time a context file records — `Last updated` of the header and of a block, an Activity, Coordination Note or log entry, a dashboard or catalog row, the timestamp in a new id — is read from the clock when it is written, never estimated and never counted on from an earlier entry.
+
+- **A write by a command** takes the time in that same command, as a variable: `NOW=$(date '+%Y-%m-%d %H:%M')`, then `$NOW` in the text — no literal time beside it.
+- **A targeted edit** follows a read of the clock in the round that re-reads the file, and every entry of that write round carries the value read.
+- **An entry about something earlier** carries the time its own record holds — the commit (`git log --format=%ci`), the run record, the file's modification time; with no such record, the time of the write.
 
 ### After completing a phase
 
@@ -286,7 +295,8 @@ The task's last commit is the one after which no step of the task remains: every
    - **task file** — your Subtask block: `Status: done`, Progress checked off, the last phase's work list collapsed with no `carry` ([Work List → Finish](../references/work-list.md#finish)), no `Next` item; task-level `Status: done`; header `Last updated`; the final Shared Activity Log entry;
    - **dashboard** — targeted edit: move the task's row from "Active Tasks" to "Recently Completed". If that list now exceeds 5 entries, move the oldest into `session_history/session_YYYY-MM-DD.md` and remove the row from the dashboard;
    - **catalog** — the same move, from Active to Recently Completed;
-   - **outcome entry** — when the task's `## Intent` carries an Outcome check line; refresh the dashboard's outcome-checks line ([Outcome check](../references/task-intent.md#outcome-check)).
+   - **outcome entry** — when the task's `## Intent` carries an Outcome check line; refresh the dashboard's outcome-checks line ([Outcome check](../references/task-intent.md#outcome-check));
+   - **todo record** — a record this task marked `promoted` whose work it did not do → its earlier status back, as the mark names it, with the reason, and the dashboard's counts.
 3. **Stage**, in each [repository of the task](../references/git-workflow.md#repositories-of-the-task), the task's changes and the closure files it tracks — `.dev_flow/` kept as a repository of its own is one. A file its owning repository ignores, or one in no repository → nothing to stage.
 4. **Commit.** One yes covers commits in several repositories → the closure is written before the first and goes into the commit of the repository that tracks it. Order: a submodule before its superproject, whose commit stages the submodule's new commit; apart from that, the repository that tracks the closure files last. A failed commit stops the ones after it. The commit fails (a hook rejects it) → a retry on the same tree keeps the closure staged; a fix that changes the tree → undo the closure and return to review. The commit is abandoned → undo the closure.
 5. **After the commit:** the push, at the commit that completes the work — when approved, or under `Autonomy: full` ([Git Workflow Integration](../references/git-workflow.md#commit-rules) rule 6); the tracker writes, each confirmed, and after a push the *Done* proposals for every ticket it carries ([Ticket Tracker Integration](../references/ticket-tracker.md#what-dev-flow-does-with-it)). Nothing after the commit is written to a file git tracks.

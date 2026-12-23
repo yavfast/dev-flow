@@ -190,7 +190,7 @@ After code changes are implemented (Scenarios A, B, C), the [docs sync](propagat
 
 ### Step 6: Update context
 
-For a **new task**, set the header `Autonomy` field and the `Decision zone` line Step 2 read, write the role-style pin and the `Review level` row Step 2 captured, write the `Stage` row inferred from facts ([Delivery Focus → Project stage](../references/delivery-focus.md#project-stage)), and fill the task file's `## Intent` section with what Step 2 captured (goal / target state / expected result) — it is the reference every later check compares against ([Task Intent](../references/task-intent.md)). If the user restates the goal mid-task, update the section and re-check open work against it.
+For a **new task**, set the header `Autonomy` field and the `Decision zone` line Step 2 read, write the role-style pin and the `Review level` row Step 2 captured, write the `Stage` row inferred from facts ([Delivery Focus → Project stage](../references/delivery-focus.md#project-stage)), and fill the task file's `## Intent` section with what Step 2 captured (goal / target state / expected result) — it is the reference every later check compares against ([Task Intent](../references/task-intent.md)). A request that carries out a todo or a backlog item marks its record `promoted` in the same write round ([When a phase starts on a task](status.md#when-a-phase-starts-on-a-task) step 2). If the user restates the goal mid-task, update the section and re-check open work against it.
 
 Then follow the [status write protocol](status.md#write-protocol) for step-end and phase-boundary updates — your own Subtask block, the task header, the dashboard and catalog rows, re-reading each index immediately before the targeted edit.
 
