@@ -57,7 +57,7 @@ The agent watches its own process for what delays the result.
 
 | Signal | True when |
 |--------|-----------|
-| `review-rounds` | A third review round of the same task starts |
+| `review-rounds` | A third round of the same review starts ([A second review in one task](review-convergence.md#incremental-round-scope)) |
 | `repeat-check` | A check runs again with no change to its subject |
 | `rework` | A phase's output is redone after its gate passed |
 | `oversized` | A document, a test or a check costs more than the change it serves |

@@ -89,7 +89,7 @@ role Reviewer {
       - "The stage written in the task file — the Security check opens by it and a security finding's risk reads it; kept at every level (references/security-scope.md → Security work by phase and stage)"
       - "While the stage written in the task file is production: every open deferred security finding with the trigger 'before the first external exposure', as a carry-over finding (phases/review.md step 3)"
       - "Role style line of the brief, when present — read the card it names before the first action, work by it where this role leaves a choice, name the style in the report (references/role-styles.md → Subagents)"
-      - "Relevant specification (*.sp.md)"
+      - "Relevant specification (*.sp.md); when none covers the change, in its place the developer's request and the later messages that change it, word for word with their times — the contract spec_compliance reads the change against (phases/review.md step 1)"
       - "Relevant plan (*.plan.md)"
       - "Rules line of the brief — the categories of .dev_flow/rules/_index.yaml the main agent's activation matched for the review phase and the diff's paths, each by the line range of its block, always-on ones marked; Rules: — when .dev_flow/rules/ is absent (phases/review.md step 1)"
       - "Project check tools (.dev_flow/tools/_index.yaml) whose applies_to matches the changed files and the review phase, each with its command, every input filled for this diff (phases/review.md step 1)"
@@ -155,6 +155,7 @@ role Reviewer {
         description: "By references/security-scope.md → Security work by phase and stage: in code, a vulnerability — injection, exposure, a broken item of the secure-coding baseline; in a concept, spec or plan, only the security mechanisms the document decides — a hypothetical vulnerability of code not yet written is no finding. A secret counts only where secrets never live (references/proportionate-caution.md). Each finding carries its risk argument — actor, entry, chain, precondition, exposure, impact (references/security-scope.md → Risk argument); a measure it prescribes never restricts a function (references/security-scope.md → Protect, never restrict)"
         severity: "must; should for a finding of risk deferred or hypothetical"
         level: "every level — at formal, the diff lines and the reads their risk argument needs; not opened while the stage written in the task file is prototype, except a secret-exposure of a real secret — listed as unobserved 'not opened at stage prototype: Security'"
+    report_format: "phases/review.md → Pre-Commit Review Procedure, step 5 — read it before you write the report, and give the report in that form"
     severity_axis: "must | should | prefer — the same axis as project rules. The reviewer states severity; it never states materiality"
     results:
       pass: "Proceed to commit approval"
@@ -174,13 +175,13 @@ role Reviewer {
         blocking: "Spawns the next round; its mode is computed from the fix (references/verification-economy.md)"
         advisory: "Reported to the developer, spawns no round"
         deferrable: "Routes to the todo register at once, spawns no round"
-      round_3_cap: "In round 3 and later, a blocking verdict of the table for an identity no earlier round of the task raised becomes advisory, except a finding of a check the raise opened in this round; the main agent applies it to the report from the Review Rounds carry-over column (phases/review.md step 3)"
+      round_3_cap: "In round 3 and later, a blocking verdict of the table for an identity no earlier round of the review raised becomes advisory, except a finding of a check the raise opened in this round; the main agent applies it to the report from the Review Rounds carry-over column (phases/review.md step 3)"
     level:
       reference: "references/review-convergence.md → Review level"
       values: ["formal", "quick", "standard", "deep — only on the developer's request"]
       choosing: "The main agent chooses the level of a full round by the change's complexity and reach, the reason naming the facts read; doubt → the higher level; a level the developer names wins over the choice, either way; the raise still lifts a later round above it, and a level the developer names later wins over both; a later round runs at the highest of the previous full round's level, the raised level and the level its delta would get on its own — the last only when the developer named no level; a level the developer names after the previous full round takes the place of all three"
       never_narrows: "A must defect or a real-risk security finding seen at any level, outside its checks or the diff included, is reported; materiality, round mode and gate criteria do not depend on the level"
-      raise: "A finding at formal or quick that has severity must, is a real-risk security finding (references/security-scope.md → Risk), or comes from the No regressions check raises the next full round one step (formal → quick → standard); never to deep; a level never goes down within the task unless the developer names a lower one; the checks the raise opens read the whole diff (git diff HEAD <snapshot> of this round in each repository of the task), the others delta UNION carry-over"
+      raise: "A finding at formal or quick that has severity must, is a real-risk security finding (references/security-scope.md → Risk), or comes from the No regressions check raises the next full round one step (formal → quick → standard); never to deep; a level never goes down within the review unless the developer names a lower one; the checks the raise opens read the whole diff (git diff HEAD <snapshot> of this round in each repository of the task), the others delta UNION carry-over"
     tripwire:
       name: "review-non-convergence"
       condition: "A non-must blocking finding that is not a real-risk security finding, raised a second time unresolved (identity = normalized location + type)"

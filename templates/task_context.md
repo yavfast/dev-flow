@@ -77,6 +77,8 @@ A subtask is a thread of work claimed by one contributor. To join this task, add
 <!-- Written by the review phase at the CLOSE of each round, so the next round can
      scope from it instead of re-reading the whole diff. Omit the section until a
      first round has closed. See `references/review-convergence.md` (dev-flow skill).
+     Round: counted within one review; a second review in the task puts its name before
+     the number — `impl 1` (§ Incremental round scope).
      Baseline: the snapshot tree hash taken when the round's input was captured (one
      `<path>=<hash>` per repository of the task when there are two or more), written at
      its close; the next round reads only `git diff <baseline> <snapshot>` + carry-over

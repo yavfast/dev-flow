@@ -46,7 +46,7 @@ Then the table (so `severity` is `should` or `prefer`):
 - **advisory** — reported to the developer, spawns no round.
 - **deferrable** — routes to the todo register at once, spawns no round.
 
-**Round-3 cap.** In round 3 and later, a `blocking` verdict of the table for an identity no earlier round of the task raised becomes `advisory`, except a finding of a check the [raise](#raise) opened in this round — that check reads the original change for the first time. Overrides 1–2 still make a `must` finding or a [real-risk security finding](security-scope.md#risk--computed-not-judged) `blocking` in every round; a finding an earlier round raised keeps its verdict and its [recurrence limit](#recurrence-limit--the-review-non-convergence-tripwire). A fix in round 3 that creates a new minor defect is reported, not argued over in round 4.
+**Round-3 cap.** In round 3 and later, a `blocking` verdict of the table for an identity no earlier round of the review raised becomes `advisory`, except a finding of a check the [raise](#raise) opened in this round — that check reads the original change for the first time. Overrides 1–2 still make a `must` finding or a [real-risk security finding](security-scope.md#risk--computed-not-judged) `blocking` in every round; a finding an earlier round raised keeps its verdict and its [recurrence limit](#recurrence-limit--the-review-non-convergence-tripwire). A fix in round 3 that creates a new minor defect is reported, not argued over in round 4.
 
 The unstated column equals the `core` column: silence never lowers a severity. `critical` reads like `core` here; it differs in [Test Economy](test-economy.md#logic-class), where a `critical` area counts as `complex` logic.
 
@@ -94,14 +94,16 @@ A repeat round reviews the fixes, not the whole task again.
 **Baseline.** Take a snapshot of the working tree when the round's input is captured, before the reviewer starts. Round 1 and a full round read `git diff HEAD <snapshot>`, untracked files included (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`). At the **close** of the round, write that snapshot into the task file as `baseline`, with `carry_over` — the open blocking findings, each with its identity, severity, recurrence, prescribed fix in full and bypassed list; the next round's brief passes them so, never abbreviated — the next mode and level read the severity. The snapshot is a git tree object; taking it changes no index, branch or working-tree file (it writes only unreachable objects into `.git`):
 
 ```
-( d="$(mktemp -d)" || exit 1; trap 'rm -rf "$d"' EXIT
-  cp "$(git rev-parse --git-path index)" "$d/index" 2>/dev/null
-  GIT_INDEX_FILE="$d/index" git add -A && GIT_INDEX_FILE="$d/index" git write-tree )
+( i="$(mktemp)" || exit 1; trap 'rm -f "$i"' EXIT
+  command cp -p "$(git rev-parse --git-path index)" "$i" 2>/dev/null || rm -f "$i"
+  GIT_INDEX_FILE="$i" git add -A && GIT_INDEX_FILE="$i" git write-tree )
 ```
 
-It prints the tree hash; untracked files are in it, ignored files are not. The next round takes its own snapshot and reads the delta as `git diff <baseline> <snapshot>`.
+It prints the tree hash; untracked files are in it, ignored files are not. Its one temporary file is the copy of the index, removed by itself — never a directory: a harness may refuse a recursive removal whose target is a variable. `command` passes by an alias such as `cp -i`, which would wait for an answer before it writes over the file. The next round takes its own snapshot and reads the delta as `git diff <baseline> <snapshot>`.
 
 **Several repositories.** With two or more [repositories of the task](git-workflow.md#repositories-of-the-task), each takes its own snapshot by the command above run in it, and every diff of this section is read in each; `baseline` holds one tree hash per repository, as `<path>=<hash>` — `<path>` its top level relative to the project root, `.` for the project repository — the project repository first. A file the project repository ignores and a nested one does not ignore is in the nested one's snapshot. A repository with no entry in the baseline reads `git diff HEAD <snapshot>` as its delta (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`).
+
+**A second review in one task.** Rounds are counted within a review, not within the task. A review closes with a round that leaves no open `blocking` finding; until then every later round belongs to it, whatever files were added since. After it closes, a later round over the change set it read — an applied advisory, a fix the developer asks for, a change after a declined commit — goes on with its count. After it closes, a round over a change set it did not hold — the specification, the plan and the shipped files after a review of the concept alone — opens a new review: its first round is round 1 in every rule of this file, except that an identity the closed review routed to a todo stays with that record and its trigger; its rows in the Review Rounds table carry the review's name before the number (`impl 1`).
 
 Round 1 reads everything, and so does a round with no reachable baseline (no git, or the baseline object is gone) — its one full reason.
 
@@ -135,7 +137,7 @@ A `full` round runs at a level. It sets which checks of the [pre-commit review](
 
 ### Raise
 
-A finding at `formal` or `quick` that has `severity: must`, is a [real-risk security finding](security-scope.md#risk--computed-not-judged), or comes from the No regressions check raises the next `full` round one step: `formal` → `quick` → `standard`. Such a finding shows the change reaches further than its level assumed. A raise never reaches `deep`, and a level never goes down within the task unless the developer names a lower one. A `should` finding of another check raises nothing; its fix goes to the round mode selection as usual ([Verification Economy](verification-economy.md#discriminator--re-verifying-a-known-fix)).
+A finding at `formal` or `quick` that has `severity: must`, is a [real-risk security finding](security-scope.md#risk--computed-not-judged), or comes from the No regressions check raises the next `full` round one step: `formal` → `quick` → `standard`. Such a finding shows the change reaches further than its level assumed. A raise never reaches `deep`, and a level never goes down within the review unless the developer names a lower one. A `should` finding of another check raises nothing; its fix goes to the round mode selection as usual ([Verification Economy](verification-economy.md#discriminator--re-verifying-a-known-fix)).
 
 The checks the raise opens never ran over the task's change, so they read the whole diff — `git diff HEAD <snapshot>` of this round, as round 1 reads it, untracked files included (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`) — while the checks the previous level opened read delta ∪ carry-over. The report names the scope `delta, raised checks full`.
 
