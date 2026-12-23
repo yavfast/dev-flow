@@ -11,7 +11,7 @@ A **project tool** is a small executable that agents write for agents and keep i
 - [Lifecycle](#lifecycle) — states, transitions, and who may move them
 - [Promote](#promote) — keeping a script from the session workspace; running a sample
 - [Verification in audit](#verification-in-audit) — what audit runs, the independent review, the binding
-- [Trust check](#trust-check) — `run`, `read-first` or `unfit`, without writing anything
+- [Trust check](#trust-check) — `run`, `read-first` or `unfit`, without writing anything; the key command; a verdict handed in a brief
 - [Run](#run) — calling a tool and reading its answer by the contract
 - [Adapt](#adapt) — `fix`, `extend`, `port`, `repurpose`, `retire`
 - [Regenerate](#regenerate) — a new realization from the card alone
@@ -299,6 +299,35 @@ Before the first use of a tool in a session decide, without writing anything, wh
 | Otherwise | `run` (`ok`) |
 
 `run` — call the tool without reading its code. `read-first` — read the realization, then use it as before this file existed; the discrepancy waits for the next audit. `unfit` — do not use the tool for this need. The trust check verifies nothing — it only reads the binding audit wrote; whether the tool's action is allowed is decided by the project rules and the agent's system instructions, and a file operation that cannot be undone also by [Recovery Points](recovery-points.md).
+
+**Key command** — one shell command, run from the root of the project tree the agent works in, that prints the key of one tool or several and writes nothing:
+
+```
+(cd .dev_flow/tools && for t in <name>.<ext> …; do sha256sum "$t"; (cd "samples/${t%.*}" && find . -type f | sed 's|^\./||' | LC_ALL=C sort | while IFS= read -r p; do sha256sum "$p"; done) | sha256sum; done); uname -sm; <version_cmd of each required program>
+```
+
+It prints two lines per tool, the realization hash and the samples hash ([Binding](#card-binding-router-usage-file)), then the environment. On a machine without `sha256sum`, write `shasum -a 256` in its place. Take the key of your own trust check with it and compare the values with the card's `binding`.
+
+### A verdict handed in a brief
+
+An initiator whose brief names a project tool to run holds a verdict for the use the brief gives the tool — from its working memory, else by the trust check before the brief is written — and writes it into the brief:
+
+```
+Tool trust: <name> · <verdict> (<reason>)[; …][ — read-first, unfit: act as references/project-tools.md § A verdict handed in a brief says][ — key, once before the first run: `<command>` → <output>; the same → no trust check of your own, else references/project-tools.md § Trust check]
+```
+
+- `run` goes with the key: the key command as it was run and what it printed, its lines joined by ` / `; one key serves all `run` tools of the line. `read-first` and `unfit` go with their reason alone; a line that holds one carries the form's part for them.
+- The initiator hands over what the table answers. A tool it wrote or changed and audit has not bound is `read-first (state-unverified)` for the subagent, which has not seen its code.
+
+| The brief says | The subagent |
+|----------------|--------------|
+| `run`, and the key command, run once before the first run of a tool, prints the same | runs the tools with no trust check of its own and holds the verdict as its own |
+| `run`, and the command prints something else or fails | makes its own trust check |
+| `read-first` | reads the realization, then runs the tool |
+| `unfit` | does the check without the tool |
+| no line, a line that does not name the tool or does not parse, or `run` with no key | makes its own trust check |
+
+For a use other than the brief's the subagent makes the trust check itself.
 
 ## Run
 

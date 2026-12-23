@@ -158,6 +158,7 @@ Duties: before your first action read references/supervision.md § Delegate duti
 Shell: <name>[ — <notes>]
 Cut limit: <N> <unit>
 Alternatives: <kind> — `<means>` · works: <form>[ · differs: <scope>][; …] — use these in place of the default form; name in your report each better means you used that this line does not carry
+Tool trust: <name> · <verdict> (<reason>)[; …][ — read-first, unfit: act as references/project-tools.md § A verdict handed in a brief says][ — key, once before the first run: `<command>` → <output>; the same → no trust check of your own, else references/project-tools.md § Trust check]
 Recovery points: <path> · <point>[; …]
 Decision zone: <level>[, <level>]… — <level>: <ground>[; <level>: <ground>]…
 Follow the `<phase>` phase protocol (phases/<phase>.md). You are a full
@@ -203,7 +204,7 @@ the project workspace (/tmp/{project-slug}/, timestamped names), referenced by p
 <the friction line from references/delegation.md → How>
 ```
 
-Omit the `Role style:` line when the phase has no style. Omit the `Run:`, `Progress:`, `Inbox:` and `Duties:` lines at watch level `none`, and the `## Run bounds` block when the subagent executes no shell commands beyond a read-only search; drop the `note` sentence at `none`. Omit `Shell:` when the subagent runs no shell command, `Cut limit:` while the session knows no limit, `Alternatives:` when the profile records no better alternative, available to the subagent, for a kind of action its step will run, and `Recovery points:` when you made no recovery point for the files the subagent changes ([Delegation for Focus → How](../references/delegation.md#how)). The `Shell:` notes carry each profile entry about a command the step will run — its failing form and its `works:` form, in the entry's words, or its symptom alone when it has no `works:` ([Delegation for Focus → How](../references/delegation.md#how)). The lines and the block: [Supervising a Delegate → The brief](../references/supervision.md#the-brief).
+Omit the `Role style:` line when the phase has no style. Omit the `Run:`, `Progress:`, `Inbox:` and `Duties:` lines at watch level `none`, and the `## Run bounds` block when the subagent executes no shell commands beyond a read-only search; drop the `note` sentence at `none`. Omit `Shell:` when the subagent runs no shell command, `Cut limit:` while the session knows no limit, `Alternatives:` when the profile records no better alternative, available to the subagent, for a kind of action its step will run, `Tool trust:` when the brief names no project tool to run, and `Recovery points:` when you made no recovery point for the files the subagent changes ([Delegation for Focus → How](../references/delegation.md#how)). The `Shell:` notes carry each profile entry about a command the step will run — its failing form and its `works:` form, in the entry's words, or its symptom alone when it has no `works:` ([Delegation for Focus → How](../references/delegation.md#how)). The lines and the block: [Supervising a Delegate → The brief](../references/supervision.md#the-brief).
 
 Choose the delegate's permission class:
 - **read-only delegate** — for `ask` (read-only search and analysis)
