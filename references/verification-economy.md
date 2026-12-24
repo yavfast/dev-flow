@@ -34,7 +34,7 @@ A comparison **nobody asked for** and **outside the current task** runs only on 
 | `explicit-request` | The developer asked for it | the developer's message |
 | `audit-run` | `/dev-flow audit` is running in the matching scope | the running command |
 
-Any one signal opens the check; signals do not carry weight and do not sum. No signal → suppress, and route a substantive remaining suspicion to a `todo` through the spotted-defect reflex.
+Any one signal opens the check; signals do not carry weight and do not sum. No signal → suppress, and route a substantive remaining suspicion to a `todo` through the spotted-finding reflex.
 
 Corpus-wide comparison keeps its declared home: [propagate](../phases/propagate.md#when-to-run-drift-detection) and the [`audit`](../phases/audit.md) `docs` scope. The gate returns it there from the individual tasks it spread into.
 

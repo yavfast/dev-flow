@@ -6,7 +6,7 @@
 - [Command](#command) — `/dev-flow todo <description>` with deferred and queued examples; contested has no command form
 - [Role Responsible](#role-responsible) — handled by TodoPlanner (`roles/todo-planner.ai.md`)
 - [Constraints](#constraints) — planning record only, no git, no edits to others' blocks, no triggerless deferral, preliminary analysis
-- [Start Checklist](#start-checklist) — planning record only, where the todo runs, the eligibility of an agent-initiated one
+- [Start Checklist](#start-checklist) — planning record only, where the todo runs, the eligibility of an agent-initiated one and its filing without a question
 - [Procedure](#procedure) — Steps 0–5: delegation check, context+gates, doc/state search + dedup, flavor/trigger table, filing rules, report
 - [Output Style](#output-style) — `chat` register for the answer, `documentation` register for the record
 
@@ -22,7 +22,7 @@ Take a free-form description of work to do **later**, find the documentation it 
 
 Which flavor applies — and how urgent the work is — is **determined by `todo` from context** (the state of the relevant plans and tasks), **not parsed from the request's wording**: the description may carry no timing or task-binding words at all.
 
-`todo` is invoked **by the developer** (`/dev-flow todo …`), or **by an agent itself** — when, mid-work, it spots a defect or problem that does *not* belong to its current task and whose fix can wait for a later session, it files an agent-initiated `todo` rather than derailing into it or losing it. One needing analysis runs in a **cheap subagent** (Step 0) so the discovery is captured without eroding focus; a trivial finding that needs no analysis the agent files inline.
+`todo` is invoked **by the developer** (`/dev-flow todo …`), or **by an agent itself** — when, mid-work, it comes on a finding — a defect or a problem, a remark, an idea, a variant of an optimization or of a refactoring — that does *not* belong to its current task and can wait for a later session, it files an agent-initiated `todo` without a question to the developer, rather than derailing into it or losing it ([Step 0](#step-0-delegation-check)). One needing analysis runs in a **cheap subagent** so the discovery is captured without eroding focus; a trivial finding that needs no analysis the agent files inline.
 
 `todo` is the deferred-capture sibling of the routing band: `ask` analyzes and writes nothing; `todo` analyzes and files for later; `do` analyzes and acts now.
 
@@ -64,7 +64,8 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 
 - [ ] **Files only a planning record** — a `[backlog]` item in an owning plan, or an entry in `.dev_flow/todos/`; no code, no commits, no git ([Constraints](#constraints))
 - [ ] **Where it runs** — agent-initiated: a cheap subagent, or inline for a trivial finding; developer-invoked: a subagent when this session already owns an in-progress task, otherwise inline ([Step 0](#step-0-delegation-check))
-- [ ] **Eligibility (agent-initiated)** — the problem is not part of the current task and its fix is deferrable to a later session; otherwise fix it now or escalate ([Step 0](#step-0-delegation-check))
+- [ ] **Eligibility (agent-initiated)** — the finding names what to change and where, is not part of the current task and is deferrable to a later session; otherwise fix it now or escalate; one that names no change makes no record ([Step 0](#step-0-delegation-check))
+- [ ] **No question (agent-initiated)** — an eligible finding is filed without a question to the developer; the message that ends the turn names each record filed ([Step 0](#step-0-delegation-check), [Step 5](#step-5-report))
 
 ## Procedure
 
@@ -72,10 +73,14 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 
 Decide where this `todo` runs, by invocation path:
 
-- **Agent-initiated** (an agent spotted an out-of-scope, deferrable defect during its own work) — if any analysis is needed, spawn a **cheap subagent** with just the problem description to execute this phase ([subtask](subtask.md), `todo-planner` role, low-cost model); the agent does not pause its task. Only the conclusion (what was filed and where) returns. A **trivial** finding that needs no analysis (clear placement, no doc search) the agent files inline — a register line — without a subagent.
+- **Agent-initiated** (an agent came on an out-of-scope, deferrable finding during its own work) — if any analysis is needed, spawn a **cheap subagent** with just the finding's description to execute this phase ([subtask](subtask.md), `todo-planner` role, low-cost model); the agent does not pause its task. Only the conclusion (what was filed and where) returns. A **trivial** finding that needs no analysis (clear placement, no doc search) the agent files inline — a register line — without a subagent.
 - **Developer-invoked** — if this session already owns an in-progress task in `.dev_flow/active_context.md`, **delegate to a subagent** for the same focus reason (subtask, or Delegation for Focus when only the verdict is wanted). Otherwise run inline.
 
-Eligibility for an agent-initiated `todo`: the problem is **not part of the current task** *and* its fix is **deferrable to a later session**. If it is part of the current task, or urgent, the normal rules apply — fix it now or escalate ([Upstream Escalation](../references/escalation.md)); don't park real in-scope work as a todo. (A *forecast* about the current change goes to [Consequence-Forecasting](../references/consequence-forecasting.md) `drop+record`; an *observed unrelated defect* goes here.)
+A **finding** is what an agent notices in the project during its own work: a defect or a problem, a remark, an idea, a variant of an optimization or of a refactoring.
+
+Eligibility for an agent-initiated `todo`: the finding **names what to change and where**, is **not part of the current task**, *and* is **deferrable to a later session**. If it is part of the current task, or urgent, the normal rules apply — fix it now or escalate ([Upstream Escalation](../references/escalation.md)); don't park real in-scope work as a todo. A general impression that names no change makes no record — it stays a line of the turn's report. (A *forecast* about the current change goes to [Consequence-Forecasting](../references/consequence-forecasting.md) `drop+record`; an *observed finding outside the current task* goes here.)
+
+**No question.** An eligible finding is filed without a question to the developer: the record is a planning record only ([Constraints](#constraints)), and the developer reads of it in the message that ends the turn ([Step 5](#step-5-report)).
 
 ### Step 1: Load context (read-only) + gates
 
@@ -112,7 +117,7 @@ Then **derive timing and binding from context — never parse them from the requ
 | **Filed by the review phase** — a security finding of risk `deferred` ([override 1](../references/review-convergence.md#finding-materiality--computed-not-judged), [Security Scope](../references/security-scope.md#risk--computed-not-judged)) | **deferred**; record the finding identity, its risk argument and the task's stage; skips the YAGNI-gate | `before the first external exposure` |
 | **Filed by the harvest** — an `improvement` for an owner outside the project ([Experience Capture → Defects of what the work uses](../references/experience-capture.md#defects-of-what-the-work-uses)) | **candidate**; an observed defect, not speculation — skips the YAGNI-gate; a record the dedup finds is updated | the trigger that section names |
 
-Trigger discipline: **never a bare "later"**, but the trigger need not be a hard date — a context-derived event, a task completion, or a revisit cadence all qualify. For a *candidate*, run the [Consequence-Forecasting](../references/consequence-forecasting.md) YAGNI-gate (`build now` / `seam+flag` / `drop+record`) to decide the trigger and whether to file at all. A *queued* follow-up, a *contested* record, a stage-deferred security finding and an `improvement` for an owner outside the project skip the gate — none is speculation; for a contested record the gate chooses only the trigger.
+Trigger discipline: **never a bare "later"**, but the trigger need not be a hard date — a context-derived event, a task completion, or a revisit cadence all qualify. For a *candidate*, run the [Consequence-Forecasting](../references/consequence-forecasting.md) YAGNI-gate (`build now` / `seam+flag` / `drop+record`) to decide the trigger and whether to file at all; an eligible agent-initiated finding is filed whatever the gate answers — the gate chooses its trigger. A *queued* follow-up, a *contested* record, a stage-deferred security finding and an `improvement` for an owner outside the project skip the gate — none is speculation; for a contested record the gate chooses only the trigger.
 
 ### Step 4: File the planning record
 
@@ -125,7 +130,7 @@ If Step 3 concluded the work is **urgent (act now)**, do not file a record — r
 
 **Record id** — `TD_<YYYYMMDD_HHMMSS>_<slug>` (timestamp + 1–3-word kebab slug), mirroring task naming so concurrent contributors never collide. No sequential numbering.
 
-Every record carries: id, description, relevant-doc links, at-capture feasibility, scope estimate, **suggested phase**, **context snapshot**, return trigger, and a status — `candidate` (deferred; one with the trigger `before the first external exposure` is never dropped as speculative), `queued` (committed follow-up; also records the originating task it waits behind), or `contested` (unresolved review finding) → later `promoted` / `dropped`.
+Every record carries: id, description, relevant-doc links, at-capture feasibility, scope estimate, **suggested phase**, **context snapshot**, return trigger, and a status — `candidate` (deferred; one with the trigger `before the first external exposure` is never dropped as speculative), `queued` (committed follow-up; also records the originating task it waits behind), or `contested` (unresolved review finding) → later `promoted` / `dropped`. An agent-initiated record also names the task it was filed during — ``**From:** `task_<ID>` ``.
 
 A **contested** record additionally carries the reviewer's position, the author's position, the finding identity, and the effective criticality the materiality verdict rested on. Both positions are mandatory: a record with one position is one side's verdict, not a disagreement, and must not be filed. A contested record is likewise refused for a `must`-severity or security finding — those block without limit, wait for the stage as a `deferred` record, or stay a warning with a recommendation when their risk is `hypothetical` ([Review Convergence](../references/review-convergence.md), [Security Scope](../references/security-scope.md#risk--computed-not-judged)).
 
@@ -137,7 +142,9 @@ State what was filed and where (the plan backlog item, or the `TD_…` register 
 
 > "Filed as `TD_20260623_143000_cache-leak` in `.dev_flow/todos/` and noted on the dashboard. When ready, run `/dev-flow do <description>` to pick it up."
 
-Promotion is **out of scope** of `todo` — the later run that picks the record up marks it `promoted` when it opens its task ([When a phase starts on a task](status.md#when-a-phase-starts-on-a-task) step 2). On pickup it **re-runs a full analysis** (the record's at-capture assessment + context snapshot is a head-start, not a trusted final verdict — context may have drifted). A **`queued` follow-up surfaces automatically when its originating task completes**: the task-completion step lists every record triggered `after task_<ID>` and offers to run it next (a suggestion, not an auto-run — the executed fix still goes through its own gates and commit approval). A **`contested` record does not** — it waits for its own file-change trigger. See the task-completion surfacing in [do phase → Session wrap-up](do.md#step-7-session-wrap-up) and [status phase](status.md). [Audit](audit.md) grooms the register — see [audit Step 7b](audit.md).
+**Agent-initiated.** The agent that filed a record — itself or through a subagent — names it in the message that ends the turn: one line per record with its id, what it is and its return trigger. A turn that filed nothing adds nothing. A subagent lists the records it filed under *Changes* of its report, and its initiator carries the lines up ([subtask → Step 5](subtask.md#step-5-receive-the-full-report-and-integrate)).
+
+Promotion is **out of scope** of `todo` — the later run that picks the record up marks it `promoted` when it opens its task ([When a phase starts on a task](status.md#when-a-phase-starts-on-a-task) step 2). On pickup it **re-runs a full analysis** (the record's at-capture assessment + context snapshot is a head-start, not a trusted final verdict — context may have drifted). A **`queued` follow-up surfaces automatically when its originating task completes**: the task-completion step lists every record triggered `after task_<ID>` and offers to run it next (a suggestion, not an auto-run — the executed fix still goes through its own gates and commit approval). A **`contested` record does not** — it waits for its own file-change trigger. The same report offers, as next work, the open `candidate` and `queued` records relevant to the finished task ([On task completion](status.md#on-task-completion) step 8). See the task-completion surfacing in [do phase → Session wrap-up](do.md#step-7-session-wrap-up) and [status phase](status.md). [Audit](audit.md) grooms the register — see [audit Step 7b](audit.md).
 
 ## Output Style
 

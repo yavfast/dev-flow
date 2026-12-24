@@ -28,7 +28,9 @@ A todo is *deferred*, not committed work — execution happens later via `/dev-f
 
 ### TD_20260101_090000_short-slug — <short title>
 
-> **Status:** candidate — **Created:** YYYY-MM-DD
+> **Status:** candidate — **Created:** YYYY-MM-DD{ — **From:** `task_<ID>`}
+
+<!-- **From:** only in a record an agent filed of its own accord: the task it was filed during. -->
 
 - **Idea:** {the future work, in 1–2 sentences}
 - **Relevant docs:** [`C_XXX`](../../docs/xxx.concept.md), [`SP_XXX`](../../docs/xxx.sp.md) — or "none yet"

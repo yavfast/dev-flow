@@ -324,7 +324,7 @@ Interview Mode chooses among *known* options — but sometimes the options thems
 
 Not every change is ready to start. The **todo phase** (`/dev-flow todo <description>`) captures one without starting it: it finds the documentation the work would touch, assesses feasibility, and files a single planning record with a **return trigger** — into an owning plan's backlog if one exists, otherwise into `.dev_flow/todos/`. It works out the flavor, the urgency and the trigger from the state of the relevant plans and tasks, not from how you phrased it, and may well tell you to just do it now. It builds nothing; a later `do`/`plan` run executes it.
 
-Agents file todos too, so an out-of-scope defect spotted mid-work is captured instead of chased. This completes the routing triad — `ask` analyzes and writes nothing, **`todo` analyzes and files for later**, `do` analyzes and acts now. See [`phases/todo.md`](phases/todo.md).
+Agents file todos too, without a question to the developer, so an out-of-scope finding spotted mid-work that names what to change and where — a defect or a problem, a remark, an idea, a variant of an optimization or of a refactoring — is captured instead of chased, and is named in the message that ends the turn; a finished task offers the relevant ones as next work. This completes the routing triad — `ask` analyzes and writes nothing, **`todo` analyzes and files for later**, `do` analyzes and acts now. See [`phases/todo.md`](phases/todo.md).
 
 ### Learning From External Repositories
 

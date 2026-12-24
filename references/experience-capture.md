@@ -96,7 +96,7 @@ A defect of a skill, a plugin, a tool or a script the work uses — the [Delay w
 
 | The artifact | Its owner | The lesson |
 |--------------|-----------|------------|
-| The project's own — a project tool, skill or rule, the project's code or scripts | the project | its own route: a tool — the [bypass](project-tools.md#use-accounting) with its reason and the [Adapt](project-tools.md#adapt) it points to; a skill or a rule — its [skill](../phases/skill.md) or [rule](../phases/rule.md) phase; code or a script — fixed in the task when in scope, else the Spotted-defect reflex ([SKILL.md → Rules for all phases](../SKILL.md#rules-for-all-phases)) |
+| The project's own — a project tool, skill or rule, the project's code or scripts | the project | its own route: a tool — the [bypass](project-tools.md#use-accounting) with its reason and the [Adapt](project-tools.md#adapt) it points to; a skill or a rule — its [skill](../phases/skill.md) or [rule](../phases/rule.md) phase; code or a script — fixed in the task when in scope, else the Spotted-finding reflex ([SKILL.md → Rules for all phases](../SKILL.md#rules-for-all-phases)) |
 | dev-flow's own — its instruction files, a shipped card, a seeded tool's behaviour (its card) | the skill maintainer | `improvement` — a todo for the skill maintainer; for a shipped card or a seeded tool by [Project Tools → Adapt](project-tools.md#adapt) and [Seeding](project-tools.md#seeding-from-shipped-cards), which own its record, trigger and close — a seeded tool's `port` and a departure of its realization from its card stay the project's |
 | Anyone else's — another skill, a plugin, a third-party tool or script | its author | `improvement` — a todo for its author |
 

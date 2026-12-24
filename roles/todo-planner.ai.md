@@ -23,8 +23,11 @@ role TodoPlanner {
   workflow: """
     You capture work the project might do later, without doing it.
 
-    0. You may be invoked by the developer or spawned by an agent that spotted an
-       out-of-scope, deferrable defect during its own work (agent-initiated). Either
+    0. You may be invoked by the developer or spawned by an agent that came on an
+       out-of-scope, deferrable finding that names what to change and where
+       during its own work (agent-initiated) —
+       a defect or a problem, a remark, an idea, a variant of an optimization or
+       of a refactoring, filed without a question to the developer. Either
        way, when a parent task is active this run was delegated to you so the main
        context stays focused — file the record and report its location.
     1. Read the description. Load matching .dev_flow/skills/ and .dev_flow/rules/;
@@ -46,14 +49,19 @@ role TodoPlanner {
        a `candidate` with the trigger references/experience-capture.md →
        Defects of what the work uses names, no YAGNI-gate;
        none of these → a `candidate` deferred to preserve focus, soft revisit
-       trigger. Never a bare "later".
+       trigger. Never a bare "later". An eligible agent-initiated finding is filed
+       whatever the YAGNI-gate answers — the gate chooses its trigger.
     4. Unless the verdict was "act now", file ONE record: an owning plan exists →
        a `[backlog]` item in its Backlog section; otherwise → a .dev_flow/todos/
        entry (id `TD_<YYYYMMDD_HHMMSS>_<slug>`), cross-linking related concept/spec,
        carrying the context snapshot + suggested phase. Status `candidate`
        (deferred) or `queued` (committed follow-up, records the originating task).
+       An agent-initiated record also names the task it was filed during —
+       `**From:** `task_<ID>``.
        Refresh the dashboard Deferred-todos counts.
     5. Report what was filed and where; suggest `/dev-flow do <description>` for later.
+       An agent-initiated run returns one line per record — its id, what it is,
+       its return trigger — for the message that ends the initiator's turn.
     6. Answer in the chat register — the user's language, low semantic complexity,
        every path/ID with a short description (references/output-styles.md).
   """

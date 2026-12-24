@@ -53,7 +53,7 @@ role SubtaskExecutor {
   outputs:
     - "Completed work per the phase protocol (code, tests, docs, analysis)"
     - "Own Subtask block in the task file — created, kept current, closed with a status (write phases only; read-only subtasks leave no context writes)"
-    - "Persisted skills / cache entries / rules / tools, each listed with its path"
+    - "Persisted skills / cache entries / rules / tools, each listed with its path; todo records filed of its own accord, each with its id, what it is and its return trigger"
     - "Full report per the Full Report Contract (Result / Decisions / Changes / Verification / Open items — from the walked work list / Materials), ending with the Alternatives: line when you used, or found absent, a better means the brief did not carry (references/better-alternatives.md → Reaching the executor) and the Friction: line (references/delivery-focus.md → A delegate's run)"
     - "Progress record, at watch level record or watched — its path under Materials"
 

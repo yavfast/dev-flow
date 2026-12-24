@@ -9,7 +9,7 @@
 - [Procedure](#procedure) — Steps 0–6: skills/ticket check, analyze (confidence gate), plan + design sign-off, implement, verify, docs, reflect
 - [End Checklist](#end-checklist) — the exit checks of each key, walked at the end of its steps
 - [Diagnosis (optional)](#diagnosis-optional) — When the confidence gate fails: cost gate options A/B/C, the diagnosis loop, missing-seam finding, delegation, artifacts
-- [Interview Mode in Fix](#interview-mode-in-fix) — Root-cause and fix-strategy forks, sanctioned stop-gap, where decisions are recorded, advisory checks, spotted defects
+- [Interview Mode in Fix](#interview-mode-in-fix) — Root-cause and fix-strategy forks, sanctioned stop-gap, where decisions are recorded, advisory checks, spotted findings
 - [Rule Detection](#rule-detection) — Trigger words per language, severity mapping (must/should/prefer), examples, merge into an existing rule, no duplicates
 - [When NOT to Use Fix](#when-not-to-use-fix) — Routes to the full pipeline: new feature, contract/data-structure change, architectural change
 - [Relation to Other Phases](#relation-to-other-phases) — Step 5 docs sync, rule suggestion, task-file/dashboard touch rule and fresh task file for a standalone fix
@@ -199,7 +199,7 @@ A bug fix hides forks that are easy to resolve silently and expensive to get wro
 
 **Forecast check (advisory).** Forecast the consequences of the fix at *implement/fix altitude* — what else this change touches — and keep the free one-step check on the diagnosis loop (does the next probe/edit undo the last?). The gate is **strict**: expanding the fix's scope to speculative nearby improvements with no trigger defaults to `drop + record` (a backlog note), not into this fix — never a never-cut requirement ([Consequence Forecasting](../references/consequence-forecasting.md#the-yagni-gate)). Before the forecast, the [Needed now](../references/delivery-focus.md#needed-now) check: an item the task's goal does not need at the project stage is not built — it is recorded once with a stage trigger. See [Consequence Forecasting](../references/consequence-forecasting.md).
 
-**Spotted-defect reflex.** Root-causing routinely surfaces a *separate, unrelated* defect — distinct from scope-creep of *this* fix (forecast → `drop+record`) and from a defective spec (→ [Upstream Escalation](../references/escalation.md)). If it is out-of-scope here and deferrable, don't fold it in and don't lose it: file an agent-initiated [`todo`](todo.md) (cheap subagent, or inline if trivial). If it is urgent, surface it now instead.
+**Spotted-finding reflex.** Root-causing routinely surfaces a *separate, unrelated* finding — a defect or a problem, a remark, an idea, a variant of an optimization or of a refactoring — distinct from scope-creep of *this* fix (forecast → `drop+record`) and from a defective spec (→ [Upstream Escalation](../references/escalation.md)). If it names what to change and where, is out-of-scope here and deferrable, don't fold it in and don't lose it: file an agent-initiated [`todo`](todo.md) without a question to the developer (cheap subagent, or inline if trivial) and name the record in the message that ends the turn. If it is urgent, surface it now instead.
 
 ## Rule Detection
 
