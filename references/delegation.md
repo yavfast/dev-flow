@@ -147,9 +147,13 @@ you used for a kind of action and this brief's `Alternatives:` line did not carr
 form>[ · differs: <how its result's scope differs>]`; one per better means you found absent:
 `<kind> — `<means>` · absent · gives: <gain> · needs: <install | authorize | enable>: <what>`.
 None → no line.
+Before both, `Spotted:` — one item per finding outside this brief that you did not file
+as a todo yourself: `<what to change> — <where: file:line or section>[ — <why>]`. A finding
+is a defect or a problem, a remark, an idea, a variant of an optimization or of a refactoring.
+Name it, do not chase it. None → no line.
 ```
 
-What the initiator does with it: each `Friction:` item becomes an Activity line of your task, a `workaround` item also a line to the developer in your next message and a `report` item of your work list ([Delay watch → A delegate's run](delivery-focus.md#a-delegates-run)). Each `Alternatives:` item becomes an alternative entry of the profile, written by you — unless a subtask executor recorded it itself — and named in your phase report ([Better Alternatives → Reaching the executor](better-alternatives.md#reaching-the-executor)); an `absent` item becomes your proposal to the developer ([Better Alternatives → An absent alternative](better-alternatives.md#an-absent-alternative)).
+What the initiator does with it: each `Friction:` item becomes an Activity line of your task, a `workaround` item also a line to the developer in your next message and a `report` item of your work list ([Delay watch → A delegate's run](delivery-focus.md#a-delegates-run)). Each `Alternatives:` item becomes an alternative entry of the profile, written by you — unless a subtask executor recorded it itself — and named in your phase report ([Better Alternatives → Reaching the executor](better-alternatives.md#reaching-the-executor)); an `absent` item becomes your proposal to the developer ([Better Alternatives → An absent alternative](better-alternatives.md#an-absent-alternative)). Each `Spotted:` item is a finding of your own work from the step that reads the report: you hold it against the eligibility of an agent-initiated `todo` and file the eligible one — or carry it up in your own `Spotted:` line when you may not write to `.dev_flow/` either ([todo → Step 0](../phases/todo.md#step-0-delegation-check)).
 
 Project-specific delegation practice (how *this* project runs its tests, where its live scenarios live, what counts as pass/fail) belongs in a project role overlay under `.dev_flow/roles/`, not here — see [Roles](roles.md) for using and creating them.
 

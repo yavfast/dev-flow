@@ -75,6 +75,7 @@ Decide where this `todo` runs, by invocation path:
 
 - **Agent-initiated** (an agent came on an out-of-scope, deferrable finding during its own work) — if any analysis is needed, spawn a **cheap subagent** with just the finding's description to execute this phase ([subtask](subtask.md), `todo-planner` role, low-cost model); the agent does not pause its task. Only the conclusion (what was filed and where) returns. A **trivial** finding that needs no analysis (clear placement, no doc search) the agent files inline — a register line — without a subagent.
 - **Developer-invoked** — if this session already owns an in-progress task in `.dev_flow/active_context.md`, **delegate to a subagent** for the same focus reason (subtask, or Delegation for Focus when only the verdict is wanted). Otherwise run inline.
+- **A delegate that may not write to `.dev_flow/`** (a focus delegate, a reviewer) — it files nothing and starts no subagent for it: it names the finding in the `Spotted:` line of its report, with what to change and where ([Delegation for Focus → How](../references/delegation.md#how)). Its initiator takes each item, in the step that reads the report, as a finding of its own work: the eligibility below decides, and the initiator files the eligible one as an agent-initiated record of its own task. An initiator that may not write there either carries the item up in its own `Spotted:` line.
 
 A **finding** is what an agent notices in the project during its own work: a defect or a problem, a remark, an idea, a variant of an optimization or of a refactoring.
 

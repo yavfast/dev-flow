@@ -54,7 +54,7 @@ role SubtaskExecutor {
     - "Completed work per the phase protocol (code, tests, docs, analysis)"
     - "Own Subtask block in the task file — created, kept current, closed with a status (write phases only; read-only subtasks leave no context writes)"
     - "Persisted skills / cache entries / rules / tools, each listed with its path; todo records filed of its own accord, each with its id, what it is and its return trigger"
-    - "Full report per the Full Report Contract (Result / Decisions / Changes / Verification / Open items — from the walked work list / Materials), ending with the Alternatives: line when you used, or found absent, a better means the brief did not carry (references/better-alternatives.md → Reaching the executor) and the Friction: line (references/delivery-focus.md → A delegate's run)"
+    - "Full report per the Full Report Contract (Result / Decisions / Changes / Verification / Open items — from the walked work list / Materials), ending with the Spotted: line when you saw a finding outside the brief that you did not file as a todo (phases/todo.md → Step 0), the Alternatives: line when you used, or found absent, a better means the brief did not carry (references/better-alternatives.md → Reaching the executor) and the Friction: line (references/delivery-focus.md → A delegate's run)"
     - "Progress record, at watch level record or watched — its path under Materials"
 
   report_structure: """
@@ -66,6 +66,8 @@ role SubtaskExecutor {
     ## Open items    — questions (markered options + recommendation), follow-ups, risks
     ## Materials     — workspace paths to raw logs, dumps, captures; at `record` /
                        `watched` the line `Progress: <record path>`
+    Spotted: <what to change> — <where: file:line or section>[ — <why>]; …
+                     — only for a finding outside the brief that you did not file as a todo
     Alternatives: <kind> — `<means>` · works: <form> · in place of <default form>[ · differs: <scope>];
                   <kind> — `<means>` · absent · gives: <gain> · needs: <install | authorize | enable>: <what>; …
                      — only for a better means used or found absent that the brief did not carry

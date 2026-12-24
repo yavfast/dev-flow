@@ -86,7 +86,7 @@ In the step where something arose, in the same write as the step's other records
 4. Append `- [ ] `<kind>` — <what> — <source>`; a `report` the step already named is written closed, `→ named: <place>`.
 5. Show the item on the session plan panel.
 
-**A delegate's report**, when the initiator reads it: each Open item not answered in that step → an `open` item, source `delegate <role> report`; each claim the initiator must check against its owner → a `check`; each `Friction:` item stays an Activity line ([A delegate's run](delivery-focus.md#a-delegates-run)), and a `workaround` item is also a `report` item. The initiator never writes the delegate's list, nor the delegate the initiator's (V2).
+**A delegate's report**, when the initiator reads it: each Open item not answered in that step → an `open` item, source `delegate <role> report`; each claim the initiator must check against its owner → a `check`; each `Spotted:` item not filed or answered in that step → an `open` item; each `Friction:` item stays an Activity line ([A delegate's run](delivery-focus.md#a-delegates-run)), and a `workaround` item is also a `report` item. The initiator never writes the delegate's list, nor the delegate the initiator's (V2).
 
 ## Walk
 
