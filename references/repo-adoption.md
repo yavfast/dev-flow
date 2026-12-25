@@ -80,10 +80,7 @@ Then:
 
 Record `<name>`, the HEAD commit, and the origin URL. A non-git directory records no commit — analysis still works, incrementality does not.
 
-Then, whatever the refresh did — also when it did nothing — create the source stamp once per run: an empty file `adopt-<name>_<YYYYMMDD_HHMMSS>.stamp`, its directory created when absent, in one of two temporary places — the agent's choice by what its harness allows:
-
-- `/tmp/{project-slug}/scratch/` — the `scratch/` directory of the project workspace ([Resource Cache → Temporary Workspace](cache.md#temporary-workspace-tmp-discipline));
-- the runtime's session scratchpad — the directory the harness keeps for the agent's own temporary files — when the harness keeps one.
+Then, whatever the refresh did — also when it did nothing — create the source stamp once per run: an empty file `adopt-<name>_<YYYYMMDD_HHMMSS>.stamp`, its directory created when absent, in the `scratch/` directory of the workspace root ([Resource Cache → The root](cache.md#the-root)).
 
 Never inside the target project's tree or the source worktree: a stamp there is a write outside the [closed write list](#what-a-run-may-write). Keep its absolute path in working memory; Step 9 checks the source against it.
 

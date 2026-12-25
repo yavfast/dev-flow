@@ -138,7 +138,7 @@ A section of your Subtask block, after the work list section (none → after Pro
 - **`delegate`** — one per direct delegate that ran at the request; the lower levels stand in its pause report, and `left` takes in what that report names as interrupted, its commands to run again and its helpers' remainders: the report does not outlive the session. `handle` — the name or id by which the harness continues it.
 - **`command`** — one per command that ran at the request; a server, a watch-mode process and a cancelled wake-up count as commands. Never a secret in it: name where it comes from.
 - **`tree`** — one per repository of the task; no repository → `- tree — — · no repository`.
-- Lines keep this order; one line is one sentence — no command output, no diff, no `/tmp` path; at most ten paths, then `+<n>`. The next action stands in `**Next:**` only.
+- Lines keep this order; one line is one sentence — no command output, no diff, no path under the temporary workspace; at most ten paths, then `+<n>`. The next action stands in `**Next:**` only.
 
 ## While paused
 

@@ -132,7 +132,7 @@ A path of these classes needs no point: its content regenerates, nobody needs it
 
 | Class | Paths |
 |-------|-------|
-| `temporary` | The system temporary directory, the session workspace `/tmp/{project-slug}/` and the agent's scratch directory; editor swap and backup files (`*.swp`, `*~`, `.#*`); files the writing tool names temporary (`*.tmp`, `*.temp`) |
+| `temporary` | The system temporary directory, the session's workspace root and the other temporary directories its place rows name ([Resource Cache → Temporary Workspace](cache.md#temporary-workspace)); editor swap and backup files (`*.swp`, `*~`, `.#*`); files the writing tool names temporary (`*.tmp`, `*.temp`) |
 | `build-output` | What the project's build writes and regenerates from sources: its output directories (`build/`, `dist/`, `out/`, `target/`, the `bin/` and `obj/` of a .NET build), object and bytecode files (`*.o`, `*.class`, `*.pyc`, `__pycache__/`), coverage and test reports. A directory counts only when the build configuration writes it |
 | `cache` | Tool caches that regenerate: `.cache/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, `.gradle/`, `.next/cache/`, `node_modules/.cache/`. Not `.dev_flow/cache/` — its sources may not be fetchable again |
 | `dependencies` | Installed dependency trees the package manager restores from the project's manifest (and its lock file, when the tool keeps one): `node_modules/`, `.venv/`, `venv/`, a `vendor/` its package manager's manifest lists (`go.mod` with `vendor/modules.txt`, `composer.json` with `composer.lock`) |

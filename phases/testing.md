@@ -105,8 +105,9 @@ Before running tests, verify:
    (../references/test-economy.md#time-in-a-test)
 4. Run the task test set once (unit + mock) — never the full suite without
    the developer's request; a test whose run record answers is not run
-   again, and each run writes its record
-   (Run Economy: ../references/run-economy.md); a heavy test (a kind `data`,
+   again, and each run writes its record — its output directed into the key's
+   run directory, its by-products removed in the step that writes the record
+   (Run Economy → Run directory: ../references/run-economy.md#run-directory); a heavy test (a kind `data`,
    `memory`, `cpu` or `quota`) runs only on the developer's go for that run
    (Run Economy → Heavy runs); a `Test set:` line names the set before the
    run, narrow under a runner that takes no test paths too (Test Economy →

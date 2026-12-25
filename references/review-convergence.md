@@ -94,12 +94,12 @@ A repeat round reviews the fixes, not the whole task again.
 **Baseline.** Take a snapshot of the working tree when the round's input is captured, before the reviewer starts. Round 1 and a full round read `git diff HEAD <snapshot>`, untracked files included (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`). At the **close** of the round, write that snapshot into the task file as `baseline`, with `carry_over` — the open blocking findings, each with its identity, severity, recurrence, prescribed fix in full and bypassed list; the next round's brief passes them so, never abbreviated — the next mode and level read the severity. The snapshot is a git tree object; taking it changes no index, branch or working-tree file (it writes only unreachable objects into `.git`):
 
 ```
-( i="$(mktemp)" || exit 1; trap 'rm -f "$i"' EXIT
+( i="$(mktemp "<root>/tasks/<task-id>/index.XXXXXX")" || exit 1; trap 'rm -f "$i"' EXIT
   command cp -p "$(git rev-parse --git-path index)" "$i" 2>/dev/null || rm -f "$i"
   GIT_INDEX_FILE="$i" git add -A && GIT_INDEX_FILE="$i" git write-tree )
 ```
 
-It prints the tree hash; untracked files are in it, ignored files are not. Its one temporary file is the copy of the index, removed by itself — never a directory: a harness may refuse a recursive removal whose target is a variable. `command` passes by an alias such as `cp -i`, which would wait for an answer before it writes over the file. The next round takes its own snapshot and reads the delta as `git diff <baseline> <snapshot>`.
+It prints the tree hash; untracked files are in it, ignored files are not. `<root>/tasks/<task-id>/` is the task's directory under the [workspace root](cache.md#layout-by-owner), written out in full and created before the command — no temporary file lies loose in the system temporary directory. Its one temporary file is the copy of the index, removed by itself — never a directory: a harness may refuse a recursive removal whose target is a variable. `command` passes by an alias such as `cp -i`, which would wait for an answer before it writes over the file. The next round takes its own snapshot and reads the delta as `git diff <baseline> <snapshot>`.
 
 **Several repositories.** With two or more [repositories of the task](git-workflow.md#repositories-of-the-task), each takes its own snapshot by the command above run in it, and every diff of this section is read in each; `baseline` holds one tree hash per repository, as `<path>=<hash>` — `<path>` its top level relative to the project root, `.` for the project repository — the project repository first. A file the project repository ignores and a nested one does not ignore is in the nested one's snapshot. A repository with no entry in the baseline reads `git diff HEAD <snapshot>` as its delta (no commit yet: `git diff $(git hash-object -t tree /dev/null) <snapshot>`).
 

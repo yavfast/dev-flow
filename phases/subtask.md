@@ -55,7 +55,7 @@ Not every delegation is a subtask. The rights follow the shape:
 |--|---------------------|----------------------------------|
 | What | One noisy step inside the initiator's own phase run (run tests, parse logs, wide search) | A self-contained secondary task (fix, research, tests, propagate, …) |
 | Protocol | [Delegation for Focus](../references/delegation.md) | This phase |
-| Context writes | None — stage artifacts in the workspace, report paths | Own Subtask block + tagged entries, per the contributor rules |
+| Context writes | None — stage artifacts under the brief's `Workspace:` directory, report paths | Own Subtask block + tagged entries, per the contributor rules |
 | `.dev_flow/` writes (skills, cache, rules, tools) | Stage + report; the initiator persists | Directly, by executing the owning phase's protocol (its gates, filters, and index discipline) |
 | Dialogue | None beyond the supervision channels of its watch level — returns a verdict | Escalates real questions to the initiator mid-task |
 | Report | Conclusion, not the dump | Full report (below) — complete in coverage, conclusion in style |
@@ -152,10 +152,11 @@ relative to it; expand them yourself (your cwd is the project, not the skill).
 Read first: roles/subtask-executor.ai.md; <phase role file path(s)>
 Role style: <name> — before your first action read <card file> § <name>; work by it and name the style in your report
 Run: <run id> · Watch: <record|watched> · Expected: <N>m
-Progress: /tmp/{project-slug}/agents/<run id>.progress
-Inbox: /tmp/{project-slug}/agents/<run id>.inbox
+Progress: <root>/agents/<run id>.progress
+Inbox: <root>/agents/<run id>.inbox
 Duties: before your first action read references/supervision.md § Delegate duties, § Progress record and § Inbox; keep the duties of your watch level
 Shell: <name>[ — <notes>]
+Workspace: <absolute path> — write every file you create under it, direct your runs there and remove their by-products (references/run-economy.md § Run directory); remove nothing outside it, leave the directory itself
 Cut limit: <N> <unit>
 Alternatives: <kind> — `<means>` · works: <form>[ · differs: <scope>][; …] — use these in place of the default form; name in your report each better means you used that this line does not carry
 Tool trust: <name> · <verdict> (<reason>)[; …][ — read-first, unfit: act as references/project-tools.md § A verdict handed in a brief says][ — key, once before the first run: `<command>` → <output>; the same → no trust check of your own, else references/project-tools.md § Trust check]
@@ -198,13 +199,13 @@ Never stall mid-run waiting for an answer. A wrong premise or a conflict that
 blocks the rest is also a `note` in your progress record.
 
 ## Report
-Full report per phases/subtask.md → Full Report Contract. Raw output stays in
-the project workspace (/tmp/{project-slug}/, timestamped names), referenced by path.
+Full report per phases/subtask.md → Full Report Contract. Raw output stays
+under the Workspace directory, referenced by path.
 <the read request from references/delegation.md → How>
 <the friction line from references/delegation.md → How>
 ```
 
-Omit the `Role style:` line when the phase has no style. Omit the `Run:`, `Progress:`, `Inbox:` and `Duties:` lines at watch level `none`, and the `## Run bounds` block when the subagent executes no shell commands beyond a read-only search; drop the `note` sentence at `none`. Omit `Shell:` when the subagent runs no shell command, `Cut limit:` while the session knows no limit, `Alternatives:` when the profile records no better alternative, available to the subagent, for a kind of action its step will run, `Tool trust:` when the brief names no project tool to run, and `Recovery points:` when you made no recovery point for the files the subagent changes ([Delegation for Focus → How](../references/delegation.md#how)). The `Shell:` notes carry each profile entry about a command the step will run — its failing form and its `works:` form, in the entry's words, or its symptom alone when it has no `works:` ([Delegation for Focus → How](../references/delegation.md#how)). The lines and the block: [Supervising a Delegate → The brief](../references/supervision.md#the-brief).
+Omit the `Role style:` line when the phase has no style. Omit the `Run:`, `Progress:`, `Inbox:` and `Duties:` lines at watch level `none`, and the `## Run bounds` block when the subagent executes no shell commands beyond a read-only search; drop the `note` sentence at `none`. `<root>` is the initiator's workspace root ([Resource Cache → The root](../references/cache.md#the-root)), written out in full. Omit `Workspace:` only when the subagent can neither run a command nor write a file ([Delegation for Focus → How](../references/delegation.md#how)). Omit `Shell:` when the subagent runs no shell command, `Cut limit:` while the session knows no limit, `Alternatives:` when the profile records no better alternative, available to the subagent, for a kind of action its step will run, `Tool trust:` when the brief names no project tool to run, and `Recovery points:` when you made no recovery point for the files the subagent changes ([Delegation for Focus → How](../references/delegation.md#how)). The `Shell:` notes carry each profile entry about a command the step will run — its failing form and its `works:` form, in the entry's words, or its symptom alone when it has no `works:` ([Delegation for Focus → How](../references/delegation.md#how)). The lines and the block: [Supervising a Delegate → The brief](../references/supervision.md#the-brief).
 
 Choose the delegate's permission class:
 - **read-only delegate** — for `ask` (read-only search and analysis)
@@ -226,8 +227,9 @@ The developer pauses the work → the running subagents are paused with it ([Pau
 2. The subagent has already updated **its own** Subtask block and any shared entries it owns — verify the task file reflects reality; do not rewrite the subagent's block. (A read-only subtask made no context writes — record its outcome yourself in step 3.)
 3. Record the outcome in **your own** Subtask block / Shared Activity Log: `subtask completed (<phase>): <one line> — <key result>`.
 4. Carry *Open items* into the main flow: answer, escalate to the developer, or convert to tracked items (backlog with trigger, Blocking Issue, DEC record). A todo record the subagent filed of its own accord, listed under *Changes*, goes into the message that ends your turn — into your own report when you are a subagent yourself ([todo → Step 5](todo.md#step-5-report)). A `Spotted:` item of the report — a finding the subagent did not file — is a finding of your own work from this step ([todo → Step 0](todo.md#step-0-delegation-check)). An item not answered in this step is an `open` item of your work list, a claim of the report still to check a `check` item ([Work List → Add](../references/work-list.md#add)); a participant keeps its own list in its own block.
-5. Write each `Friction:` item as an Activity line of your task, and name each `workaround` item to the developer in your next message and write it as a `report` item of your work list; a cut an item reports with the size the harness returned is kept as a cut the session has seen ([Round-Trip Economy → Volume](../references/round-trip-economy.md#volume)); no line after a run that ended `blocked` or `stopped`, wrapped up, went down a step of the stall ladder, passed its run bounds, named a fact or an access it lacked, or was the third run of the same kind in the task → continue the subagent once and ask for it ([Delay watch → A delegate's run](../references/delivery-focus.md#a-delegates-run)). Write each `Alternatives:` item the subagent did not record itself as an alternative entry of the profile and name it in your phase report ([Better Alternatives → Reaching the executor](../references/better-alternatives.md#reaching-the-executor)); an `absent` item becomes your proposal ([Better Alternatives → An absent alternative](../references/better-alternatives.md#an-absent-alternative)).
-6. Continue the main task using the results.
+5. Clear the delegate's files ([Delegation for Focus → How](../references/delegation.md#how)): take from its `Workspace:` directory what the work still needs — the result carrier a run record of step 1 names moves to the task's run directory and the record's `log` follows; write a place row with the ground `delegate` for each `Outside the workspace:` item not marked `removed`; remove the directory — unless the delegate is to be continued, then after its last report.
+6. Write each `Friction:` item as an Activity line of your task, and name each `workaround` item to the developer in your next message and write it as a `report` item of your work list; a cut an item reports with the size the harness returned is kept as a cut the session has seen ([Round-Trip Economy → Volume](../references/round-trip-economy.md#volume)); no line after a run that ended `blocked` or `stopped`, wrapped up, went down a step of the stall ladder, passed its run bounds, named a fact or an access it lacked, or was the third run of the same kind in the task → continue the subagent once and ask for it ([Delay watch → A delegate's run](../references/delivery-focus.md#a-delegates-run)). Write each `Alternatives:` item the subagent did not record itself as an alternative entry of the profile and name it in your phase report ([Better Alternatives → Reaching the executor](../references/better-alternatives.md#reaching-the-executor)); an `absent` item becomes your proposal ([Better Alternatives → An absent alternative](../references/better-alternatives.md#an-absent-alternative)).
+7. Continue the main task using the results.
 
 ## Full Report Contract
 
@@ -243,8 +245,10 @@ Complete in **coverage**, conclusion in **style** — every section present, raw
 ## Verification  — build / test / review status, per the phase's protocol,
                    with the run record of each build or test run
 ## Open items    — questions (markered options + recommendation), follow-ups, risks
-## Materials     — workspace paths to raw logs, dumps, captures; at `record` /
-                   `watched` the line `Progress: <record path>`
+## Materials     — paths under the brief's `Workspace:` directory to raw logs, dumps,
+                   captures; at `record` / `watched` the line `Progress: <record path>`
+Outside the workspace: <path> — <what wrote it>[ — removed]; …
+                 — only when a command of yours wrote outside the `Workspace:` directory
 Spotted: <what to change> — <where: file:line or section>[ — <why>]; …
                  — only for a finding outside the brief that you did not file as a todo
 Alternatives: <kind> — `<means>` · works: <form> · in place of <default form>[ · differs: <scope>];

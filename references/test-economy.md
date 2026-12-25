@@ -87,7 +87,7 @@ An integration or live test in `verify` that waits on a real service or device i
 
 | Place | When | Duty |
 |-------|------|------|
-| workspace | Default | `/tmp/{project-slug}/scratch/tests/<task-id>/` ([Resource Cache](cache.md#temporary-workspace-tmp-discipline)); run it with the project's runner and an explicit path |
+| workspace | Default | `scratch/tests/<task-id>/` under the workspace root ([Resource Cache](cache.md#layout-by-owner)); run it with the project's runner and an explicit path |
 | in-tree | The runner cannot find a test outside the code's package or module | On creation, write the L1 reminder "delete temporary test `<path>`"; delete the test before review |
 | rule | A project rule sets another place | As the rule says |
 
@@ -119,7 +119,7 @@ Find `covering` from traceable IDs in tests, code↔test file pairs and imports.
 The task set runs narrow when the runner takes only a directory, a package or a project too. Take the first way that works:
 
 1. **Its own selector** — a filter by name or tag, an environment variable, a configuration that lists the files.
-2. **A temporary run place** — `/tmp/{project-slug}/tasks/<task-id>/run/` ([Resource Cache](cache.md#temporary-workspace-tmp-discipline)): links to the code under test and to the task set's test files only — copies where the runner does not follow links — run by the same command. It goes with the task's transients at its closure.
+2. **A temporary run place** — `tasks/<task-id>/run/` under the workspace root ([Resource Cache](cache.md#layout-by-owner)): links to the code under test and to the task set's test files only — copies where the runner does not follow links — run by the same command. It goes with the task's directory at its closure.
 3. **Neither works** — the full suite runs only on the developer's request: ask in the options dialog of [Interview Mode → Ask](interview-mode.md#4-ask--and-how-to-ask) — run the full suite, that run · I'll run the set — its steps · skip — the criterion is `unobserved`: "no narrow run for the runner" ([Evidence Discipline](evidence-discipline.md)). Under `Autonomy: full` the full suite does not start: the criterion is `unobserved` with that reason, and the final report gives the steps. A full suite that includes a known heavy test (the run map's `heavy` column) is a heavy run: the question names its kinds and cost as [Run Economy → Heavy runs](run-economy.md#heavy-runs) asks, and the answer is its go. A delegate does not ask: it returns the case — the runner, the ways tried, the full-suite command — to its initiator, who asks.
 
 The way found goes to the run map's `test` column ([Run Economy → Run map](run-economy.md#run-map)); the next task takes it from there.

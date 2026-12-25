@@ -26,7 +26,7 @@ After functional tests pass and code review is approved, verify the changes at a
 
 Run verification through a subagent (the clean-context shape Review uses): it returns a verdict plus the failures that matter, with full logs in a file referenced by path. Its brief carries `Skill root: <absolute path of the skill>` and `Read first: roles/tester.ai.md` ([Delegation for Focus → How](../references/delegation.md#how)). See **[Delegation for Focus](../references/delegation.md)**.
 
-**Artifacts.** Run output and screenshots go to the project workspace — `/tmp/{project-slug}/logs/` and `/tmp/{project-slug}/screenshots/`, timestamped (`{name}_YYYYMMDD_HHMMSS.{ext}`), never numeric suffixes. A capture worth keeping across sessions (e.g. a reference screenshot future runs compare against) is promoted to `.dev_flow/cache/app/` by the agent running this phase (focus helpers stage and report). See [Resource Cache](../references/cache.md).
+**Artifacts.** Everything a run writes — its log, captures, the profile or state the application keeps — goes into the run directory of its key under the workspace root; a program that writes to the system temporary directory by default is directed there before the run ([Run Economy → Run directory](../references/run-economy.md#run-directory)). A capture taken outside a run goes to the task's directory, with a timestamp suffix when it recurs (`{name}_YYYYMMDD_HHMMSS.{ext}`), never a numeric one. A capture worth keeping across sessions (e.g. a reference screenshot future runs compare against) is promoted to `.dev_flow/cache/app/` by the agent running this phase (focus helpers stage and report). See [Resource Cache](../references/cache.md).
 
 ## Command
 
@@ -67,7 +67,7 @@ If none apply — skip directly to commit approval, recording the skip as `unobs
 | 2 | **Integration tests** | Verify interaction between real components | When contracts between modules change |
 | 3 | **Live tests** | Launch the app/service and verify changed behavior end-to-end | When user-facing behavior, integrations, or configurations change |
 
-**Builds.** A change to a shared module builds its dependents at level 1; a live test runs the debug variant. The full or release build runs once per task, after the last code change, only under [When the full build runs](../references/run-economy.md#when-the-full-build-runs); otherwise the report names CI as its place, or with no CI records it `unobserved` with its reason. A build or a test whose run record answers is not run again, and each run writes its record ([Run Economy](../references/run-economy.md)).
+**Builds.** A change to a shared module builds its dependents at level 1; a live test runs the debug variant. The full or release build runs once per task, after the last code change, only under [When the full build runs](../references/run-economy.md#when-the-full-build-runs); otherwise the report names CI as its place, or with no CI records it `unobserved` with its reason. A build or a test whose run record answers is not run again, and each run writes its record — its output directed into the key's run directory, its by-products removed in the step that writes the record ([Run directory](../references/run-economy.md#run-directory)) ([Run Economy](../references/run-economy.md)).
 
 ### Live Tests Include
 
@@ -207,7 +207,7 @@ For integration and live tests that require setup:
 2. **Prepare test environment** — fixtures, seed data, mock servers.
 3. **Run the scenario** — capture output, logs, timing; a heavy one only on the developer's go ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs)).
 4. **Verify results** — compare against spec expectations.
-5. **Clean up** — tear down test fixtures, restore state.
+5. **Clean up** — tear down test fixtures, restore state; in the step that writes the run record, remove the run's by-products — browser profiles, build copies, caches the next run will not reuse — at any result, and its captures and traces when it passed ([Run Economy → Run directory](../references/run-economy.md#run-directory)).
 
 ## Reflection — harvest verification lessons
 

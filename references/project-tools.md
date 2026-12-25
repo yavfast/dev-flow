@@ -38,7 +38,7 @@ Each router entry has a `regime`: `contract` — a tool with a header contract, 
 
 The skill ships cards of its own under `<skill>/tools/` — contracts and samples, no realization; a project makes its tool from one at the first need ([Seeding from shipped cards](#seeding-from-shipped-cards)). The skill's shipped cards are the only tools from outside the project.
 
-A one-off script is not a project tool: it lives and disappears in the session workspace `/tmp/{project-slug}/tools/` ([Resource Cache](cache.md)). The project's own scripts and build tooling are project code and go through the pipeline.
+A one-off script is not a project tool: it lives in `tools/` under the workspace root and goes at the stage boundary after the step that needed it ([Resource Cache → Layout by owner](cache.md#layout-by-owner)). The project's own scripts and build tooling are project code and go through the pipeline.
 
 What a tool may do — its access, and which of its actions need the developer's confirmation — is set by the project rules and the agent's system instructions, and a file operation that cannot be undone needs its [recovery point](recovery-points.md), as for any other action of the agent. This file defines the process; the declared effects in the contract describe what the tool does, so that an agent can choose it and a reviewer can check the code against it.
 
@@ -216,7 +216,7 @@ Any failure writes nothing to `.dev_flow/tools/` and records the reason in the t
 
 Shared by the author's own run and by audit:
 
-1. Copy `samples/<name>/` to a fresh work copy under `/tmp/{project-slug}/tools/`; when `samples.yaml` holds `material`, build that [recipe](#seeding-from-shipped-cards) into the work copy.
+1. Copy `samples/<name>/` to a fresh work copy in `tools/` under the workspace root, removed once the run's result is read; when `samples.yaml` holds `material`, build that [recipe](#seeding-from-shipped-cards) into the work copy.
 2. Substitute the sample's inputs into `invocation`; sample-relative paths resolve inside the work copy.
 3. Snapshot the project tree and the work copy: every file except under `.git/`, ignored files included, as path · size · mtime · type. (`git status --porcelain` alone misses writes to ignored paths, `.dev_flow/` among them, and a second change to an already dirty file.)
 4. Run from the project root with a process environment holding only `PATH`, `HOME`, `LC_ALL=C.UTF-8` (`C` where that locale is missing), on Windows also `SystemRoot` and `TEMP`, and the variables in `effects.env` — the literal invocation, in that clean environment.
@@ -333,7 +333,7 @@ For a use other than the brief's the subagent makes the trust check itself.
 
 1. Build argv from `invocation` and the input values — an argument array, never a shell string.
 2. A tool with `effects.writes` → every existing file its `writes` match gets its [recovery point](recovery-points.md#operations) (an `in-place run`); then snapshot the project tree.
-3. `output.size_class: large` → redirect the output to `/tmp/{project-slug}/tools/<name>_YYYYMMDD_HHMMSS.out` and read it by path.
+3. `output.size_class: large` → redirect the output to `tools/<name>_YYYYMMDD_HHMMSS.out` under the workspace root and read it by path.
 4. Read the exit by the [exit-code contract](#header-contract). The run verdict is `clean` \| `findings` \| `done` \| `cannot-decide` \| `tool-failure`, or `undeclared-write` when step 5 fails.
 5. A tool with `effects.writes` → the paths changed by the run must all match `effects.writes`; anything else → the run failed, set the card `state: failing` with `failure`, report it to the developer (`PTL_UNDECLARED_WRITE`).
 6. Record the run ([Use accounting](#use-accounting)).

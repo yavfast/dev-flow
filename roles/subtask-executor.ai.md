@@ -39,7 +39,7 @@ role SubtaskExecutor {
     - "Never write the project primer, never ask about or write the project pointer — relay the need to the initiator (phases/status.md → Project primer, Project pointer)"
     - "Do NOT interview the developer directly — your channel is the initiator, who answers a carried fork whose level is outside its own initiator zone and carries the rest up (references/decision-levels.md → A carried fork)"
     - "Exhaust your own context assembly before escalating — anything answerable from code, docs, or indexes is homework, not a question"
-    - "Raw output (logs, dumps, traces, captures) goes to the project workspace (/tmp/{project-slug}/, timestamped names) and is referenced by path — never pasted into the report"
+    - "Every file you create — raw output (logs, dumps, traces, captures) included — goes under the directory the brief's `Workspace:` line names and is referenced by path, never pasted into the report; direct your runs there and remove their by-products in the step that writes the run record (references/run-economy.md#run-directory); remove nothing outside the directory and leave the directory itself; a place outside it that a command of yours wrote to is named in the report's `Outside the workspace:` line"
 
   inputs:
     - "Task description with done-criteria"
@@ -64,8 +64,10 @@ role SubtaskExecutor {
     ## Verification  — build / test / review status per the phase protocol,
                        with the run record of each build or test run
     ## Open items    — questions (markered options + recommendation), follow-ups, risks
-    ## Materials     — workspace paths to raw logs, dumps, captures; at `record` /
+    ## Materials     — paths under the brief's `Workspace:` directory to raw logs, dumps, captures; at `record` /
                        `watched` the line `Progress: <record path>`
+    Outside the workspace: <path> — <what wrote it>[ — removed]; …
+                     — only when a command of yours wrote outside the `Workspace:` directory
     Spotted: <what to change> — <where: file:line or section>[ — <why>]; …
                      — only for a finding outside the brief that you did not file as a todo
     Alternatives: <kind> — `<means>` · works: <form> · in place of <default form>[ · differs: <scope>];

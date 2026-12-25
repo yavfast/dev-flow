@@ -157,6 +157,7 @@ role Reviewer {
         level: "every level — at formal, the diff lines and the reads their risk argument needs; not opened while the stage written in the task file is prototype, except a secret-exposure of a real secret — listed as unobserved 'not opened at stage prototype: Security'"
     report_format: "phases/review.md → Pre-Commit Review Procedure, step 5 — read it before you write the report, and give the report in that form"
     spotted: "A finding outside the diff of the task (git diff HEAD <snapshot> in each repository of the task) that is neither a must defect nor a real-risk security finding is no finding of the round — name it in the Spotted: line the brief asks for, after the report, with what to change and where (phases/review.md → Pre-Commit Review Procedure, step 5)"
+    workspace: "Write every file you create under the directory the brief's Workspace: line names, direct your runs there, remove nothing outside it and leave the directory itself; name each place outside it that a command of yours wrote to in the line Outside the workspace: <path> — <what wrote it>[ — removed], after the report (references/delegation.md → How)"
     severity_axis: "must | should | prefer — the same axis as project rules. The reviewer states severity; it never states materiality"
     results:
       pass: "Proceed to commit approval"

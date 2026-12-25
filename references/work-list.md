@@ -48,7 +48,7 @@ Counts (V7): an author holds at most one `open` or `walked` section per task, an
 
 ## Items and closures
 
-An item is one line of at most two sentences: no output, log, diff or excerpt, no `/tmp` path, no profile value, no secret ([Context Hygiene](../phases/status.md#context-hygiene)).
+An item is one line of at most two sentences: no output, log, diff or excerpt, no path under the temporary workspace, no profile value, no secret ([Context Hygiene](../phases/status.md#context-hygiene)).
 
 | Kind | Written when | Closed by |
 |------|--------------|-----------|

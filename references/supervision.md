@@ -34,8 +34,8 @@ At `record` and `watched` the brief carries its `Skill root:` line — even when
 
 ```
 Run: <run id> · Watch: <record|watched> · Expected: <N>m
-Progress: /tmp/{project-slug}/agents/<run id>.progress
-Inbox: /tmp/{project-slug}/agents/<run id>.inbox
+Progress: <root>/agents/<run id>.progress
+Inbox: <root>/agents/<run id>.inbox
 Duties: before your first action read references/supervision.md § Delegate duties, § Progress record and § Inbox; keep the duties of your watch level
 ```
 
@@ -60,15 +60,15 @@ A run that executes commands — shell commands beyond a read-only search — ge
 - Past <N> minutes with no end in sight → wrap up with a partial report.
 ```
 
-**Before the spawn**, at `record` and `watched`, the initiator creates the workspace, checks it, and reserves the run id — the empty record — so that two runs cannot take the same id:
+**Before the spawn**, at `record` and `watched`, the initiator creates the directory `agents/` under its workspace root (`<root>` — [Resource Cache → The root](cache.md#the-root)), checks it, and reserves the run id — the empty record — so that two runs cannot take the same id:
 
 ```bash
-d=/tmp/{project-slug}/agents; mkdir -p "$d" && [ -O "$d" ] && [ -O "${d%/*}" ] && chmod 700 "$d" && chmod go-w "${d%/*}" || echo unsafe   # unsafe → stop here
+d=<root>/agents; mkdir -p "$d" && [ -O "$d" ] && [ -O "${d%/*}" ] && chmod 700 "$d" && chmod go-w "${d%/*}" || echo unsafe   # unsafe → stop here
 (set -C; : > "$d/<run id>.progress") 2>/dev/null || echo taken   # taken → the next suffix (Run id)
 : > "$d/<run id>.inbox"                                           # watched only
 ```
 
-The inbox is an instruction channel and the watcher a script that runs, so the directory is the developer's own, as for a one-time wrapper in the workspace ([Proportionate Caution → Secret input](proportionate-caution.md#secret-input)): before it writes an inbox line, copies the watcher or runs it, the initiator checks again — `[ -O "$d" ] && [ -O "${d%/*}" ] && [ "$(stat -c %a "$d")" = 700 ] && [ -z "$(find "${d%/*}" -maxdepth 0 -perm /022)" ]`: both directories its own, the workspace closed to others, its parent writable by no one else. The workspace cannot be written, or a check fails (`unsafe`) → run the delegate at `none` and say so in the brief. The harness cannot run anything in the background → no watcher; the brief says so, and the run bounds carry the whole protection.
+The inbox is an instruction channel and the watcher a script that runs, so the directory is the developer's own, as for a one-time wrapper in the workspace ([Proportionate Caution → Secret input](proportionate-caution.md#secret-input)): before it writes an inbox line, copies the watcher or runs it, the initiator checks again — `[ -O "$d" ] && [ -O "${d%/*}" ] && [ "$(stat -c %a "$d")" = 700 ] && [ -z "$(find "${d%/*}" -maxdepth 0 -perm /022)" ]`: both directories its own, the workspace closed to others, its parent writable by no one else. The watcher lies in the session's area: under a root of kind `session` that is the parent this check covers, under a root of kind `project` a directory inside the root created for its owner only. The workspace cannot be written, or a check fails (`unsafe`) → run the delegate at `none` and say so in the brief. The harness cannot run anything in the background → no watcher; the brief says so, and the run bounds carry the whole protection.
 
 ## Delegate duties
 
@@ -83,14 +83,14 @@ The inbox is an instruction channel and the watcher a script that runs, so the d
 
 ## Run id
 
-- Top level: `<name>_<YYYYMMDD>_<HHMMSS>` — the spawn time, per the workspace naming ([Resource Cache → Temporary Workspace](cache.md#temporary-workspace-tmp-discipline)).
+- Top level: `<name>_<YYYYMMDD>_<HHMMSS>` — the spawn time, per the workspace naming ([Resource Cache → Temporary Workspace](cache.md#temporary-workspace)).
 - Below: `<parent run id>.<name>`.
 - `<name>`: 1–3 kebab-case words, `[a-z0-9-]`, at most 24 characters.
 - Unique: the initiator reserves `<run id>.progress` before the spawn ([The brief](#the-brief)); when it is taken, it appends `-2`, `-3`, … to `<name>` and reserves again.
 - Assigned by the initiator for `record` and `watched` only; a helper at `none` has none. A continued delegate keeps its run id and writes a new `plan`; a fork gets its own.
 - A run id that breaks these rules is used as given and named in the initiator's report; nothing renames files.
 
-The files of a run are `/tmp/{project-slug}/agents/<run id>.progress` and `<run id>.inbox` beside it. A run's subtree is its own record and every record whose name starts with `<run id>.`. No document or task file links these files.
+The files of a run are `<root>/agents/<run id>.progress` and `<run id>.inbox` beside it. A run's subtree is its own record and every record whose name starts with `<run id>.`. No document or task file links these files.
 
 ## Progress record
 
@@ -173,7 +173,7 @@ One poll with several of them prints the first in this order: `note`, `done`, `s
 
 **Only while the delegate runs.** The initiator arms a watcher, and arms it again, only while the run's delegate runs: the harness, where it reports one, has not reported its finish (the harness's completion notice) since the delegate last started — its spawn or its continuation. Once it has, no watcher is armed for that run until the delegate is continued, whatever event is still unhandled when the notice comes, or comes after it; that event is not acted on — the finish is handled once, and a watcher still running is stopped ([Handling a watcher event](#handling-a-watcher-event)).
 
-A `watched` delegate itself runs in the background — a background delegate — so the initiator is free when the watcher's line comes back; a harness that can only run it in the foreground gets no watcher, as when nothing runs in the background. Copy the example to `/tmp/{project-slug}/agents/watch.sh` once per session and run it through the harness's background facility, so that its one line comes back as a notice. Settings:
+A `watched` delegate itself runs in the background — a background delegate — so the initiator is free when the watcher's line comes back; a harness that can only run it in the foreground gets no watcher, as when nothing runs in the background. Copy the example to `watch.sh` in the [session's area](cache.md#layout-by-owner) of the workspace root once per session and run it through the harness's background facility, so that its one line comes back as a notice. Settings:
 
 - `WATCH_LIMIT`, in whole seconds, defaults to 1740, under that cap, so the watcher ends with `expired` instead of being cut off without a line.
 - `WATCH_FROM`, in epoch seconds and not later than now, is the floor: silence before it is not counted.
@@ -292,7 +292,7 @@ Step 1's verdict picks the first step to take; after it, each step only when the
 | 2 Hung command | stop the process of the command step 1 named; re-arm from now | the re-armed watcher reports the same run, or no process qualifies |
 | 3 Loop or off track | `wrap-up` in the inbox, or a harness message; re-arm from now | the re-armed watcher reports the same run |
 | 4 Stop | stop the delegate through the harness, and its watcher; no harness stop → `stop` in the inbox, and the run counts as ended. Append `<time> end stopped -- stopped by <run id\|main>` to its record and to every record of its subtree that has no `end` | — |
-| 5 Salvage | collect its record, any report fragment, `git status` and the diff in its scope, its workspace files; record what is done and what is unverified. A stopped subtask's block stays; a new block references it ([status → Collaboration Model](../phases/status.md#collaboration-model-read-first)) | — |
+| 5 Salvage | collect its record, any report fragment, `git status` and the diff in its scope, the files under its `Workspace:` directory and the places its report or record names outside it — then the directory is removed ([Delegation for Focus → How](delegation.md#how)); record what is done and what is unverified. A stopped subtask's block stays; a new block references it ([status → Collaboration Model](../phases/status.md#collaboration-model-read-first)) | — |
 | 6 Re-delegate once | a fresh delegate with the salvage and the cause of the stall in its brief, or finish inline; the same work stalls a second time → stop delegating it and tell the developer the cause | — |
 
 **Which process step 2 may stop.** The match uses the `run` event of the command step 1 named. That command has no `run` line, or its text is empty up to its first quote or shell operator (it begins with one, or there is none) → no process qualifies: an empty text is in every command line. List the processes with their ages and command lines (`LC_ALL=C ps -eo pid,ppid,etimes,args`; a start time is now − `etimes`). A candidate started within a minute of that event, and its command line contains the event's text up to its first quote or shell operator (`'` `"` `$` `` ` `` `|` `&` `;` `<` `>` `(`) — a process's command line shows its arguments with the shell's quotes removed, so `python3 -c 'import time'` is matched by `python3 -c`. Drop every candidate that is an ancestor of another candidate — the shell a harness wraps the command in. Exactly one left, and it is the command step 1 named or the shell wrapping it → stop it and its descendants by process id, deepest first: a script that hands over to another program (`./gradlew` → `java`) or a compound command (`cd x && cmd`) leaves only the wrapper as a candidate, and the hung program is its descendant. Otherwise — none, several, or another command — step 3. Never a pattern kill (`pkill -f`, `killall`): a harness may run the main agent's and every subagent's commands under one parent.

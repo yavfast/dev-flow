@@ -7,11 +7,12 @@ Cross-cutting sub-procedure of [implement](../phases/implement.md), [test](../ph
 - [Why this exists](#why-this-exists) — a run on an unchanged state repeats a known answer; a full build answers a question nobody asked
 - [The rule](#the-rule) — once per state, the narrowest scope, the cheapest variant, a record read in place of a run, the light form of a scenario, a heavy run only on the developer's go
 - [Run record](#run-record) — what each run writes to the session working memory
+- [Run directory](#run-directory) — one directory a run key under the workspace root, how a program's output is directed there, the three parts of a run's output and when each is removed
 - [Reuse](#reuse) — when a record answers in place of a run; gates, sign-offs and delegates read it; a failure is not re-run on the same state; a test with an outside cause runs after its check, and its known failure is cited, not diagnosed
 - [Build scope](#build-scope) — the question picks the build; when the full or release build runs
 - [Fast variant](#fast-variant) — what a test or debug build turns off, and where those checks run
 - [Heavy runs](#heavy-runs) — a run that spends much data, memory, CPU or a limited quota beyond the light form: its light form first, a heavy run only on the developer's go
-- [Run map](#run-map) — the project's commands per module, its heavy tests and its tests with an outside cause, a procedural project skill
+- [Run map](#run-map) — the project's commands per module, where each directs its output, its heavy tests and its tests with an outside cause, a procedural project skill
 - [Local switches](#local-switches) — speed switches the agent turns on without asking, and what is not one
 - [Process improvement](#process-improvement) — a wide or slow run becomes a run-map line, a tool, or an `improvement` for the developer
 - [Boundaries](#boundaries) — what the economy never skips
@@ -40,9 +41,41 @@ One row per run key in the `runs` file of the [session working memory](cache.md#
 | `result` | The exit code; for tests, the counts passed and failed; for a failure whose log names a cause outside the inputs — a device or a service down, the network, a local switch — that cause; for a run of a test the run map's `outside` column lists, the value its check measured right before the run, in `check`; copied into `cause` only past the threshold ([A test with an outside cause](#a-test-with-an-outside-cause)) |
 | `duration` | Wall time |
 | `count` | How many times this key ran in the session; carried over when the row is replaced |
-| `log` | The full output, in `/tmp/{project-slug}/logs/` ([Resource Cache](cache.md)) |
+| `log` | The full output, at a path inside the key's [run directory](#run-directory) |
 
-Run with the output written to the `log` path; read the exit code and the failing lines, never the whole log ([Delegation for Focus](delegation.md#the-habit-that-makes-it-pay-off)). Write the row right after the run, pass or fail. A delegate that builds or tests returns the row of each run in its report; the initiator writes them into its own working memory ([subtask → Step 5](../phases/subtask.md#step-5-receive-the-full-report-and-integrate)).
+Run with the output written to the `log` path; read the exit code and the failing lines, never the whole log ([Delegation for Focus](delegation.md#the-habit-that-makes-it-pay-off)). Write the row right after the run, pass or fail; the same step removes the run's by-products ([Run directory](#run-directory)). A delegate that builds or tests returns the row of each run in its report; the initiator writes them into its own working memory ([subtask → Step 5](../phases/subtask.md#step-5-receive-the-full-report-and-integrate)).
+
+## Run directory
+
+Every file a build, a test or a run of the application writes lands in one **run directory** under the [workspace root](cache.md#the-root), and nothing a run needed only for itself outlives it — a browser profile or a build copy left after each of tens of runs is what fills a machine's temporary filesystem.
+
+**Where a run writes** — before the run starts:
+
+1. The run directory is `<root>/tasks/<task-id>/out/<run-name>/` (`out/<run-name>/` of the session's area — [Resource Cache → Layout by owner](cache.md#layout-by-owner) — for a run outside a task; for a delegate, `out/<run-name>/` under the directory its brief's `Workspace:` line names). `<run-name>` is 1–4 kebab-case words, `[a-z0-9-]`, at most 32 characters, one name per run key: the same key always takes the same name. A run of the same key writes into the same directory, emptied before the run starts — its `cache/` excepted: on disk lies the output of one run of a key.
+2. A program that writes to the system temporary directory by default gets its place explicitly — by its own parameter or setting for the output, the profile, the cache; where it has none, by the temporary-directory variable set for that one command to `<run directory>/tmp/`.
+3. A run gets a directory of its own — `<run-name>_<YYYYMMDD>_<HHMMSS>/` beside the key's — only when runs of one key go in parallel or their outputs are compared. Whoever gives it removes it once its result is read or the comparison is made.
+4. A wrapper script the agent writes to start a run removes the run's by-products itself at its end, at any exit — an interrupted one included.
+5. A place the program writes to that neither means of step 2 can move is a place row with the ground `not-directable` ([Resource Cache → Also the other temporary directories](cache.md#also-the-other-temporary-directories)).
+6. A cache the program writes into the project tree and no means of step 2 can move — a bytecode or build cache — is the project's build place, not a temporary file: it gets no place row and is not removed as one; when the project's ignore rules do not cover it, the phase report names it once and offers an ignore entry.
+
+**What a run wrote**, in three parts — decided by purpose, never by size or type:
+
+| Part | Is | Examples | Goes |
+|------|----|----------|------|
+| result carrier | What the run record is read from | the full log, a report file | replaced by the next run of the key; removed with the run directory |
+| diagnosis material | What a failure is diagnosed from | captures, traces, dumps, the state at the failure | the run passed → in the step that writes its run record; the run failed → with the next run of the key, which empties the run directory, or with the decision not to fix the failure |
+| by-product | Everything else the run wrote — needed by the run alone | browser profiles, build copies, caches, components the run downloaded | in the step that writes the run record, at any result |
+
+A file no result is read from and no failure is diagnosed from is a by-product. A cache that the next run of the same key reuses is needed beyond the run and is no by-product of it: it lies in `<run directory>/cache/`, survives the emptying of the directory, enters the workspace measurement, and goes at the stage boundary after the last planned run of the key — at the latest with the run directory.
+
+**After a run**, in this order, in the step that writes the run record:
+
+1. Read the result and write the run record.
+2. Remove the by-products — at any result, also when the run was interrupted or killed: then in the step where the agent learns that it ended.
+3. Remove the diagnosis material when the run passed. After a failure it stays while the failure is diagnosed; it goes with the next run of the key, or in the step that records the decision not to fix the failure — what a later diagnosis needs is first written into the run record's `cause` or into a todo.
+4. The result carrier stays — until the next run of the key, the [boundary pass](cache.md#boundary-pass) for a run outside a task, or the task's closure.
+
+Each removal goes through the [removal guard](cache.md#removal-guard). A capture worth keeping across sessions is promoted to the cache first ([Resource Cache](cache.md)).
 
 ## Reuse
 
@@ -157,12 +190,13 @@ The project's commands, so that no task works them out again: a procedural proje
 | `off` | The checks the fast variant turns off, and where each runs |
 | `heavy` | The module's tests and scenarios that are [heavy runs](#heavy-runs), their kinds and cost, and the runner's selector that excludes them |
 | `outside` | The module's tests whose result depends on a cause outside the inputs — the machine's load, the network, a device or a service: the cause, the command that checks it and the threshold past which the tests fail, and the todo or plan backlog item that tracks them ([A test with an outside cause](#a-test-with-an-outside-cause)) |
+| `output` | How each command's output is directed into the run directory — its parameter or setting, or the temporary-directory variable; what the command leaves as by-product; a place it writes that cannot be directed ([Run directory](#run-directory)) |
 | `time` | The duration of each command from the run records, with the date |
 
 Its `version_or_context_scope` names the build tool and its version.
 
 - **Read** before the first build or test run of a phase — its `outside` rows for every module whose tests the run includes too; the skills gate finds it by its phases.
-- **Write** at the [Transition Checkpoint](experience-capture.md#transition-checkpoint--the-primary-cadence), without asking, as owner `skill`: a command narrower or faster than the map holds, or the first one for a module — a recipe that narrows a runner that takes no test paths too; a heavy test or scenario the task met; a test whose outside cause the task measured — failed with its check past the threshold and passed with it under, on one state — with both values and the record that tracks it: the one the todo Dedup finds, else a todo filed then and named in the phase report ([todo](../phases/todo.md)) — for the machine's load and a test whose criterion is not the speed itself and that itself sleeps, waits with a time limit of its own or reads the real clock, that record is the rewrite of the test by [Test Economy → Time in a test](test-economy.md#time-in-a-test): in the todo filed then, or merged into the one the Dedup finds; a newer duration replaces an older one; a command that fails on the current tree is fixed or removed.
+- **Write** at the [Transition Checkpoint](experience-capture.md#transition-checkpoint--the-primary-cadence), without asking, as owner `skill`: a command narrower or faster than the map holds, or the first one for a module — a recipe that narrows a runner that takes no test paths too; a heavy test or scenario the task met; what the task learned of a command's output — how it is directed, its by-products, a place that cannot be directed; a test whose outside cause the task measured — failed with its check past the threshold and passed with it under, on one state — with both values and the record that tracks it: the one the todo Dedup finds, else a todo filed then and named in the phase report ([todo](../phases/todo.md)) — for the machine's load and a test whose criterion is not the speed itself and that itself sleeps, waits with a time limit of its own or reads the real clock, that record is the rewrite of the test by [Test Economy → Time in a test](test-economy.md#time-in-a-test): in the todo filed then, or merged into the one the Dedup finds; a newer duration replaces an older one; a command that fails on the current tree is fixed or removed.
 - **Absent** → the first task that builds or tests writes it from the commands it ran; no separate pass.
 
 ## Local switches

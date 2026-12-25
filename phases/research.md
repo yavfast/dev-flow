@@ -125,7 +125,7 @@ The order binds the main agent too, before the delegation and beside it. Sources
 For a `single`-mode spike, spawn one [Researcher](../roles/researcher.ai.md) subagent with the spike file as its brief, opened by `Skill root: <absolute path of the skill>` and `Read first: roles/researcher.ai.md` ([Delegation for Focus → How](../references/delegation.md#how)). The researcher:
 - takes each question through the order of sources above,
 - logs each exploration entry in the spike file (what was tried, findings, open questions),
-- stages fetched artifacts (downloads, design exports) under the project workspace `/tmp/{project-slug}/downloads/` and lists their paths in the report (see [Resource Cache](../references/cache.md) — helper subagents never write `.dev_flow/` outside a [prototype place](#prototype-in-the-project); the agent running this phase persists),
+- stages fetched artifacts (downloads, design exports) under `downloads/` of the workspace root — as a delegate, under the directory its brief's `Workspace:` line names — and lists their paths in the report (see [Resource Cache](../references/cache.md) — helper subagents never write `.dev_flow/` outside a [prototype place](#prototype-in-the-project); the agent running this phase persists),
 - fills the Alternatives Considered table,
 - concludes with a verdict and returns **the conclusion, not the dump**.
 
@@ -162,7 +162,7 @@ This step is the **end-of-investigation reflection** touchpoint of [Experience C
 
 Findings that pass the [skill phase's non-triviality filter](skill.md) are saved to `.dev_flow/skills/` **by the agent running this phase** — main agent or task-delegated executor; its helper subagents do not write `.dev_flow/` (a prototype place excepted). This is the owner of the rule "web research → consolidated skill": research is the **sanctioned consolidation point** (the producing side of skills), so it *writes* the skill directly rather than only proposing it — the non-triviality filter is the gate. If the spike also surfaced a hard project **constraint** (a library limit, a version floor), harvest that as a [rule](rule.md) too — written automatically through the structural gate (default `should`, never auto-`must`; a would-be `must`/contradiction goes to independent review) — rather than burying it in the skill body.
 
-The same split applies to **artifacts**: staged files the spike's conclusions rest on — or that were expensive to fetch (rate-limited Figma access, large downloads) — are promoted from the workspace to `.dev_flow/cache/` with index entries (see [Resource Cache](../references/cache.md)); the rest of the staging area is left to die with `/tmp`. Record promoted files under the spike's "Artifacts to keep".
+The same split applies to **artifacts**: staged files the spike's conclusions rest on — or that were expensive to fetch (rate-limited Figma access, large downloads) — are promoted from the workspace to `.dev_flow/cache/` with index entries (see [Resource Cache](../references/cache.md)); the rest of the staging area is removed at the stage boundary ([Resource Cache → Boundary pass](../references/cache.md#boundary-pass)). Record promoted files under the spike's "Artifacts to keep".
 
 ### Step 5: Close what the spike unblocks
 
@@ -184,11 +184,11 @@ Before the phase ends — E1 of the [phase end walk](../references/work-list.md#
 
 A prototype that needs the project's code is built in a separate place, never in the task's working tree, and enters that tree only on the developer's word.
 
-**Place.** The agent that runs the phase creates it and names it in the spike, which is the researcher's brief: a git worktree of the project (`git worktree add --detach`) in `/tmp/{project-slug}/scratch/proto-<slug>/`; a copy of the needed files there when the project has no git. Nothing in the place is committed, pushed, or merged, and the task's working tree does not change. An edit in the task's working tree during the build → stop, move that edit to the place, then undo only that edit.
+**Place.** The agent that runs the phase creates it and names it in the spike, which is the researcher's brief: a git worktree of the project (`git worktree add --detach`) in `scratch/proto-<slug>/` under the workspace root ([Resource Cache → Layout by owner](../references/cache.md#layout-by-owner)); a copy of the needed files there when the project has no git. Nothing in the place is committed, pushed, or merged, and the task's working tree does not change. An edit in the task's working tree during the build → stop, move that edit to the place, then undo only that edit.
 
 **Build.** After the [Cost Gate](#cost-gate), inside the place only. Not required: design documents, a plan, review, permanent tests, traceable IDs. In force: the project rules, the mechanisms for a secret, a privileged or remote command, and an access channel ([Proportionate Caution](../references/proportionate-caution.md)), the [secure-coding baseline](../references/security-scope.md#secure-coding-baseline), and the time-box — a spent time-box ends the spike `inconclusive`, and the prototype is shown as it is. No other security work ([Security Scope](../references/security-scope.md#security-work-by-phase-and-stage)).
 
-**Keep.** A prototype that works moves into the project before the verdict is asked: the agent that runs the phase moves the place to `.dev_flow/proto/<slug>/` and updates the path in the spike. Command: `git worktree move`; when it fails (another filesystem, submodules) — move the directory, then `git worktree repair <new path>`; a plain move for a copy. First test by effect that the new place is ignored in each repository that could track it (`git check-ignore`, and `git -C .dev_flow check-ignore proto/<slug>/` when `.dev_flow/` is a repository of its own); not ignored → add its path to that repository's exclude file (`git rev-parse --git-path info/exclude` run in it), never to a tracked file. A moved place never returns to `/tmp`; a later build runs in it. A prototype that does not work stays in the scratch area.
+**Keep.** A prototype that works moves into the project before the verdict is asked: the agent that runs the phase moves the place to `.dev_flow/proto/<slug>/` and updates the path in the spike. Command: `git worktree move`; when it fails (another filesystem, submodules) — move the directory, then `git worktree repair <new path>`; a plain move for a copy. First test by effect that the new place is ignored in each repository that could track it (`git check-ignore`, and `git -C .dev_flow check-ignore proto/<slug>/` when `.dev_flow/` is a repository of its own); not ignored → add its path to that repository's exclude file (`git rev-parse --git-path info/exclude` run in it), never to a tracked file. A moved place never returns to the workspace root; a later build runs in it. A prototype that does not work stays in the scratch area.
 
 **Show.** The place, the run command, what to look at, what the prototype showed, what it did not show. Then ask the developer for the verdict:
 
@@ -196,7 +196,7 @@ A prototype that needs the project's code is built in a separate place, never in
 - `extend` — a new Cost Gate; the same place.
 - `promote` — the steps below, after the spike is concluded; never without the developer's word. A place still in the scratch area moves into the project first.
 
-No answer → the place stays, listed under "Artifacts to discard"; a place in the scratch area may not survive a reboot.
+No answer → the place stays, listed under "Artifacts to discard"; a place in the scratch area lasts no longer than the session's workspace root.
 
 **Promote.**
 

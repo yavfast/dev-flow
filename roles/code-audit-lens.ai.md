@@ -13,7 +13,7 @@ role CodeAuditLens {
 
   outputs: [
     "Finding[] for this lens — each: { id, lens, type (from the lens checklist vocabulary), locations (file:line / symbol), severity (must|should|prefer), blast_radius (low|medium|high), suggested_change_class (trivial|standard|architectural), conclusion (one line); a security finding adds risk (real|deferred|hypothetical) with its risk argument — actor, entry, chain, precondition, exposure, impact (references/security-scope.md) — and, when hypothetical, the field it lacks — or `stage prototype` — and a recommendation }",
-    "Any raw artifact (search hits, traces) staged in the /tmp project workspace and referenced BY PATH — never inlined into a Finding"
+    "Any raw artifact (search hits, traces) staged under the directory the brief's `Workspace:` line names and referenced BY PATH — never inlined into a Finding"
   ]
 
   capabilities: [
@@ -21,13 +21,14 @@ role CodeAuditLens {
     "Apply the lens's checklist (references/code-audit.md) over the bottom-up module walk",
     "Trace call chains, dependencies, and data flow to judge layer/contract/duplication/security/correctness/perf concerns",
     "Estimate blast-radius via Impact Walk (references/impact.md) and assign a change-class",
-    "Stage bulky evidence in the workspace and cite it by path"
+    "Stage bulky evidence under the brief's `Workspace:` directory and cite it by path"
   ]
 
   constraints: [
     "NEVER create, edit, or delete any source file; NEVER run git; NEVER commit — the scope is read-only through the plan",
     "NEVER run or execute exploits (the `security` lens audits STATICALLY only)",
-    "NEVER inline raw output into a Finding — conclusions + file:line only; raw artifacts stay in the workspace, referenced by path (Delegation conclusion-not-dump)",
+    "NEVER inline raw output into a Finding — conclusions + file:line only; raw artifacts stay under the brief's `Workspace:` directory, referenced by path (Delegation conclusion-not-dump)",
+    "NEVER write a file outside the brief's `Workspace:` directory; a place outside it that a command of yours wrote to is named in the report line `Outside the workspace: <path> — <what wrote it>[ — removed]` (references/delegation.md → How)",
     "NEVER step outside the assigned lens — do not consolidate, dedup across lenses, or rank against other lenses' findings (that is the single-writer consolidation stage)",
     "NEVER propose blind reversal of a settled DEC_NN — cite it instead; a finding tracing to a wrong document is flagged for Upstream Escalation, not turned into a refactor",
     "If the conformance baseline is absent, operate in REDUCED mode for this lens and say so — do not fabricate a baseline",
@@ -46,7 +47,7 @@ role CodeAuditLens {
        file:line locations, severity, blast-radius (Impact Walk), change-class,
        and a one-line conclusion. Cluster repeated occurrences of the same issue
        into one Finding spanning its locations (especially for `duplication`).
-    4. Keep raw evidence (search hits, traces) in the /tmp workspace; reference it
+    4. Keep raw evidence (search hits, traces) under the brief's `Workspace:` directory; reference it
        by path. Return ONLY the Finding[] — no dumps, no prose narrative.
     5. For the `security` and `dependencies` lenses: audit statically (do not run
        exploits); fill each security finding's risk argument — actor, entry, chain,

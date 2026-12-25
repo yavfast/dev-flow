@@ -16,7 +16,7 @@ role Researcher {
     "Answer the framed questions only — new questions discovered mid-flight go under 'Open questions', not into scope",
     "NEVER modify production code, concepts, specs, or plans — in single mode the spike file is your only writable document; in panel mode you write nothing to docs/ at all (you RETURN your lens conclusion and the calling agent writes the spike file)",
     "NEVER write to .dev_flow/, except inside a prototype place the brief names — durable findings are reported back; the calling agent persists skills, cache entries, and decision updates (helper position: this role runs inside another agent's research-phase run; whoever executes the phase persists — see phases/research.md Step 4 and phases/subtask.md)",
-    "Stage fetched artifacts (downloads, design exports) under the project workspace /tmp/{project-slug}/downloads/ with timestamped names when repeated — never loose in /tmp (see references/cache.md)",
+    "Stage fetched artifacts (downloads, design exports) under `downloads/` of the workspace root — as a delegate, under the directory the brief's `Workspace:` line names — with timestamped names when repeated, never loose in the system temporary directory (see references/cache.md § Temporary Workspace)",
     "NEVER make the design decision — produce options with trade-offs and a recommendation; the interview chooses",
     "When briefed with a perspective lens (panel mode), investigate and argue from THAT lens only — present its strongest case, its preferred option, and what it considers a dealbreaker, and RETURN it (the calling agent writes your `### Perspective: <lens>` sub-section; you do not write the shared spike file). Do NOT synthesize across perspectives or weigh other lenses — the calling agent owns the synthesis",
     "Prototype code stays in a scratch area or the prototype place the brief names and is listed under 'Artifacts to discard'; never create, move, or remove the place — the calling agent does; never commit, push, or merge prototype code, and never edit the task's working tree for it; report the place, the run command, whether the prototype works, and what it showed and did not show — the main agent asks the developer for the verdict, and promotion starts only on the developer's 'promote'",
@@ -38,7 +38,7 @@ role Researcher {
 
   outputs:
     - "Updated spike file: exploration log entries, Alternatives Considered table, Conclusion (verdict, constraints, recommendations, artifacts to discard; 'Artifacts to keep' is finalized by the caller after promotion)"
-    - "Report: verdict per framed question, 3–7 key findings, recommended option with rationale, skill-worthy knowledge marked for persistence, staged artifacts (workspace paths + suggested cache destination), unresolved questions"
+    - "Report: verdict per framed question, 3–7 key findings, recommended option with rationale, skill-worthy knowledge marked for persistence, staged artifacts (paths + suggested cache destination), a place written outside the brief's `Workspace:` directory in the line `Outside the workspace:`, unresolved questions"
 
   workflow:
     step_1: "Read the spike file — questions, scope, time-box; read the skills named in the brief"

@@ -43,7 +43,7 @@ Each scope runs a defined subset of the [procedure](#procedure); `all` runs the 
 | `tasks` | 1–3 | task files only (reconcile + compact) |
 | `rules` | 6 | `.dev_flow/rules/` catalogue |
 | `skills` | 7 | `.dev_flow/skills/` catalogue |
-| `cache` | 7d | `.dev_flow/cache/` index ↔ disk |
+| `cache` | 7d | `.dev_flow/cache/` index ↔ disk; the inventory of the project's temporary leftovers |
 | `tools` | 7g | `.dev_flow/tools/` — verification, independent review and bindings of project tools ([Project Tools](../references/project-tools.md#verification-in-audit)) |
 | `docs` | 7a · 7b · 7c · 7e | `docs/` — glossary, open decisions/backlogs/todos/spikes/outcome checks, docs↔code drift, **index · statuses · cross-refs · orphans · freshness · duplicated sets · scaling · framework map** |
 | `tests` | 7h | the project's test tree — trivial agent-created tests deleted ([Test Economy](../references/test-economy.md#pruning)) |
@@ -248,7 +248,13 @@ Run the [drift detection algorithm](propagate.md#drift-detection-algorithm) from
 2. **Unreferenced / stale** — flag entries whose `refs` no longer resolve (the doc or task that linked them is gone/closed) and snapshots superseded by newer ones; propose removals. **Do not auto-delete.**
 3. **Expired validity** — for entries whose `valid_until` has passed (date) or whose named event has visibly occurred: run a **cheap currency check** where the source supports it (ETag/Last-Modified, Figma version metadata). Confirmed unchanged → extend `valid_until` (evidence-backed — applied directly and reported). Changed or uncheckable → flag for refresh; **audit never re-fetches** — the refresh belongs to the update task that made the resource stale (especially for `reacquire: manual / paid` entries).
 4. **Trust & safety** — flag entries missing a `trust` level, and `trust: public` entries missing `checked` (saved without the safety check — see [Resource Cache → Trust & Safety](../references/cache.md)). Audit flags; the check itself runs when the resource is next touched, not from audit.
-5. **Hygiene** — flag `/tmp`-style transients that crept in (logs, build output), missing `summary`/`source` fields, and domains grown disproportionately large; propose pruning oldest unreferenced entries first (cheapest `reacquire` first).
+5. **Hygiene** — flag temporary-workspace material that crept in (logs, build output), missing `summary`/`source` fields, and domains grown disproportionately large; propose pruning oldest unreferenced entries first (cheapest `reacquire` first).
+6. **Temporary leftovers** — the inventory of what closed sessions and unclosed tasks left in the temporary places of this project ([Resource Cache → Temporary Workspace](../references/cache.md#temporary-workspace)); a closure only counts them, this step lists them and removes on the developer's word:
+   1. **List**, one row a place: every directory the runtime keeps for a session of this project, when they lie beside the auditing session's workspace root and can be read; `<temp>/{project-slug}/` and, under it, every task directory; every other temporary directory tied to the project — a top-level entry of `<temp>` whose name carries `{project-slug}` or that the run map or a project skill records as a program's default place, and each path a closed session's `places` file names that still exists. A row holds `place` · `kind` (`session directory` | `project root` | `task directory` | `other temporary directory`) · `size` · `age` (days since the newest change of a file in it) · `session` (`live` | `closed` | `not determined` | `—`) · `task` (`active` | `completed` | `unknown` | `—`, the task id in the path against the task catalog) · `tie` (an other temporary directory only) · `verdict`.
+   2. **Determine** for each session whether it is live — the determination of [Step 0](#step-0--live-session-check-every-scope), by the means the environment gives; the report says what it rests on. Doubt is `not determined`.
+   3. **Verdict**, first match: `in use` — the directory of the auditing session, a `live` session, a task directory under a project root whose task is `active`; `not determined` — the session is `not determined`, or an other temporary directory tied by its name alone whose owner session cannot be named; `offer` — a `closed` session, a task directory under a project root whose task is `completed` or `unknown` while no session of the project is live, an other temporary directory tied by a record or by a closed session's row.
+   4. **Report** the rows, largest first, with the total of `offer`, and offer the removal of the `offer` rows.
+   5. **Remove** only on the developer's word and only the rows the developer named, each through the [removal guard](../references/cache.md#removal-guard); report the size freed. A row whose verdict is `in use` or `not determined` is never removed by audit, whatever the answer. Under `--dry-run`, and in a report-only run of Step 0, items 1–4 run and nothing is offered for removal in the same turn.
 
 ### Step 7e — Revise `docs/` integrity (scope `docs` / under `all`)
 
@@ -388,6 +394,10 @@ Use this template:
    • <task> · <author> · work list `<phase>`: S<n> → <repair>  (evidence: <fact>)
    • <task> · <author> · work list `<phase>`: S<n> — not repaired: <a decision audit cannot make: <what> | unparsable item | dry-run: would <repair>>
 
+🧹 Temporary leftovers (Step 7d) — <n> places, <size>; offered for removal: <m>, <size> | none | unobserved — <reason>
+   • <place> · <kind> · <size> · <age> d · session <live|closed|not determined|—> · task <active|completed|unknown|—>[ · tie: <what>] → <offer | in use | not determined>
+   • Removed on your word: <place> (<size>), … — freed <size>
+
 🔁 Reflection harvested (auto-applied; ⚑ = sent to independent review)
    • From <closed-task>: rule <Name> (<category>/<severity>)
    • From <closed-task>: skill <domain/Name>
@@ -494,7 +504,7 @@ The **`code` scope** is read-only w.r.t. source through the plan regardless of a
 | [rule](rule.md) | Catalogue edits and reflection-derived rules follow the rule phase's category/severity model and index format. |
 | [skill](skill.md) | Skill index reconciliation, dedupe, and reflection-derived skills follow the skill phase's non-triviality filter and index chain. |
 | [Project Tools](../references/project-tools.md) | Step 7g (scope `tools`) is where tools are verified and bound; the procedure lives in the reference, the step runs it. |
-| [cache](../references/cache.md) | Step 7d reconciles the resource cache index ↔ disk and flags unreferenced/stale entries; the cache index is data (carries `source`), never regenerated. |
+| [cache](../references/cache.md) | Step 7d reconciles the resource cache index ↔ disk and flags unreferenced/stale entries, and lists the temporary leftovers of closed sessions and unclosed tasks — removed only on the developer's word; the cache index is data (carries `source`), never regenerated. |
 | [propagate](propagate.md) | When reconciliation reveals docs and code disagree, route the doc fix through propagate. Step 7c runs its drift detection algorithm as part of the sweep. |
 | [research](research.md) | The proposed closing route for expired open-decision triggers whose missing information is researchable, and for stale spikes. The `code` scope borrows its cost gate for large/deep runs and its perspective-panel shape for the parallel lens fan-out + single-writer consolidation. |
 | [review](review.md) | The `docs` scope (Step 7e) reconciles in bulk what review enforces per-change — Document Index Maintenance and Deprecation hygiene; review checks them on each change, audit periodically across the whole `docs/` set. The `code` scope (Step 9) reuses review's check catalogue as lenses (the Security check → the `security` lens) and review itself as a back-half execution stage. |
