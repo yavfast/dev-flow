@@ -1,6 +1,6 @@
 # Interview Mode — Surfacing Design Decisions
 
-Shared sub-procedure for the **Concept**, **Specification**, **Plan**, and **Fix** phases. Concept and spec link here for design forks; plan for its Technology Decisions; fix for root-cause and fix-strategy forks (see [Interview Mode in Fix](../phases/fix.md#interview-mode-in-fix)). This is **not** a standalone pipeline stage — it runs *inside* those phases whenever a real fork in the road appears, and its [§ 4 ask](#4-ask--and-how-to-ask) at every route's design sign-off ([Developer Checkpoints](developer-checkpoints.md)).
+Shared sub-procedure for the **Concept**, **Specification**, **Plan**, and **Fix** phases. Concept and spec link here for design forks; plan for its Technology Decisions; fix for root-cause and fix-strategy forks (see [Interview Mode in Fix](../phases/fix.md#interview-mode-in-fix)). This is **not** a standalone pipeline stage — it runs *inside* those phases whenever a real fork in the road appears, and its [§ 4 ask](#4-ask--and-how-to-ask) at every route's design sign-off ([Developer Checkpoints](developer-checkpoints.md)) or, for a Trivial change, which holds none, before its first edit of code or shipped files ([Decision Levels → Owner test](decision-levels.md#owner-test)).
 
 ## Contents
 
@@ -109,7 +109,7 @@ Then **stop and wait** for the developer's answer. Do not proceed past an unreso
 
 ### 5. Resolve — the valid outcomes
 
-A fork the developer has not answered yet (no live channel, or recorded without asking) is **`proposed`**: question, options, recommended option with rationale. It satisfies the gates' "settled" criterion up to the design sign-off, where the developer's answer moves it to a terminal state; implementation never starts on a `proposed` record, and the agent never resolves one by its own hand ([Developer Checkpoints](developer-checkpoints.md)). Under `Autonomy: full` the agent settles it as `resolved (delegated)`. A record whose `Flaw` line awaits re-confirmation is `proposed` too ([Flaws and re-confirmation](decision-levels.md#flaws-and-re-confirmation)).
+A fork the developer has not answered yet (no live channel, or recorded without asking) is **`proposed`**: question, options, recommended option with rationale. It satisfies the gates' "settled" criterion up to the design sign-off, where the developer's answer moves it to a terminal state; implementation never starts on a `proposed` record, and the agent never resolves one by its own hand ([Developer Checkpoints](developer-checkpoints.md)). A Trivial change, which holds no design sign-off, asks it before its first edit of code or shipped files ([Decision Levels → Owner test](decision-levels.md#owner-test)). Under `Autonomy: full` the agent settles it as `resolved (delegated)`. A record whose `Flaw` line awaits re-confirmation is `proposed` too ([Flaws and re-confirmation](decision-levels.md#flaws-and-re-confirmation)).
 
 Each decision then ends in exactly one of these terminal states:
 
@@ -134,7 +134,7 @@ A **delegated subagent** (a phase author, or a task-delegated [subtask](../phase
 1. **Escalate up the chain.** Present the fork to the initiator in the standard form — markered options + a recommended answer, independent questions batched. The initiator answers when the fork's level is outside its own initiator zone and carries it up otherwise ([A carried fork](decision-levels.md#a-carried-fork)); the answer comes back down.
 2. **No live channel** (a one-shot run, batch work)? Checkpoint instead: record each decision point in Design Decisions as **`proposed`** (options, consequences, recommended answer) and surface the list in the report; `open` is reserved for a fork that waits on information nobody has yet. The initiator then answers and **continues the same subagent** (its assembled context is the asset), or runs the interview with the developer itself and flips each record to `resolved`.
 
-Either way nothing slips through: a `proposed` record is asked at the design sign-off, in the dialog of [§ 4](#4-ask--and-how-to-ask), before any code edit, and the phase's validation gate will not pass while a material decision is `open` without a trigger.
+Either way nothing slips through: a `proposed` record is asked at the design sign-off — for a Trivial change, which holds none, before its first edit of code or shipped files ([Decision Levels → Owner test](decision-levels.md#owner-test)) — in the dialog of [§ 4](#4-ask--and-how-to-ask), before any code edit, and the phase's validation gate will not pass while a material decision is `open` without a trigger.
 
 ## Recording — the Design Decisions section
 
