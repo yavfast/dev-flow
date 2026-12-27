@@ -91,10 +91,11 @@ A subtask is a thread of work claimed by one contributor. To join this task, add
      `standard` / `deep`; `— ` for a `confirm` round (§ Review level).
      Carry-over: each open blocking finding with its identity, severity, recurrence and
      prescribed fix in full — the next round's mode, level and round-3 cap read them.
-     Fix records: under the table, one line per fixed finding — the round that raised it, its
-     identity, the fix's form, each new fact with the owner line it was read against, the
-     other places that state a changed fact; written after the fix is applied and before the
-     repeat round's mode is selected; omit the list until a first fix (§ Fix record). -->
+     Fix records: under the table, one line per fixed finding, and one per own change that
+     states a new fact — the round that raised it, its identity, the fix's form, each new
+     fact with the owner line it was read against, the other places that state a changed
+     fact; written after the fix is applied and before the repeat round's mode is selected;
+     omit the list until a first fix (§ Fix record). -->
 
 | Round | Scope | Mode | Level | Baseline | Verdict | Carry-over (identity → severity, recurrence, prescribed fix[, bypassed list]) |
 |-------|-------|------|-------|----------|---------|--------------------------------------------------------------------------------|

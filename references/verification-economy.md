@@ -73,7 +73,7 @@ The ledger of what was read — target, state reference, time, extent — lives 
 | # | Discriminator | Source |
 |---|---------------|--------|
 | D1 | The finding is not `must` and not a [real-risk security finding](security-scope.md#risk--computed-not-judged) | finding fields |
-| D2 | The review record names one concrete fix | the finding text, written before the fix existed |
+| D2 | A record written before the fix existed names one concrete fix | the finding text; in the [verify fix cycle](../phases/verify.md#fix-cycle), the verification failure's own output, or a review finding |
 | D3 | The fix diff is contained in the locations the finding named | diff |
 | D4 | Nothing outside those locations changed in this round | diff |
 | D5 | The tests the phase runs ([Test Economy](test-economy.md#the-rule)) that were green stayed green — their [run records](run-economy.md#reuse) after the fix; a record from before the fix whose [Reuse](run-economy.md#reuse) verdict is `reuse` answers, with no run | exit code (the run record) |

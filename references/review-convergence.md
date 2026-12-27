@@ -126,7 +126,7 @@ A reviewer writes a prescribed fix from the delta, not from every file the new s
 
 **When.** After a fix of a review finding is applied — a `blocking` finding of a failed round, or an advisory applied after the review — or a fix of a verification failure in the [verify fix cycle](../phases/verify.md#fix-cycle), and before the repeat round's mode is selected ([Verification Economy](verification-economy.md#discriminator--re-verifying-a-known-fix)). The agent that applied the fix writes it, in the write round of the fix step. A change of the agent's own in that round that states a new fact gets a line too, its identity `own change <file>:<line>`.
 
-**Where.** The task file, in the list `**Fix records:**` under the Review Rounds table — one line per fixed finding:
+**Where.** The task file, in the list `**Fix records:**` under the Review Rounds table — one line per fixed finding, and one per own change that states a new fact:
 
 ```
 - <round> · <identity> — <form> · new facts: <fact> ← <owner file>:<line>; … | — · other places: <changed | left: reason> | —
