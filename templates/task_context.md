@@ -90,12 +90,20 @@ A subtask is a thread of work claimed by one contributor. To join this task, add
      Level: the review level of a `full` round with its reason — `formal` / `quick` /
      `standard` / `deep`; `— ` for a `confirm` round (§ Review level).
      Carry-over: each open blocking finding with its identity, severity, recurrence and
-     prescribed fix in full — the next round's mode, level and round-3 cap read them. -->
+     prescribed fix in full — the next round's mode, level and round-3 cap read them.
+     Fix records: under the table, one line per fixed finding — the round that raised it, its
+     identity, the fix's form, each new fact with the owner line it was read against, the
+     other places that state a changed fact; written after the fix is applied and before the
+     repeat round's mode is selected; omit the list until a first fix (§ Fix record). -->
 
 | Round | Scope | Mode | Level | Baseline | Verdict | Carry-over (identity → severity, recurrence, prescribed fix[, bypassed list]) |
 |-------|-------|------|-------|----------|---------|--------------------------------------------------------------------------------|
 | 1 | full (round 1) | full | quick — trivial logic, callers in `src/` only | `<tree-hash>` | FAIL | `src/x.ts:41#logic:null` → must, 1, guard `x` before `.length` · `src/gate.ts:12#security:null` → must, 1, derive the decision from the operation, `SKIP_CONFIRM — src/gate.ts:5` |
 | 2 | delta, raised checks full | full | standard — raised from quick | `<tree-hash>` | PASS | — |
+
+**Fix records:**
+- 1 · `src/x.ts:41#logic:null` — as prescribed · new facts: — · other places: —
+- 1 · `src/gate.ts:12#security:null` — in the author's form · new facts: the decision reads `op.kind` ← `src/op.ts:30` · other places: left: `docs/gate.sp.md` §02_03 already says so
 
 ## Coordination Notes
 

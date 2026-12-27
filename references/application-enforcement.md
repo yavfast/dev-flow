@@ -42,7 +42,7 @@ A terse **"Knowledge activation"** line sits in each knowledge-touch phase, poin
 | Touchpoint | What it carries |
 |------------|-----------------|
 | [implement](../phases/implement.md) / [fix](../phases/fix.md) / [testing](../phases/testing.md) / [verify](../phases/verify.md) | A **"Knowledge activation"** gate-line — per-burst re-trigger + Pre-Action Marker; tripwire/tier where the burst is high-stakes |
-| [review](../phases/review.md) | The clean-context pre-commit review **realizes the `sampled-verifier` tier** (per its row above — artifact+contract, adversarial); it is the external verifier, not a drift site needing re-trigger |
+| [review](../phases/review.md) | The clean-context pre-commit review **realizes the `sampled-verifier` tier** (per its row above — artifact+contract, adversarial; the one input from the author is a repeat round's fix records, which say where the author looked and are never evidence that the fact holds — [Review Convergence → Fix record](review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against)); it is the external verifier, not a drift site needing re-trigger |
 | [plan phase](../phases/plan.md) + [plan template](../templates/plan.md) | The **Required Knowledge** section — the source of truth for the activation set in the standard flow |
 | [SKILL.md → Project Knowledge Is Binding](../SKILL.md#project-knowledge-is-binding) | The gate is re-triggered per burst at the moment of action, not once at phase start |
 | [Procedural Skills](procedural-skills.md) | The marker carries each skill's freshness state; the per-burst re-trigger is what keeps "current skill > prior" from fading |

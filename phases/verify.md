@@ -142,7 +142,7 @@ When in doubt, treat the operation as destructive.
 3. Run verification level by level (regression → integration → live); a heavy run — a suite that includes a known heavy test too — only on the developer's go ([Run Economy → Heavy runs](../references/run-economy.md#heavy-runs)); a test the run map's `outside` column lists after its check ([Run Economy → A test with an outside cause](../references/run-economy.md#a-test-with-an-outside-cause)).
 4. If any verification fails:
    - Analyze the failure — a code bug, a config issue, an environment problem, or a spec/plan defect? The last one → escalate upstream first, see [Upstream Escalation](../references/escalation.md). A known failure of a test the run map's `outside` column lists is none of them: cite the column's record; the test runs again once its check passes, with no fix cycle ([Run Economy → A test with an outside cause](../references/run-economy.md#a-test-with-an-outside-cause)).
-   - Fix the root cause.
+   - Fix the root cause, checking each new fact the fix states against the line that owns it first, and write its fix record ([Fix Cycle](#fix-cycle)).
    - Run the checks the fast variant turned off on the modules the fix touched ([Run Economy → Fast variant](../references/run-economy.md#fast-variant)).
    - When the fix changes what a document describes, run the [docs sync](propagate.md#docs-sync-at-task-end) again for that document.
    - Re-run functional tests ([Test phase](testing.md)) on the fix.
@@ -156,7 +156,7 @@ When verification finds an issue that requires a code change:
 
 ```
 Verify fails
-  → Fix code
+  → Fix code, checking each new fact the fix states against the line that owns it first; write its fix record
   → Run the checks the fast variant turned off on the modules the fix touched
   → When the fix changes what a document describes, run the docs sync again for that document
   → Re-run functional tests (unit + mock) on the fix
@@ -166,7 +166,7 @@ Verify fails
 
 This cycle repeats until all verification passes.
 
-**Scope each re-run to the fix.** A contained fix of a prescribed finding that is neither `must` nor a [real-risk security finding](../references/security-scope.md#risk--computed-not-judged) re-runs as a `confirm` round — **every test that was green stays green**, plus a diff check against the prescribed fix — instead of the full Test + clean-context Review pass. The `confirm` round *is* the re-run the gate criterion below asks for, at the scope the fix earned. Any discriminator false or undeterminable → the full re-run above; a round that does not confirm replays as `full`.
+**Scope each re-run to the fix.** A contained fix of a prescribed finding that is neither `must` nor a [real-risk security finding](../references/security-scope.md#risk--computed-not-judged), with its [fix record](../references/review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against) naming an owner line for each new fact, re-runs as a `confirm` round — **every test that was green stays green**, plus a diff check against the prescribed fix — instead of the full Test + clean-context Review pass. The `confirm` round *is* the re-run the gate criterion below asks for, at the scope the fix earned. Any discriminator false or undeterminable → the full re-run above; a round that does not confirm replays as `full`.
 
 Here the prescription must come from a record written **before** the fix existed — the verification failure's own output, or a review finding. The agent that wrote the fix never rates its own fix as unambiguous. With no such record, D2 is false and the re-run is full. Discriminator set: [Verification Economy](../references/verification-economy.md).
 

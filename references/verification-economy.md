@@ -77,6 +77,7 @@ The ledger of what was read — target, state reference, time, extent — lives 
 | D3 | The fix diff is contained in the locations the finding named | diff |
 | D4 | Nothing outside those locations changed in this round | diff |
 | D5 | The tests the phase runs ([Test Economy](test-economy.md#the-rule)) that were green stayed green — their [run records](run-economy.md#reuse) after the fix; a record from before the fix whose [Reuse](run-economy.md#reuse) verdict is `reuse` answers, with no run | exit code (the run record) |
+| D6 | The fix has its [fix record](review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against), and each new fact the record lists names its owner line — a fact written `← own` names none | the task file's fix record, written before the mode is selected |
 
 `confirm` is a mechanical check in the main context: the diff matches the prescribed fix and the phase's tests that were green are still green. No clean-context reviewer is spawned. Any discriminator false or undeterminable → `full`, the current procedure.
 
@@ -84,7 +85,7 @@ The ledger of what was read — target, state reference, time, extent — lives 
 
 The first pre-commit review round is always `full`. The same discriminator set scopes the [verify](../phases/verify.md) fix cycle.
 
-**An applied advisory is confirmed, not re-reviewed.** A fix of an `advisory` finding, applied as the finding prescribed after the review, is checked as a `confirm` round against that finding (D2–D5). A discriminator false or undeterminable → the round runs `full` over the delta only ([Incremental round scope](review-convergence.md#incremental-round-scope)), never over the whole task.
+**An applied advisory is confirmed, not re-reviewed.** A fix of an `advisory` finding, applied as the finding prescribed after the review, gets its fix record and is checked as a `confirm` round against that finding (D2–D6). A discriminator false or undeterminable → the round runs `full` over the delta only ([Incremental round scope](review-convergence.md#incremental-round-scope)), never over the whole task.
 
 ## Suppression is written, never silent
 

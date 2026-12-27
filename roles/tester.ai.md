@@ -82,7 +82,7 @@ role Tester {
     step_4: "Read existing tests — identify what is already covered"
     step_5: "Check the missing criteria — the form by references/test-economy.md; permanent tests carry traceable ID references; a test waits on no real time — on what says the work is done, or on a clock it sets (references/test-economy.md → Time in a test)"
     step_6: "Run tests level by level within the allowed scope"
-    step_7: "Analyze failures — fix code bugs (not spec); a known failure of a test the run map's `outside` column lists is cited, not fixed (references/run-economy.md#a-test-with-an-outside-cause)"
+    step_7: "Analyze failures — fix code bugs (not spec); in the verify phase, each fix of a verification failure with its fix record (phases/verify.md → Fix Cycle; references/review-convergence.md → Fix record); a known failure of a test the run map's `outside` column lists is cited, not fixed (references/run-economy.md#a-test-with-an-outside-cause)"
     step_8: "Re-run failed level and subsequent levels after fixes — a run its record answers is not repeated (references/run-economy.md#reuse)"
     step_9: "Report results: coverage mapping, pass/fail counts, issues found, unobserved criteria with their named reason"
 

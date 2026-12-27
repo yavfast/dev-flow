@@ -39,6 +39,7 @@ role Reviewer {
     - ".dev_flow/rules/ — project coding rules (if exists)"
     - ".dev_flow/skills/ — for detecting reintroduced pitfalls (if exists)"
     - "Git diff of all changes in each repository of the task (references/git-workflow.md → Repositories of the task), untracked files included (pre-commit review, round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
+    - "In a repeat round: the fix records of the fixes of review findings and verification failures made since the previous round, as the task file holds them (references/review-convergence.md → Fix record)"
     - "Review level line of the brief (pre-commit review)"
     - "Relevant specification and plan (for pre-commit review)"
     - "references/solid-architecture.md — default architecture principles"
@@ -52,6 +53,7 @@ role Reviewer {
     - "Pre-commit review report (PASS / FAIL / WARNINGS) with round number, level, scope mode, round mode, routed contested records, and suppressed checks — the checks not opened at the level included"
     - "Review level row written to the task file when the developer named a level the row does not hold yet (phases/review.md step 1)"
     - "Round state written to the task file: baseline (snapshot tree hash — one <path>=<hash> per repository of the task when there are two or more, the project repository first), the level of a full round with its reason, carry_over (identity, severity, recurrence, prescribed fix in full, bypassed list); a recurred observation in the ledger entry of each project rule marked fail (once per rule per task)"
+    - "Fix record of each fix of a review finding or a verification failure, written to the task file after the fix is applied and before the repeat round's mode is selected (phases/review.md step 4; phases/verify.md → Fix Cycle; references/review-convergence.md → Fix record)"
     - "Stage row rewritten when the facts make the stage production (phases/review.md step 0)"
     - "A fired 'before the first external exposure' record marked promoted with the task's id, in the task's commit (phases/review.md step 3)"
 
@@ -84,6 +86,7 @@ role Reviewer {
     inputs:
       - "Git diff of all changes in each repository of the task (references/git-workflow.md → Repositories of the task), untracked files included (round 1 or a full round); in a delta round only the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full; a raised round adds, for the checks the raise opens, the whole diff (git diff HEAD <snapshot> of this round in each repository of the task)"
       - "Review level line of the brief — Review level: <level> — <reason>; the level trims the inputs below to what its checks need (phases/review.md step 1)"
+      - "A repeat round: the fix records of the fixes of review findings and verification failures made since the previous round, as the task file holds them — the input of the fix_records check; they say where the author looked and are never evidence that the fact holds (references/review-convergence.md → Fix record)"
       - "The task file's Decision zone header line, quoted as written with the times of its extended entries — the input of the decision_records check (standard and up); a fact to hold records against, not a zone of the reviewer's own (references/decision-levels.md → The zone line)"
       - "The effective criticality of the changed area — read by the main agent from the owning concept and spec; unstated when none declares it (references/review-convergence.md → Functional criticality)"
       - "The stage written in the task file — the Security check opens by it and a security finding's risk reads it; kept at every level (references/security-scope.md → Security work by phase and stage)"
@@ -135,6 +138,10 @@ role Reviewer {
         description: "Each Design Decisions record the diff adds or changes carries its Decision owner and Level lines, and its status and owner agree (references/decision-levels.md → The record); an executor's resolved (agent) at a level the task's Decision zone line held when the record was written is a finding (an extended entry counts from its time); a changed decision is a revision on one of its two grounds with Replaced and Replaces lines, its old text kept (→ Revising a decision) — except a record the initiator's objection or edit rewrote under its own number, the former choice in Rejected because (→ Extending the zone); a finding that a recorded decision has a flaw or a contradiction names the record and its owner (→ Flaws and re-confirmation)"
         severity: "should"
         level: "standard and up"
+      fix_records:
+        description: "A repeat round: each fix of a review finding or a verification failure made since the previous round has its fix record (references/review-convergence.md → Fix record), each new fact the fix states is listed in it, and each listed fact agrees with the owner line named — the reviewer opens those lines first; a new fact the record lacks, or one the owner line contradicts, is a finding"
+        severity: "should"
+        level: "quick and up — a repeat round only"
       no_leftover_artifacts:
         description: "No debug code, TODOs, commented-out blocks"
         severity: "should"
@@ -161,8 +168,8 @@ role Reviewer {
     severity_axis: "must | should | prefer — the same axis as project rules. The reviewer states severity; it never states materiality"
     results:
       pass: "Proceed to commit approval"
-      fail: "Fix issues, re-run the task-set tests that cover the fix (references/test-economy.md#when-to-run) and, when the fix edited code, the checks the fast variant turned off on the modules it touched (references/run-economy.md#fast-variant), and, when the fix changes what a document describes, the docs sync again for that document (phases/propagate.md → Docs sync at task end), then re-review the fixes only (convergence.scope_round.later_round), at the level convergence.level.choosing gives a later round, raised by convergence.level.raise"
-      warnings: "Present warnings to the user, proceed if user approves; an advisory applied after the review is checked as a confirm round (references/verification-economy.md → An applied advisory is confirmed)"
+      fail: "Fix issues, checking each new fact a fix states against the line that owns it before the fix is applied, and write the fix record of each fix (references/review-convergence.md → Fix record); re-run the task-set tests that cover the fix (references/test-economy.md#when-to-run) and, when the fix edited code, the checks the fast variant turned off on the modules it touched (references/run-economy.md#fast-variant), and, when the fix changes what a document describes, the docs sync again for that document (phases/propagate.md → Docs sync at task end), then re-review the fixes only (convergence.scope_round.later_round), at the level convergence.level.choosing gives a later round, raised by convergence.level.raise"
+      warnings: "Present warnings to the user, proceed if user approves; an advisory applied after the review gets its fix record and is checked as a confirm round (references/verification-economy.md → An applied advisory is confirmed)"
 
   convergence:
     reference: "references/review-convergence.md"
@@ -195,6 +202,11 @@ role Reviewer {
       closes: "A path change: the case takes a route where the list is not the defence, or the decision derives from the operation itself, not from a declared field, and an unrecognised case falls into the stricter branch"
       never_closes: "A fix whose only change to the decision is a list member added or removed — the finding stays open under the same identity"
       no_path: "Upstream escalation; a fix adding the member that covers the case closes the finding only after the owning document (the task file when there is none) records the list as the defence"
+    fix_record:
+      when: "After a fix of a review finding is applied — a blocking finding of a failed round, or an advisory applied after the review — or a fix of a verification failure in the verify fix cycle, and before the repeat round's mode is selected; written by the agent that applied the fix"
+      where: "The task file, in the list Fix records under the Review Rounds table — one line per fixed finding: the round that raised it, its identity, the fix's form (as prescribed | in the author's form | wider than prescribed), each new fact with the owner line it was read against, the other places that state a changed fact (references/review-convergence.md → Fix record)"
+      mode: "A fix with no record, or with a new fact that names no owner line, runs full (references/verification-economy.md → discriminator D6)"
+      reviewer: "In a repeat full round open the owner lines the records name first, then read the delta for a new fact a record lacks; a record says where the author looked, never that the fact holds"
     close_round: "Write baseline (the round's snapshot tree hash, taken when its input was captured — one <path>=<hash> per repository of the task when there are two or more, the project repository first — references/review-convergence.md → Incremental round scope), round mode, the level of a full round with its reason, and carry_over (identity, severity, recurrence, prescribed fix in full, bypassed list) into the task file; for each project rule marked fail in the Rules Compliance table, append recurred to the rule's ledger entry — once per rule per task, a later round extends its note (phases/review.md step 6)"
 
   conflict_resolution:

@@ -1,8 +1,8 @@
 # Review Convergence — Terminate the Argument, Never the Defect
 
-Cross-cutting sub-procedure of [review](../phases/review.md) (reads), [concept](../phases/concept.md) and [specification](../phases/specification.md) (declare), [todo](../phases/todo.md) (receives), and [audit](../phases/audit.md) (grooms). Not a pipeline stage and no command.
+Cross-cutting sub-procedure of [review](../phases/review.md) (reads, writes the fix record), [implement](../phases/implement.md) and [verify](../phases/verify.md) (write the fix record), [concept](../phases/concept.md) and [specification](../phases/specification.md) (declare), [todo](../phases/todo.md) (receives), and [audit](../phases/audit.md) (grooms). Not a pipeline stage and no command.
 
-It bounds the `Review → fix → re-Review` loop with a **declared criticality** the reviewer reads instead of judging, a **recurrence limit** on a single finding and a **round-3 cap** on new ones, a **path rule** for a finding that got past a closed list, and an **incremental round scope**: a repeat round reads only the fixes. A **review level** sets how deep a round looks: the checks the reviewer opens follow the change's complexity and reach.
+It bounds the `Review → fix → re-Review` loop with a **declared criticality** the reviewer reads instead of judging, a **recurrence limit** on a single finding and a **round-3 cap** on new ones, a **path rule** for a finding that got past a closed list, and an **incremental round scope**: a repeat round reads only the fixes. A **fix record** keeps what each fix states and which owner line it was checked against. A **review level** sets how deep a round looks: the checks the reviewer opens follow the change's complexity and reach.
 
 Advisory throughout — the Review→Verify gate criteria are unchanged. What changes is which findings can reach `blocking`.
 
@@ -119,6 +119,32 @@ An empty delta with a non-empty carry-over is a legitimate round. Every part emp
 The report names the round's scope — `delta` with its baseline, or `full` with its reason — and the round mode. A full round with no named reason, or a delta round with no recorded baseline, violates the no-silent-truncation rule.
 
 Scope and mode are independent: scope says **what the round reads**, mode says **who performs it**. A `confirm` round reads the fix diff against the prescribed fix; `must` and real-risk security findings never reach it (discriminator D1). The [level](#review-level--how-deep-a-round-looks) of a `full` round says **which checks the reviewer opens**.
+
+## Fix record — what a fix states and what it was checked against
+
+A reviewer writes a prescribed fix from the delta, not from every file the new sentence touches, and the author of a fix writes it from the finding. A fix that states a fact of its own can contradict an owner neither of them opened: it closes one finding and seeds the next round's. The fix record makes the check of that fact a written step.
+
+**When.** After a fix of a review finding is applied — a `blocking` finding of a failed round, or an advisory applied after the review — or a fix of a verification failure in the [verify fix cycle](../phases/verify.md#fix-cycle), and before the repeat round's mode is selected ([Verification Economy](verification-economy.md#discriminator--re-verifying-a-known-fix)). The agent that applied the fix writes it, in the write round of the fix step. A change of the agent's own in that round that states a new fact gets a line too, its identity `own change <file>:<line>`.
+
+**Where.** The task file, in the list `**Fix records:**` under the Review Rounds table — one line per fixed finding:
+
+```
+- <round> · <identity> — <form> · new facts: <fact> ← <owner file>:<line>; … | — · other places: <changed | left: reason> | —
+```
+
+- **round** — the round that raised the finding; `verify` for a verification failure, its identity the failed check.
+- **form** — `as prescribed`: the diff is the prescribed text; `in the author's form`: the same fix in other words or in another place; `wider than prescribed`: the fix changes more than the finding named.
+- **new facts** — each fact the fix states that the text before it did not: an order, a moment, an anchor, an owner, a condition, a number, a record a step now reads. Each names the line of the file that owns the fact, read before the fix was applied. Where the owner and the prescription disagree, the fix states the fact as the owner holds it and its form is `in the author's form`. A fact the fixed line itself owns is written `← own`: it names no owner line, so the round runs `full` and the reviewer reads that fact in the delta. `—` when the fix states none.
+- **other places** — the other lines that state a fact the fix changed: `changed`, or `left` with the reason; `—` when no other line states it.
+
+The list stays in the task file with the table. A record holds no output, diff or narrative ([Context Hygiene](../phases/status.md#context-hygiene)).
+
+**Who reads it.**
+
+- The mode selection: a fix with no record, or with a new fact that names no owner line, runs `full` (discriminator D6).
+- The brief of a repeat `full` round carries the records of the fixes of review findings and verification failures made since the previous round. The reviewer opens the owner lines they name first, then reads the delta for a new fact a record lacks. A record says where the author looked; it is never evidence that the fact holds.
+
+A new fact of a fix that its record lacks, or one the owner line contradicts, is a finding of the Fix records check ([review step 2](../phases/review.md#pre-commit-review-procedure)).
 
 ## Review level — how deep a round looks
 
