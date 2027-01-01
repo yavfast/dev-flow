@@ -28,7 +28,7 @@ Absence is valid, is never a documentation finding, and never lowers a severity.
 
 ## Finding materiality — computed, not judged
 
-The reviewer assigns `severity` (`must` / `should` / `prefer`) as before, and does **not** assign materiality. Materiality is a pure function of `severity`, finding `type`, effective criticality and, for a security finding, its [risk](security-scope.md#risk--computed-not-judged); from round 3 the round-3 cap below also reads whether an earlier round raised the identity and whether a raise opened the finding's check in this round.
+The reviewer assigns `severity` (`must` / `should` / `prefer`) as before, and does **not** assign materiality: its report lists findings by severity, and the main agent computes materiality from it and writes the round's result ([review → Round Report](../phases/review.md#round-report)). Materiality is a pure function of `severity`, finding `type`, effective criticality and, for a security finding, its [risk](security-scope.md#risk--computed-not-judged); from round 3 the round-3 cap below also reads whether an earlier round raised the identity and whether a raise opened the finding's check in this round.
 
 Overrides first, in order:
 
@@ -85,7 +85,7 @@ A tripped or `deferrable` finding — except a security finding of risk `deferre
 
 **Refuse the route** when: an override fired (`must` / security), or a `blocking` finding has not tripped the tripwire, or either position is empty. A finding stays blocking when the register cannot be written.
 
-Name every routed record in the review report. Silent deferral is a report-ceiling violation ([Evidence Discipline](evidence-discipline.md)).
+Name every routed record in the round's result. Silent deferral is a report-ceiling violation ([Evidence Discipline](evidence-discipline.md)).
 
 ## Incremental round scope
 
@@ -116,7 +116,7 @@ The reviewer reads unchanged code only as the context of the delta. It raises a 
 
 An empty delta with a non-empty carry-over is a legitimate round. Every part empty means no round is needed.
 
-The report names the round's scope — `delta` with its baseline, or `full` with its reason — and the round mode. A full round with no named reason, or a delta round with no recorded baseline, violates the no-silent-truncation rule.
+The reviewer's report names the round's scope — `delta` with its baseline, or `full` with its reason; the round's result adds the round mode. A full round with no named reason, or a delta round with no recorded baseline, violates the no-silent-truncation rule.
 
 Scope and mode are independent: scope says **what the round reads**, mode says **who performs it**. A `confirm` round reads the fix diff against the prescribed fix; `must` and real-risk security findings never reach it (discriminator D1). The [level](#review-level--how-deep-a-round-looks) of a `full` round says **which checks the reviewer opens**.
 

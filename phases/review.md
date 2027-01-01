@@ -4,8 +4,8 @@
 
 - [Purpose](#purpose) — scope of the phase: gates, document conflicts, deprecation, doc-code alignment, pre-commit review
 - [Start Checklist](#start-checklist) — before a round: its snapshot and scope, the `Stage` row, the fix records of a repeat round, the round mode, the level with its reason
-- [Pre-Commit Code Review](#pre-commit-code-review) — clean-context reviewer, tripwires, round scoping/mode, checks table, materiality, report format
-- [End Checklist](#end-checklist) — the report format and the closed round, walked before the phase ends
+- [Pre-Commit Code Review](#pre-commit-code-review) — clean-context reviewer, tripwires, round scoping/mode, checks table, materiality, the two report forms (the reviewer's report, the round's result)
+- [End Checklist](#end-checklist) — the round's result and the closed round, walked before the phase ends
 - [After Review: Verify Phase](#after-review-verify-phase) — hand-off to verify before commit; Review -> Verify gate checklist
 - [Validation Gates](#validation-gates) — where each gate's criteria live, and this phase's supplements
 - [Hallucination-Risk Heuristics](#hallucination-risk-heuristics) — red/yellow flag tables for specs, application steps, precision test
@@ -44,10 +44,11 @@ Findings carry a computed **materiality**, a recurring non-`must` finding trips 
 
 0b. **Select the round mode** (repeat rounds only — [Verification Economy](../references/verification-economy.md)). A contained fix of a prescribed finding that is neither `must` nor a [real-risk security finding](../references/security-scope.md#risk--computed-not-judged), with its [fix record](../references/review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against) naming an owner line for each new fact, runs as `confirm`: check the diff against the prescribed fix and that every task-set test that was green is still green ([Test Economy](../references/test-economy.md#task-test-set)) — by its run record after the fix, or the record from before it when its [Reuse](../references/run-economy.md#reuse) verdict is `reuse` — then skip to step 5. Everything else, and round 1 always, runs `full` — continue to step 1. A `confirm` round that does not confirm replays as `full` from step 1.
 
-1. **Choose the round's level and launch a reviewer subagent** (role: [reviewer.ai.md](../roles/reviewer.ai.md)). Choose the level by [Review level → Choosing](../references/review-convergence.md#review-level--how-deep-a-round-looks), raised by the [Raise](../references/review-convergence.md#raise) rule on a repeat round. A level the developer named for the task is the `Review level` row of the task file; a level the developer names — in the request or at any later moment — is written to the row at once, with the quote; one the row does not hold yet at this step → write it first. The brief opens with `Skill root: <absolute path of the skill>` and `Read first: roles/reviewer.ai.md — blocks: rules, pre_commit_review, convergence`, then the `Role style:` line of the phase and `Review level: <level> — <reason>`; a project overlay listed in `.dev_flow/roles/_index.yaml` is added after the base role ([Delegation for Focus → How](../references/delegation.md#how)). Besides these lines, the `Shell:`, `Cut limit:`, `Alternatives:` and `Tool trust:` lines, the read request and the friction line of [Delegation for Focus → How](../references/delegation.md#how), the clean context contains only:
+1. **Choose the round's level and launch a reviewer subagent** (role: [reviewer.ai.md](../roles/reviewer.ai.md)). Choose the level by [Review level → Choosing](../references/review-convergence.md#review-level--how-deep-a-round-looks), raised by the [Raise](../references/review-convergence.md#raise) rule on a repeat round. A level the developer named for the task is the `Review level` row of the task file; a level the developer names — in the request or at any later moment — is written to the row at once, with the quote; one the row does not hold yet at this step → write it first. The brief opens with `Skill root: <absolute path of the skill>` and `Read first: roles/reviewer.ai.md — blocks: rules, pre_commit_review, convergence; phases/review.md — blocks: The reviewer's report`, then the `Role style:` line of the phase and `Review level: <level> — <reason>`; a project overlay listed in `.dev_flow/roles/_index.yaml` is added after the base role ([Delegation for Focus → How](../references/delegation.md#how)). Besides these lines, the `Shell:`, `Cut limit:`, `Alternatives:` and `Tool trust:` lines, the read request and the friction line of [Delegation for Focus → How](../references/delegation.md#how), the clean context contains only:
    - Round 1 and a full round: `git diff HEAD <snapshot>` of this round in each repository of the task, untracked files included. A delta round: the delta diff of each repository of the task and the carry-over findings, each with its identity, severity and prescribed fix in full — never the whole diff; the brief states that a finding is raised only in the delta or where the delta breaks unchanged code, except a `must` defect or a real-risk security finding seen anywhere ([Incremental round scope](../references/review-convergence.md#incremental-round-scope)). A raised round adds, for the checks the raise opens, the whole diff — `git diff HEAD <snapshot>` of this round in each repository of the task ([Raise](../references/review-convergence.md#raise))
    - A repeat round: the [fix records](../references/review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against) of the fixes of review findings and verification failures made since the previous round, as the task file holds them — the input of the Fix records check; they say where the author looked and are never evidence that the fact holds
    - The task file's `Decision zone` header line, quoted as written with the times of its `extended` entries — the input of the Decision records check; a fact to hold records against, not a zone the reviewer decides in ([Decision Levels → The zone line](../references/decision-levels.md#the-zone-line))
+   - For each Design Decisions record the diff adds or changes: the files its factual statements rest on — a script, a code file, a document the record states something about —, by path, as the main agent reads them from the record's text; `—` for a record that states no fact about a file — the input of the Decision records check; the list says where to look and is never evidence that a statement holds, and the reviewer opens any other file a statement speaks of
    - The effective criticality of the changed area ([Functional criticality](../references/review-convergence.md#functional-criticality--declared-upstream-read-downstream)) — read by the main agent from the owning concept and spec; `unstated` when none declares it
    - The stage written in the task file — the Security check opens by it and a security finding's risk reads it ([Security Scope](../references/security-scope.md#security-work-by-phase-and-stage)); kept at every level
    - While the stage written in the task file is `production`: every open deferred security finding with the trigger "before the first external exposure" — in `.dev_flow/todos/`, the plan backlogs and the backlogs of the audit plans (every `*.plan.md` under `.dev_flow/audit/`) — as a carry-over finding (step 3)
@@ -62,9 +63,9 @@ Findings carry a computed **materiality**, a recurring non-`must` finding trips 
    - `Workspace: <absolute path> — write every file you create under it, direct your runs there and remove their by-products (references/run-economy.md § Run directory); remove nothing outside it, leave the directory itself` — the line in the owner's words; the path is the reviewer's directory under the task's directory of the workspace root, holding the round's inputs the initiator prepared; the initiator removes it once the round's report is processed, unless the same reviewer is continued for the next round ([Delegation for Focus → How](../references/delegation.md#how))
    - Read access to the codebase — the reviewer itself greps the callers of every symbol whose signature, return value, or behaviour the diff changes; never pass the author's list ([Symbol reach](../references/impact.md#symbol-reach))
 
-   The level trims the list to what its checks need: a `formal` brief leaves out the fix records, the task's `Decision zone` line, the specification, the plan, the skills, the SOLID reference, `docs/_framework.md`, `docs/_index.md`, `docs/_glossary.md` and the codebase read access — except the reads the Security check's risk argument needs; a `quick` brief leaves out the task's `Decision zone` line, the SOLID reference, `docs/_framework.md`, `docs/_index.md` and `docs/_glossary.md`; a `deep` brief adds the area's concept and the inputs of the [Impact Walk](../references/impact.md#input).
+   The level trims the list to what its checks need: a `formal` brief leaves out the fix records, the task's `Decision zone` line, the files of the decision records, the specification, the plan, the skills, the SOLID reference, `docs/_framework.md`, `docs/_index.md`, `docs/_glossary.md` and the codebase read access — except the reads the Security check's risk argument needs; a `quick` brief leaves out the task's `Decision zone` line, the files of the decision records, the SOLID reference, `docs/_framework.md`, `docs/_index.md` and `docs/_glossary.md`; a `deep` brief adds the area's concept and the inputs of the [Impact Walk](../references/impact.md#input).
 
-   **Pass the artifact + contract only — never the author's conclusion or self-assessment; frame the review adversarially** ("find what violates the spec/rules", not "is this good?"). One input comes from the author — a repeat round's fix records: a record says where the author looked; it is never evidence that the fact holds ([Fix record](../references/review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against)). Realizes the `sampled-verifier` contract ([Application Enforcement](../references/application-enforcement.md)).
+   **Pass the artifact + contract only — never the author's conclusion or self-assessment; frame the review adversarially** ("find what violates the spec/rules", not "is this good?"). Two inputs come from the author — a repeat round's fix records and the files of the decision records: each says where the author looked; it is never evidence that the fact holds ([Fix record](../references/review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against)). Realizes the `sampled-verifier` contract ([Application Enforcement](../references/application-enforcement.md)).
 
 2. **The reviewer subagent checks:**
 
@@ -78,7 +79,7 @@ Findings carry a computed **materiality**, a recurring non-`must` finding trips 
    | Code reuse | New code reuses existing functions/classes instead of re-implementing them; a new reuse seam has a real consumer ([reference](../references/code-reuse.md)); look-alikes that change for different reasons are not flagged | `should` | `standard` and up |
    | No regressions | Changes don't break existing functionality — checked against the callers of every changed symbol, read outside the diff | `must` | `quick` and up |
    | Docs in sync | The documents the change reaches describe what the diff now does ([docs sync](propagate.md#docs-sync-at-task-end)) — at `standard`, the spec and plan of the brief, `docs/_index.md`, `docs/_glossary.md` and `docs/_framework.md`; at `deep`, also the area's concept and the dependents of the Impact Walk radius; a needed edit left out of the diff — or, when the project repository ignores `docs/` and no repository of its own holds it, out of the working tree — is a finding | `should` | `standard` and up |
-   | Decision records | Each Design Decisions record the diff adds or changes carries its `Decision owner` and `Level` lines, and its status and owner agree; an executor's `resolved (agent)` at a level the task's `Decision zone` line held when the record was written is a finding (an `extended` entry counts from its time); a changed decision is a revision on one of its two grounds, with its `Replaced` and `Replaces` lines and its old text kept — except a record the initiator's objection or edit rewrote under its own number, the former choice in `Rejected because` ([→ Extending the zone](../references/decision-levels.md#extending-the-zone)); a finding that a recorded decision has a flaw or a contradiction names the record and its owner ([Decision Levels → The record](../references/decision-levels.md#the-record)) | `should` | `standard` and up |
+   | Decision records | Each Design Decisions record the diff adds or changes carries its `Decision owner` and `Level` lines, and its status and owner agree; an executor's `resolved (agent)` at a level the task's `Decision zone` line held when the record was written is a finding (an `extended` entry counts from its time); a changed decision is a revision on one of its two grounds, with its `Replaced` and `Replaces` lines and its old text kept — except a record the initiator's objection or edit rewrote under its own number, the former choice in `Rejected because` ([→ Extending the zone](../references/decision-levels.md#extending-the-zone)); a factual statement of such a record about a file is read against that file — the files the brief names first — and one the file contradicts is a flaw of the record; a finding that a recorded decision has a flaw or a contradiction names the record and its owner ([Decision Levels → The record](../references/decision-levels.md#the-record)) | `should` | `standard` and up |
    | Fix records | A repeat round: each fix of a review finding or a verification failure made since the previous round has its [fix record](../references/review-convergence.md#fix-record--what-a-fix-states-and-what-it-was-checked-against), each new fact the fix states is listed in it, and each listed fact agrees with the owner line named — the reviewer opens those lines first; a new fact the record lacks, or one the owner line contradicts, is a finding | `should` | `quick` and up — a repeat round only |
    | No leftover artifacts | No debug code, TODOs, commented-out blocks | `should` | every level |
    | Test economy | Each new permanent test has a keep reason in the test report; no temporary test in the diff; no test deleted outside `audit tests` while the code it checked stays; no test in the diff that sleeps, waits with a time limit of its own or reads the real clock without a comment at that line whose reason Time in a test accepts, an integration or live test that waits on a real service or device excepted ([Test Economy](../references/test-economy.md#review-check)) | `should` | `quick` and up |
@@ -90,7 +91,7 @@ Findings carry a computed **materiality**, a recurring non-`must` finding trips 
 
    The level column says from which [review level](../references/review-convergence.md#review-level--how-deep-a-round-looks) of the round a check opens; `deep` adds its four reads to the checks of `standard`. A check the level does not open is listed in the report's `Unobserved` section in one line — `not opened at level <level>: <checks>` — never omitted; a round at any level reports a `must` defect or a real-risk security finding it sees, outside its checks or the diff included. At the stage `prototype` the Security check is listed there as `not opened at stage prototype: Security`; a `secret-exposure` of a real secret is reported at every stage.
 
-3. **Classify each finding** ([Review Convergence](../references/review-convergence.md)). The reviewer assigns `severity` (`must` / `should` / `prefer`); **materiality is computed, never assigned** — from `severity`, finding type, and the effective `Criticality` declared by the owning concept/spec. `blocking` spawns the next round; `advisory` is reported only; `deferrable` leaves the loop at once. In round 3 and later, a `blocking` verdict of the table for an identity no earlier round of the review raised becomes `advisory`, except a finding of a check the raise opened in this round ([Round-3 cap](../references/review-convergence.md#finding-materiality--computed-not-judged)); the main agent applies it to the report, reading the earlier identities from the carry-over column of the task file's Review Rounds table. A security finding takes its materiality from its [risk](../references/security-scope.md#risk--computed-not-judged) ([override 1](../references/review-convergence.md#finding-materiality--computed-not-judged)): a `must` finding and a real-risk security finding are always `blocking` and never leave the loop; a security finding of risk `deferred` is filed as a `deferred` todo and appends a `hardening` row; one of risk `hypothetical` is a warning with its recommendation and the field it lacks. While the stage written in the task file is `production`, every open deferred security finding with the trigger "before the first external exposure" — in `.dev_flow/todos/`, the plan backlogs and the backlogs of the audit plans (every `*.plan.md` under `.dev_flow/audit/`) — is `blocking` in this review, inside or outside the diff ([The first external exposure](../references/delivery-focus.md#project-stage)); step 1 passes them to the reviewer as carry-over. When the review closes the finding of such a record — or the developer answers `build` on its `hardening` row — mark the record `promoted` with this task's id (a plan backlog item: append `— promoted: task_<ID>`), in the task's commit.
+3. **Classify each finding** ([Review Convergence](../references/review-convergence.md)). The reviewer assigns `severity` (`must` / `should` / `prefer`); **materiality is computed, never assigned** — by the main agent, from the reviewer's report: from `severity`, finding type, and the effective `Criticality` declared by the owning concept/spec. `blocking` spawns the next round; `advisory` is reported only; `deferrable` leaves the loop at once. In round 3 and later, a `blocking` verdict of the table for an identity no earlier round of the review raised becomes `advisory`, except a finding of a check the raise opened in this round ([Round-3 cap](../references/review-convergence.md#finding-materiality--computed-not-judged)); the main agent applies it as it computes, reading the earlier identities from the carry-over column of the task file's Review Rounds table. A security finding takes its materiality from its [risk](../references/security-scope.md#risk--computed-not-judged) ([override 1](../references/review-convergence.md#finding-materiality--computed-not-judged)): a `must` finding and a real-risk security finding are always `blocking` and never leave the loop; a security finding of risk `deferred` is filed as a `deferred` todo and appends a `hardening` row; one of risk `hypothetical` is a warning with its recommendation and the field it lacks. While the stage written in the task file is `production`, every open deferred security finding with the trigger "before the first external exposure" — in `.dev_flow/todos/`, the plan backlogs and the backlogs of the audit plans (every `*.plan.md` under `.dev_flow/audit/`) — is `blocking` in this review, inside or outside the diff ([The first external exposure](../references/delivery-focus.md#project-stage)); step 1 passes them to the reviewer as carry-over. When the review closes the finding of such a record — or the developer answers `build` on its `hardening` row — mark the record `promoted` with this task's id (a plan backlog item: append `— promoted: task_<ID>`), in the task's commit.
 
 4. **Review result:**
    - **Pass** — proceed to commit approval; on the yes at the task's last commit, [close the task](status.md#on-task-completion) before `git commit`.
@@ -98,42 +99,77 @@ Findings carry a computed **materiality**, a recurring non-`must` finding trips 
    - **A finding against a recorded decision** — a flaw or contradiction of a Design Decisions record: its owner removes it by a revision, or the record goes to re-confirmation by its initiator and the work that rests on it waits ([Decision Levels → Flaws and re-confirmation](../references/decision-levels.md#flaws-and-re-confirmation)); a decision the agent does not own is never changed to close a finding.
    - **Warnings only** — present warnings to the user, proceed if user approves. An advisory applied after the review gets its fix record and is checked as a `confirm` round ([Verification Economy → An applied advisory is confirmed](../references/verification-economy.md#discriminator--re-verifying-a-known-fix)).
 
-5. **Report format:**
-
-   ```
-   ## Pre-Commit Review — round {N}{, level {formal|quick|standard|deep} — {reason}}, scope {full|delta}{, raised checks full}{, baseline {tree-hash | <path>=<hash> …}}, mode {full|confirm}{, reason: {full reason}}
-
-   **Result:** PASS / FAIL / WARNINGS
-
-   ### Blocking Issues
-   - [ ] {issue description} — {file:line} — check {check}, type {type}, severity {must|should}, criticality {value|unstated}, recurrence {n}{, bypassed list {name — file:line}}{, risk real — actor {actor}, entry {file:line}, chain {file:line → …}, precondition {precondition|none}, exposure {external|local}, impact {impact}}{ — fix: {the one concrete fix}}
-
-   ### Warnings
-   - {warning description} — {file:line} — advisory under criticality {value|unstated}
-   - {security finding} — {file:line} — risk hypothetical: {the field it lacks} — recommendation: {what would protect, never a restriction}
-
-   ### Routed to todo
-   - {TD_id} — {issue} — contested: {why it did not converge; both positions recorded} | deferred: risk deferred, exposure external, stage {stage}, trigger "before the first external exposure"
-
-   ### Unobserved
-   - {check the reviewer could not evaluate} — {what was missing: no contract in the brief, no test result, no runtime access}
-   - {check the reviewer did not open} — {the absent entry condition: no signal is true for this file}
-   - not opened at level {level}: {checks}
-   - not opened at stage prototype: Security
-
-   ### Summary
-   {1-2 sentence summary of the review}
-   ```
-
-   A check the reviewer could not evaluate, or did not open for a missing entry condition ([Verification Economy](../references/verification-economy.md)), is listed as `unobserved` with the absent fact — it is neither a pass nor a warning, and never omitted. Every routed record is named; a silently deferred finding is a report-ceiling violation. A finding outside the diff of the task (`git diff HEAD <snapshot>` in each repository of the task) that is neither a `must` defect nor a real-risk security finding is no finding of the round: the reviewer names it in the `Spotted:` line the brief asks for, after the report ([Delegation for Focus → How](../references/delegation.md#how)), and the main agent takes it from there ([todo → Step 0](todo.md#step-0-delegation-check)); a place outside its `Workspace:` directory that one of its commands wrote to goes into the `Outside the workspace:` line the same request asks for, and the main agent writes its place row in the step that processes the report. The summary claims no more than the evidence supports. See [Evidence Discipline](../references/evidence-discipline.md).
+5. **Report.** A `full` round: the reviewer gives its report in the form of [The reviewer's report](#the-reviewers-report) — its findings by severity, with no materiality and no verdict of the round. The main agent then computes each finding's materiality (step 3) and writes [The round's result](#the-rounds-result). A `confirm` round has no reviewer's report: the main agent writes the round's result alone.
 
 6. **Close the round.** Write `baseline` (this round's snapshot tree hash, taken in step 0 — one `<path>=<hash>` per repository of the task when there are two or more, the project repository first — [Incremental round scope](../references/review-convergence.md#incremental-round-scope)), the round mode, the level of a `full` round with its reason, and `carry_over` (open blocking findings: identity + severity + recurrence + prescribed fix in full + bypassed list) into the task file, so the next round scopes, selects its mode and raises its level from them. For each project rule the round's Rules Compliance table marks `fail` (finding type `rule:<Name>`), append a `recurred` observation to the rule's ledger entry — once per rule per task; a later round of the same task extends that observation's note ([Experience Capture](../references/experience-capture.md#applying-experience--auto-apply-through-structural-gates)). A failed append skips the observation, never the round.
+
+### Round Report
+
+Two forms of [step 5](#pre-commit-review-procedure): the reviewer fills the first, the main agent writes the second from it.
+
+#### The reviewer's report
+
+The form the reviewer subagent fills; the brief's `Read first:` line names this section. Findings go by severity alone — materiality and the verdict of the round are the main agent's ([The round's result](#the-rounds-result)). A section with no finding holds `—`.
+
+```
+## Pre-Commit Review — round {N}{, level {formal|quick|standard|deep} — {reason}}, scope {full|delta}{, raised checks full}{, baseline {tree-hash | <path>=<hash> …}}{, reason: {full reason}}
+
+**Findings:** {n} must · {n} should · {n} prefer | none
+
+### Must
+- [ ] {issue description} — {file:line} — check {check}, type {type}, recurrence {n}{, bypassed list {name — file:line}}{, risk real — actor {actor}, entry {file:line}, chain {file:line → …}, precondition {precondition|none}, exposure {external|local}, impact {impact}}{ — fix: {the one concrete fix}}
+
+### Should
+- [ ] {issue description} — {file:line} — check {check}, type {type}, recurrence {n}{, bypassed list {name — file:line}}{, risk deferred — exposure external, stage {stage}}{, risk hypothetical: {the field it lacks} — recommendation: {what would protect, never a restriction}}{ — fix: {the one concrete fix}}
+
+### Prefer
+- [ ] {issue description} — {file:line} — check {check}, type {type}{ — fix: {the one concrete fix}}
+
+### Unobserved
+- {check the reviewer could not evaluate} — {what was missing: no contract in the brief, no test result, no runtime access}
+- {check the reviewer did not open} — {the absent entry condition: no signal is true for this file}
+- not opened at level {level}: {checks}
+- not opened at stage prototype: Security
+
+### Summary
+{1-2 sentence summary of the review}
+```
+
+A check the reviewer could not evaluate, or did not open for a missing entry condition ([Verification Economy](../references/verification-economy.md)), is listed as `unobserved` with the absent fact — it is neither a pass nor a warning, and never omitted. A finding outside the diff of the task (`git diff HEAD <snapshot>` in each repository of the task) that is neither a `must` defect nor a real-risk security finding is no finding of the round: the reviewer names it in the `Spotted:` line the brief asks for, after the report ([Delegation for Focus → How](../references/delegation.md#how)), and the main agent takes it from there ([todo → Step 0](todo.md#step-0-delegation-check)); a place outside its `Workspace:` directory that one of its commands wrote to goes into the `Outside the workspace:` line the same request asks for, and the main agent writes its place row in the step that processes the report. The summary claims no more than the evidence supports. See [Evidence Discipline](../references/evidence-discipline.md).
+
+#### The round's result
+
+Written by the main agent in the phase report, once each finding of the reviewer's report has its materiality (step 3); a `confirm` round has this form alone. Its verdict goes into the round's row of the task file's Review Rounds table (step 6).
+
+```
+## Pre-Commit Review — round {N}{, level {formal|quick|standard|deep} — {reason}}, scope {full|delta}{, raised checks full}{, baseline {tree-hash | <path>=<hash> …}}, mode {full|confirm}{, reason: {full reason}}
+
+**Result:** PASS / FAIL / WARNINGS
+
+### Blocking Issues
+- [ ] {the finding as the reviewer's report gives it}, severity {must|should}, criticality {value|unstated}
+
+### Warnings
+- {the finding as the reviewer's report gives it}, severity {should|prefer} — advisory under criticality {value|unstated}{, by the round-3 cap}
+- {security finding} — {file:line} — risk hypothetical: {the field it lacks} — recommendation: {what would protect, never a restriction}
+
+### Routed to todo
+- {TD_id} — {issue} — deferrable: severity {should|prefer} under criticality peripheral | contested: {why it did not converge; both positions recorded} | deferred: risk deferred, exposure external, stage {stage}, trigger "before the first external exposure"
+
+### Unobserved
+- {the lines of the reviewer's report; a `confirm` round: —}
+
+### Summary
+{1-2 sentence summary of the round}
+```
+
+`**Result:**` is what step 4 reads: `FAIL` — a `blocking` finding; `WARNINGS` — no `blocking` finding and an `advisory` one; `PASS` — neither. Every routed record is named; a silently deferred finding is a report-ceiling violation. The summary claims no more than the evidence supports.
 
 ## End Checklist
 
 Before the phase ends — E1 of the [phase end walk](../references/work-list.md#walk), answered at its step 2:
 
-- [ ] **Report format** — the round's report in the format of step 5 → the report given ([Pre-Commit Review Procedure](#pre-commit-review-procedure) step 5)
+- [ ] **Report format** — the round's result in the form of [The round's result](#the-rounds-result), over the reviewer's report of a `full` round → the result given ([Pre-Commit Review Procedure](#pre-commit-review-procedure) step 5)
 - [ ] **Round closed** — `baseline`, the round mode, the level and `carry_over` written into the task file → the Review Rounds row ([Pre-Commit Review Procedure](#pre-commit-review-procedure) step 6)
 
 ## After Review: Verify Phase

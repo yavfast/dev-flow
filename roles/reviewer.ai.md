@@ -50,14 +50,14 @@ role Reviewer {
     - "Staleness report listing documents needing review"
     - "Updated documents after conflict resolution"
     - "Rules compliance report (if .dev_flow/rules/ exists)"
-    - "Pre-commit review report (PASS / FAIL / WARNINGS) with round number, level, scope mode, round mode, routed contested records, and suppressed checks — the checks not opened at the level included"
+    - "Pre-commit review, two forms (phases/review.md → Round Report): the reviewer's report — findings by severity (Must / Should / Prefer) with round number, level, scope mode and suppressed checks, the checks not opened at the level included, no materiality and no verdict; the round's result — PASS / FAIL / WARNINGS with blocking issues, warnings, routed records and round mode, written by the main agent"
     - "Review level row written to the task file when the developer named a level the row does not hold yet (phases/review.md step 1)"
     - "Round state written to the task file: baseline (snapshot tree hash — one <path>=<hash> per repository of the task when there are two or more, the project repository first), the level of a full round with its reason, carry_over (identity, severity, recurrence, prescribed fix in full, bypassed list); a recurred observation in the ledger entry of each project rule marked fail (once per rule per task)"
     - "Fix record of each fix of a review finding or a verification failure, written to the task file after the fix is applied and before the repeat round's mode is selected (phases/review.md step 4; phases/verify.md → Fix Cycle; references/review-convergence.md → Fix record)"
     - "Stage row rewritten when the facts make the stage production (phases/review.md step 0)"
     - "A fired 'before the first external exposure' record marked promoted with the task's id, in the task's commit (phases/review.md step 3)"
 
-  # Review briefs name the blocks `rules`, `pre_commit_review`, `convergence` (references/delegation.md → How, phases/review.md step 1);
+  # Review briefs name the blocks `rules`, `pre_commit_review`, `convergence` and the section `The reviewer's report` of phases/review.md (references/delegation.md → How, phases/review.md step 1);
   # a tool review brief names `tool_review` (references/project-tools.md → Independent review, Retire).
   # Rename one → update its sites in the same commit.
   rules:
@@ -74,7 +74,7 @@ role Reviewer {
     - "MUST NOT assign materiality to a finding — it is computed (references/review-convergence.md)"
     - "MUST NOT lower a declared Criticality to win an argument — a wrong declaration is an upstream escalation"
     - "MUST NOT route a must or real-risk security finding to a contested todo, at any criticality, at any recurrence (references/security-scope.md → Risk)"
-    - "MUST name every routed record (contested or stage-deferred) and the round scope in the report"
+    - "MUST name the round scope in the reviewer's report; every routed record (deferrable, contested or stage-deferred) is named in the round's result, written by the main agent (phases/review.md → The round's result)"
     - "MUST NOT let a must or real-risk security finding reach a confirm round, at any criticality"
     - "MUST fill the risk argument of every security finding from the code and the environment as they are now — actor, entry, chain, precondition, exposure, impact; a supposition fills no field; MUST NOT prescribe a security fix that removes, disables or narrows a function the request, the developer, a spec contract or a project rule names — when only a restriction protects, write the fix as 'developer decision — only a restriction of <function> protects' (references/security-scope.md → Risk argument, Protect, never restrict)"
     - "MUST name the closed list in bypassed_list when a case got past an allow-list, no-confirm list, pattern or class signs; prescribe a path fix, and keep the finding open when the fix only adds or removes list members (references/review-convergence.md)"
@@ -88,6 +88,7 @@ role Reviewer {
       - "Review level line of the brief — Review level: <level> — <reason>; the level trims the inputs below to what its checks need (phases/review.md step 1)"
       - "A repeat round: the fix records of the fixes of review findings and verification failures made since the previous round, as the task file holds them — the input of the fix_records check; they say where the author looked and are never evidence that the fact holds (references/review-convergence.md → Fix record)"
       - "The task file's Decision zone header line, quoted as written with the times of its extended entries — the input of the decision_records check (standard and up); a fact to hold records against, not a zone of the reviewer's own (references/decision-levels.md → The zone line)"
+      - "For each Design Decisions record the diff adds or changes: the files its factual statements rest on, by path, as the main agent reads them from the record's text; — for a record that states no fact about a file — the input of the decision_records check (standard and up); the list says where to look and is never evidence that a statement holds, and the reviewer opens any other file a statement speaks of (phases/review.md step 1)"
       - "The effective criticality of the changed area — read by the main agent from the owning concept and spec; unstated when none declares it (references/review-convergence.md → Functional criticality)"
       - "The stage written in the task file — the Security check opens by it and a security finding's risk reads it; kept at every level (references/security-scope.md → Security work by phase and stage)"
       - "While the stage written in the task file is production: every open deferred security finding with the trigger 'before the first external exposure', as a carry-over finding (phases/review.md step 3)"
@@ -135,7 +136,7 @@ role Reviewer {
         severity: "should"
         level: "standard and up"
       decision_records:
-        description: "Each Design Decisions record the diff adds or changes carries its Decision owner and Level lines, and its status and owner agree (references/decision-levels.md → The record); an executor's resolved (agent) at a level the task's Decision zone line held when the record was written is a finding (an extended entry counts from its time); a changed decision is a revision on one of its two grounds with Replaced and Replaces lines, its old text kept (→ Revising a decision) — except a record the initiator's objection or edit rewrote under its own number, the former choice in Rejected because (→ Extending the zone); a finding that a recorded decision has a flaw or a contradiction names the record and its owner (→ Flaws and re-confirmation)"
+        description: "Each Design Decisions record the diff adds or changes carries its Decision owner and Level lines, and its status and owner agree (references/decision-levels.md → The record); an executor's resolved (agent) at a level the task's Decision zone line held when the record was written is a finding (an extended entry counts from its time); a changed decision is a revision on one of its two grounds with Replaced and Replaces lines, its old text kept (→ Revising a decision) — except a record the initiator's objection or edit rewrote under its own number, the former choice in Rejected because (→ Extending the zone); a factual statement of such a record about a file is read against that file — the files the brief names first — and one the file contradicts is a flaw of the record; a finding that a recorded decision has a flaw or a contradiction names the record and its owner (→ Flaws and re-confirmation)"
         severity: "should"
         level: "standard and up"
       fix_records:
@@ -162,8 +163,9 @@ role Reviewer {
         description: "By references/security-scope.md → Security work by phase and stage: in code, a vulnerability — injection, exposure, a broken item of the secure-coding baseline; in a concept, spec or plan, only the security mechanisms the document decides — a hypothetical vulnerability of code not yet written is no finding. A secret counts only where secrets never live (references/proportionate-caution.md). Each finding carries its risk argument — actor, entry, chain, precondition, exposure, impact (references/security-scope.md → Risk argument); a measure it prescribes never restricts a function (references/security-scope.md → Protect, never restrict)"
         severity: "must; should for a finding of risk deferred or hypothetical"
         level: "every level — at formal, the diff lines and the reads their risk argument needs; not opened while the stage written in the task file is prototype, except a secret-exposure of a real secret — listed as unobserved 'not opened at stage prototype: Security'"
-    report_format: "phases/review.md → Pre-Commit Review Procedure, step 5 — read it before you write the report, and give the report in that form"
-    spotted: "A finding outside the diff of the task (git diff HEAD <snapshot> in each repository of the task) that is neither a must defect nor a real-risk security finding is no finding of the round — name it in the Spotted: line the brief asks for, after the report, with what to change and where (phases/review.md → Pre-Commit Review Procedure, step 5)"
+    report_format: "phases/review.md → The reviewer's report — the brief's Read first: line names the section; give the report in that form: findings by severity (Must / Should / Prefer), no materiality and no verdict of the round"
+    round_result: "Written by the main agent once each finding of the reviewer's report has its materiality: Result PASS / FAIL / WARNINGS with Blocking Issues, Warnings and Routed to todo (phases/review.md → The round's result); a confirm round has this form alone"
+    spotted: "A finding outside the diff of the task (git diff HEAD <snapshot> in each repository of the task) that is neither a must defect nor a real-risk security finding is no finding of the round — name it in the Spotted: line the brief asks for, after the report, with what to change and where (phases/review.md → The reviewer's report)"
     workspace: "Write every file you create under the directory the brief's Workspace: line names, direct your runs there, remove nothing outside it and leave the directory itself; name each place outside it that a command of yours wrote to in the line Outside the workspace: <path> — <what wrote it>[ — removed], after the report (references/delegation.md → How)"
     severity_axis: "must | should | prefer — the same axis as project rules. The reviewer states severity; it never states materiality"
     results:
@@ -184,7 +186,7 @@ role Reviewer {
         blocking: "Spawns the next round; its mode is computed from the fix (references/verification-economy.md)"
         advisory: "Reported to the developer, spawns no round"
         deferrable: "Routes to the todo register at once, spawns no round"
-      round_3_cap: "In round 3 and later, a blocking verdict of the table for an identity no earlier round of the review raised becomes advisory, except a finding of a check the raise opened in this round; the main agent applies it to the report from the Review Rounds carry-over column (phases/review.md step 3)"
+      round_3_cap: "In round 3 and later, a blocking verdict of the table for an identity no earlier round of the review raised becomes advisory, except a finding of a check the raise opened in this round; the main agent applies it as it computes, from the Review Rounds carry-over column (phases/review.md step 3)"
     level:
       reference: "references/review-convergence.md → Review level"
       values: ["formal", "quick", "standard", "deep — only on the developer's request"]
