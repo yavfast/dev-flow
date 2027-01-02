@@ -8,7 +8,7 @@ Cross-cutting rule for every role that calls tools: the main agent in every phas
 - [Cost unit](#cost-unit) — round-trips per decision and returned volume, next to runs per state and checks with an entry condition
 - [The rule](#the-rule) — name the decision, gather in one round, filter at the source, return only what the decision needs
 - [Boundaries](#boundaries) — what the rule never merges, cancels or decides
-- [Decidable results](#decidable-results) — each part labelled, with its status; "none" only after a clean exit, a pattern search with proof the pattern can find; a cut shown as N of M
+- [Decidable results](#decidable-results) — each part labelled, with its status; "none" only after a clean exit over every file the question covers, a pattern search with proof the pattern can find; a cut shown as N of M
 - [Volume](#volume) — each part under the harness's cut limit; files read whole go as separate reads, never concatenated
 - [Large sources](#large-sources) — standing context whole, above the cut limit in parts of one round; large working material by a strategy named before the read
 - [Standing text](#standing-text) — the skill's entry text keeps routing, the protected set and cross-cutting rules as directives; a unit bound to a moment lives in the file its read step names
@@ -65,7 +65,7 @@ A decision rests only on a part it can rest on.
 |----------|------|
 | Label | A part is named by what it answers: its own call, or a heading line before its section in a combined output |
 | Status | A part carries its exit status; a failed part returns its failure lines; error output is never discarded from a part whose result is used |
-| Empty | An empty part answers "none" only after a clean exit over paths that exist, with each pattern reaching the program unexpanded by the shell; a pattern search also needs the pattern read as plain text — the program's fixed-text mode, or a pattern with no sign the program reads specially — or a control line known to hold the pattern found by the same call; otherwise the fact is `? <reason>` |
+| Empty | An empty part answers "none" only after a clean exit over paths that exist, with each pattern reaching the program unexpanded by the shell and every file the question covers read — a program that skips ignored, hidden or binary files on its own (`rg` does, a harness's own `grep` may) takes its option that reads them, or another program searches; a pattern search also needs the pattern read as plain text — the program's fixed-text mode, or a pattern with no sign the program reads specially — or a control line known to hold the pattern found by the same call; otherwise the fact is `? <reason>` |
 | Cut | A bounded part carries its cut mark — the unit and N of M, M counted by the same command; "no more" and "cut" never look alike |
 
 A label is one line. The status is `ok` or the exit code with its first failure line; `ok` is a clean exit — one the program documents as success, its no-match code included, with no failure line in its output (a progress line or a notice written on success is not one). The cut mark reads `<N> of <M> <unit>`: N and M non-negative integers, N < M, the unit one of lines, matches, files, entries, bytes, characters.
