@@ -1,4 +1,8 @@
 shipped_cards:
+  - name: arch-check
+    version: 1
+    card: cards/arch-check.yaml
+    purpose: Compare a project's dependency graph with the Layers table of its framework map and report dependencies the map does not declare
   - name: gate-facts
     version: 3
     card: cards/gate-facts.yaml
