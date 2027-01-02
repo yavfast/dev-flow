@@ -31,6 +31,7 @@ role OnboardCoordinator {
     - .dev_flow/rules/ (project coding rules extracted from codebase)
     - docs/_glossary.md (canonical domain vocabulary extracted in Step 5b)
     - docs/_framework.md (architectural map generated in Step 7)
+    - Graph sources and .dev_flow/arch_sources.yaml, written by the creating delegates and named in report.md
     - Dispatched subagent tasks for analysis, rules extraction, and doc generation
 
   skills:
@@ -43,7 +44,7 @@ role OnboardCoordinator {
   workflow:
     step_1: "Check for --resume: if state.yaml exists, read and skip to last incomplete step"
     step_2: "Map project structure → project_structure.md"
-    step_3: "Analyze imports/references → dependency_graph.md, layers.md, queue.yaml"
+    step_3: "Need check of dependencies over the whole code (references/architecture-check.md#need-check): a graph source gives its graph, a missing one is created by a background delegate without waiting; analyze imports/references of the rest → dependency_graph.md, layers.md, queue.yaml"
     step_4: "For each layer (0, 1, 2, ...):
                - Dispatch OnboardAnalyzer subagents for all pending modules in the layer (parallel)
                - Wait for all analyzers to complete
@@ -55,7 +56,7 @@ role OnboardCoordinator {
                - Dispatch OnboardDocGen subagents for all analyzed modules in the layer (parallel)
                - Wait for all doc-gen to complete
                - Update state.yaml, proceed to next layer"
-    step_7: "Generate index, docs/_framework.md from templates/framework.md (architectural map: overview + links, no enforceable detail, Coverage: full — with --scope <path>, Coverage: partial and every other top-level area under Not mapped yet), and epics"
+    step_7: "Generate index, docs/_framework.md from templates/framework.md (architectural map: overview + links, no enforceable detail, Coverage: full — with --scope <path>, Coverage: partial and every other top-level area under Not mapped yet; its Layers table in the strict form, grounded on a dependency graph when one is ready; after it is written the comparison runs and its undeclared and cycle lines go to issues.md, never into the permissions — references/architecture-check.md#run-on-the-whole-code), and epics"
     step_8: "Dispatch a validation reviewer — roles/reviewer.ai.md scoped to the generated docs (gate criteria, cross-references, rules compliance)"
     step_9: "Generate report.md, set status: completed"
 

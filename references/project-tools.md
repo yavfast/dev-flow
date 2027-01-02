@@ -384,7 +384,7 @@ The card is complete when a fresh agent, given only the card and the samples, wr
 
 ## Seeding from shipped cards
 
-The skill ships cards for tools every project needs — the gather tools of [Round-Trip Economy](round-trip-economy.md#gather-tools): `gate-facts`, and `journal-scan`, whose first need is the harvest of a Transition Checkpoint ([Experience Capture → Journal scan](experience-capture.md#journal-scan)) — but never their code: each project writes its own realization, in a program its machine has, from the card alone.
+The skill ships cards for tools every project needs — the gather tools of [Round-Trip Economy](round-trip-economy.md#gather-tools): `gate-facts`, and `journal-scan`, whose first need is the harvest of a Transition Checkpoint ([Experience Capture → Journal scan](experience-capture.md#journal-scan)) — and the check `arch-check`, whose first need is the first need check of dependencies that does not answer off ([Architecture Check → Need check](architecture-check.md#need-check)) — but never their code: each project writes its own realization, in a program its machine has, from the card alone.
 
 **Shipped catalogue** — `<skill>/tools/`: an index and the cards, nothing else — no realization, no sample tree, no repository:
 
@@ -394,7 +394,7 @@ The skill ships cards for tools every project needs — the gather tools of [Rou
 └── cards/<name>.yaml           # shipped card: shipped_card 1, name, version, contract, samples, material
 ```
 
-A shipped card's `contract` is the [header contract](#header-contract) with three differences: `invocation` holds only the arguments after the program and the realization path, which Seed prepends; `environment` is absent, Seed fills it for the machine; `applies_to` is `{paths: [], phases: []}`, so no selector lists a gather tool — the procedure that needs it calls it by name. Its `samples` are [manifest](#acceptance-samples) entries, each `source` `constructed — <why>`. The index entry and the card agree on `name` and `version`; any change of the contract, the samples or the material raises `version` in the same change.
+A shipped card's `contract` is the [header contract](#header-contract) with three differences: `invocation` holds only the arguments after the program and the realization path, which Seed prepends; `environment` is absent, Seed fills it for the machine; `applies_to` is `{paths: [], phases: []}`, so no selector lists a shipped tool — the procedure that needs it calls it by name. Its `samples` are [manifest](#acceptance-samples) entries, each `source` `constructed — <why>`. The index entry and the card agree on `name` and `version`; any change of the contract, the samples or the material raises `version` in the same change.
 
 **Sample recipe** — the card's `material`, the small tree its samples run on, as data:
 

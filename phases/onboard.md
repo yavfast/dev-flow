@@ -74,7 +74,7 @@ Before the first action: the [Phase start checklist](../SKILL.md#phase-start-che
 
 ### Step 3: Analyze dependencies and build layers
 
-Run the dependency-layering of the [Shared Bottom-Up Analysis](../references/code-audit.md#shared-bottom-up-analysis) (build the directed import graph; compute Layer 0 = leaf modules, Layer N = depends on 0..N-1; flag circular dependencies — the canonical definitions live there). Onboard's binding then persists the result:
+Run the dependency-layering of the [Shared Bottom-Up Analysis](../references/code-audit.md#shared-bottom-up-analysis) (build the directed import graph; compute Layer 0 = leaf modules, Layer N = depends on 0..N-1; flag circular dependencies — the canonical definitions live there). Before it, the [need check](../references/architecture-check.md#need-check) over the whole code: a language with a graph source gives its graph to the layering, a language without one is read as below while its source is created in the background — the step does not wait ([Run on the whole code](../references/architecture-check.md#run-on-the-whole-code)). Onboard's binding then persists the result:
 
 1. Write `dependency_graph.md` and `layers.md`; record circular dependencies in `issues.md` for manual resolution.
 2. Generate `queue.yaml` — modules ordered Layer 0 first, then Layer 1, etc. Within a layer, modules are independent and **can be analyzed in parallel**.
@@ -193,7 +193,7 @@ For each analyzed module, starting from Layer 0:
 ### Step 7: Generate index, framework map, and epics
 
 1. If the project has more than 5 documented modules, create `docs/_index.md`.
-2. Generate `docs/_framework.md` from [templates/framework.md](../templates/framework.md) — the architectural map (core abstractions · layers · extension points · shared utilities · conventions) distilled from the layer analysis, `Coverage: full` — with `--scope <path>`, `Coverage: partial` and every other top-level area of the source tree under `Not mapped yet`: overview + links down to `.dev_flow/rules/` and `.dev_flow/skills/`, no enforceable detail inlined (see [Conventions → File Organization](../references/conventions.md#file-organization)). Later tasks keep it current through the [docs sync](propagate.md#framework-map).
+2. Generate `docs/_framework.md` from [templates/framework.md](../templates/framework.md) — the architectural map (core abstractions · layers · extension points · shared utilities · conventions) distilled from the layer analysis, `Coverage: full` — with `--scope <path>`, `Coverage: partial` and every other top-level area of the source tree under `Not mapped yet`: overview + links down to `.dev_flow/rules/` and `.dev_flow/skills/`, no enforceable detail inlined (see [Conventions → File Organization](../references/conventions.md#file-organization)). Its Layers table takes the [strict form](../references/architecture-check.md#the-layers-table); a dependency graph ready by now is the ground for the proposed layers. After the map is written, run the comparison ([Run on the whole code](../references/architecture-check.md#run-on-the-whole-code) step 5): its `undeclared` and `cycle` lines go to `issues.md`, never into the permissions. Later tasks keep it current through the [docs sync](propagate.md#framework-map).
 3. If 3+ closely related concepts form a logical feature group, create an epic.
 4. Update all `Used by` reverse references across all generated documents.
 5. Update `state.yaml`: `step: index_generated`.
@@ -214,6 +214,7 @@ For each analyzed module, starting from Layer 0:
    - Documents generated (concepts, specs, plans, epics).
    - Rules extracted (count per category, total).
    - Issues requiring manual attention.
+   - The dependency check: its counts, or why it did not run; each graph source created and the change of `.dev_flow/arch_sources.yaml`.
    - Suggested next steps.
 7. Update `state.yaml`: `status: completed`.
 

@@ -97,6 +97,7 @@ role Reviewer {
       - "Relevant plan (*.plan.md)"
       - "Rules line of the brief — the categories of .dev_flow/rules/_index.yaml the main agent's activation matched for the review phase and the diff's paths, each by the line range of its block, always-on ones marked; Rules: — when .dev_flow/rules/ is absent (phases/review.md step 1)"
       - "Project check tools (.dev_flow/tools/_index.yaml) whose applies_to matches the changed files and the review phase, each with its command, every input filled for this diff (phases/review.md step 1)"
+      - "The dependency check (quick and up): the arch-check command with every input filled, the path of the record of each declared, relayered and cycle line, the languages the model reads instead with the reason, or why the check is off — the paths and reasons are the author's and never evidence that the fact holds; where no run prints the lines of the map's change, the two versions of the map by path (phases/review.md step 1)"
       - "Relevant project skills (.dev_flow/skills/) if exist"
       - "SOLID architecture reference (references/solid-architecture.md)"
       - "docs/_framework.md (the architectural map) if present"
@@ -123,6 +124,10 @@ role Reviewer {
         description: "Code structure follows SOLID and pluggability principles (references/solid-architecture.md) unless overridden by project rules"
         severity: "should"
         level: "standard and up"
+      architecture:
+        description: "Run the arch-check command of the brief and judge each line by references/architecture-check.md → Judging the lines: a finding, a line closed by its record or reason, or a fact with its own question; read a map change no run named from the two tables, or from the description the table was translated from when there was no strict one; read the languages the check does not cover against the map's layers; never edit the map; name in the Summary a cycle line closed as a renamed folder"
+        severity: "that of the rule that names arch-check in its Check: line, else should"
+        level: "quick and up"
       code_reuse:
         description: "New code reuses existing functions/classes instead of re-implementing them; a new reuse seam has a real consumer, not speculative generality (references/code-reuse.md). Resist over-DRY — do not flag look-alikes that change for different reasons"
         severity: "should"

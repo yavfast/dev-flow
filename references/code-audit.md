@@ -25,7 +25,7 @@ A lens is one audit projection: a `key`, a `focus`, a `source_of_truth`, and the
 | key | focus | source of truth |
 |-----|-------|-----------------|
 | `standards` | naming / structure / style / error-handling conformance | `.dev_flow/rules/` + [SOLID reference](solid-architecture.md) |
-| `architecture` | layer boundaries, dependency direction, SOLID at module scale | architecture concepts + `.dev_flow/rules/architecture.md` + `docs/_framework.md` |
+| `architecture` | layer boundaries, dependency direction, SOLID at module scale | architecture concepts + `.dev_flow/rules/architecture.md` + `docs/_framework.md`, with the output of the [dependency check](architecture-check.md#run-on-the-whole-code) as facts |
 | `specifications` | code ↔ spec conformance (contracts / invariants / errors as specified) | `docs/*.sp.md` |
 | `patterns` | recurring patterns to keep + antipatterns to flag | the [antipattern catalogue](#antipattern-catalogue) below |
 | `duplication` | copy-paste and near-duplicate structures (DRY) | cross-module structural similarity |
@@ -81,6 +81,7 @@ Each checklist is the "what to look for" for one lens. Findings carry an `id`, t
 
 ### `architecture`
 
+- **The dependency check first**: its lines are facts already established — `undeclared` → `layer-violation`, `cycle` → one `dependency-cycle` per knot, `unused` → your conclusion whether the link is implicit or the permission is not needed ([Run on the whole code](architecture-check.md#run-on-the-whole-code)). Read by hand what it does not see: languages it names as not covered, implicit links, whether the split itself is right. With no map its lines are facts, not a baseline for a verdict.
 - **Layer boundaries** hold: no Layer-N module reaches into a higher layer; dependency direction matches the documented graph (`docs/_framework.md` / architecture concepts).
 - **Dependency inversion**: modules depend on abstractions, not concrete classes from sibling modules; cross-module talk goes through events/mediators where the project mandates it (see [SOLID → Pluggability](solid-architecture.md)).
 - **Cyclic dependencies** between modules/packages.
@@ -170,7 +171,7 @@ The single, dependency-ordered module walk reused by **both** onboard (its modul
 ### Procedure
 
 1. **Map structure.** Scan the source tree (excluding `.git`, `node_modules`, `__pycache__`, `.dev_flow`, build output). Identify source/test/config/doc directories and the purpose of each key file. *(= onboard Step 2.)*
-2. **Build dependency layers.** For each module, extract imports/references to other project modules; build the directed graph (A imports B → A depends on B). Compute layers:
+2. **Build dependency layers.** For each module, extract imports/references to other project modules; build the directed graph (A imports B → A depends on B) — from the [dependency graph](architecture-check.md#dependency-graph) of a graph source where the caller has one for the language, else by reading the imports. Compute layers (they order the walk; the declared layers of the map are another thing):
    - **Layer 0** — leaf modules with no intra-project dependencies (utilities, constants, types).
    - **Layer 1** — depend only on Layer 0.
    - **Layer N** — depend on layers 0..N-1.

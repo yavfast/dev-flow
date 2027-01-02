@@ -139,6 +139,7 @@ Two header lines of each Design Decisions record, right after `> **Date:**` ([In
 - `<role>` — the name of the role file in which the agent decided, without `.ai.md`: `concept-author`, `spec-author`, `plan-author`, `implementer`, `subtask-executor`, `dev-flow-orchestrator`, and so on. The delegation suffix only with `resolved (delegated)`: the answer "decide it yourself", or the quoted `Autonomy: full` instruction.
 - `Level` — the fork's level by [Levels](#levels).
 - The author of the record writes both lines; they stand only in a decision record.
+- A record that allows a new dependency between layers, moves an area to another layer or accepts a ring of areas adds its `Permission`, `Relayered` or `Cycle` lines after `Level` ([Architecture Check → The record of a permission](architecture-check.md#the-record-of-a-permission)).
 
 | Status | Decision owner |
 |--------|----------------|

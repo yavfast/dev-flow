@@ -8,7 +8,8 @@ role CodeAuditLens {
     "scope (path/glob or `whole`) and depth (quick | standard | deep) from the parsed AuditIntent",
     "the project stage from the parsed AuditIntent — a security finding's risk reads it (references/security-scope.md → Risk)",
     "conformance baseline: docs/_framework.md, architecture concepts, .dev_flow/rules/, docs/*.sp.md, SOLID reference (whichever the lens judges against; REDUCED if absent)",
-    "the Shared Bottom-Up Analysis walk (references/code-audit.md) over the scope"
+    "the Shared Bottom-Up Analysis walk (references/code-audit.md) over the scope",
+    "architecture lens: the output of the dependency check by path, with the languages it does not cover — facts to turn into findings by references/architecture-check.md → Run on the whole code; with no map, facts only and no baseline for a verdict"
   ]
 
   outputs: [

@@ -54,6 +54,7 @@ For the periodic whole-directory revision see the [audit phase](audit.md): `stat
 ├── cache/                     # Durable resources (Figma exports, downloads, baselines) + _index.yaml (Resource Cache)
 ├── checklists/                # <phase>.md — the phase checklist files the agent generates from the skill and the indexes, start items walked at each phase start (Phase Start Checklist), end items before the phase ends (Work List); generated, do not edit
 ├── tools/                     # _index.yaml (router) + realizations + samples/ + cards/ + usage/ + prev/ — project tools (Project Tools): header contract, acceptance samples, card, binding written by audit; run-privileged — the privileged runner (Proportionate Caution), written only with the developer's word
+├── arch_sources.yaml          # What is known of each language of the code: its graph source, a failed attempt, or none needed (Architecture Check); absent → no language considered yet
 ├── access/                    # channels.yaml — sanctioned access channels (committed); journal.log — hash-chained call journal (gitignored) (Access Channels)
 ├── proto/                     # <slug>/ — working project prototypes kept for the developer's verdict or promotion (research); git-ignored, never committed
 ├── backups/                   # <task_id>/files/ + manifest.md — recovery-point backups (Recovery Points); git-ignored, removed after the task's last commit

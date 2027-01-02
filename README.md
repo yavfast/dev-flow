@@ -280,7 +280,13 @@ Records, build scope, fast variant, heavy runs, tests with an outside cause, run
 
 Every model round-trip re-reads the conversation, so dev-flow counts cost in round-trips per decision and in the volume they bring back, not in tool calls: the facts of one decision are gathered in one round and filtered at the source — one scan that returns a summary instead of many reads — in the classic tool mode and in a code mode alike: [`references/round-trip-economy.md`](references/round-trip-economy.md). The same reference keeps `SKILL.md` small: it holds routing, the gates and checkpoints, and the rules that apply at any moment; what applies at one moment — a phase start, a sign-off, a commit — lives in a reference that `SKILL.md` tells the agent to read at that moment.
 
-The skill ships `tools/` — an index and the cards of two gather tools, `gate-facts` and `journal-scan` (the friction candidates of the project's session journals, read at the harvest of a Transition Checkpoint, and the reads of a skill's files), each card carrying its acceptance samples and the recipe of the small tree they run on; no code, no sample files. A project writes its own realization from a card, in a program its machine has, the first time a gate check or a harvest needs one; until then and whenever the tool is missing, untrusted or failing, the items are gathered by hand and the harvest goes without the scan: [`references/project-tools.md`](references/project-tools.md#seeding-from-shipped-cards).
+The skill ships `tools/` — an index and the cards of two gather tools, `gate-facts` and `journal-scan` (the friction candidates of the project's session journals, read at the harvest of a Transition Checkpoint, and the reads of a skill's files), and of one check, `arch-check` ([Architecture Check](#architecture-check)), each card carrying its acceptance samples and the recipe of the small tree they run on; no code, no sample files. A project writes its own realization from a card, in a program its machine has, the first time a gate check, a harvest or a dependency check needs one; until then and whenever the tool is missing, untrusted or failing, the items are gathered by hand, the harvest goes without the scan and the reviewer reads the dependencies: [`references/project-tools.md`](references/project-tools.md#seeding-from-shipped-cards).
+
+### Architecture Check
+
+The layers of your project and what each may depend on stand in one table of `docs/_framework.md`. A new dependency the table does not permit, or a new cycle, shows up as soon as the code is written and again at the review — found by a script that compares a list of file dependencies with the table, not by a model that happens to notice it. A change answers only for what it adds; the debt that was there before goes to the refactoring plan of `audit code`.
+
+The agent may permit a new dependency when the design needs it, but never in silence: it writes a decision record with the reason, the reviewer judges that reason, and the commit sign-off shows you one line for each permission. The script that lists the dependencies is written for the languages of your project in the background, the first time it is needed; until it exists the reviewer reads the imports, and the report says so. Links the code does not name — events, network calls, dependency injection — stay with the reviewer: [`references/architecture-check.md`](references/architecture-check.md).
 
 ### Proportionate Caution
 
@@ -433,12 +439,13 @@ your-project/
     │   └── {domain}/
     │       └── {skill}.md
     ├── checklists/                 # Phase checklists the agent generates, one per phase: start items walked at each start, end items before the phase ends
-    ├── tools/                      # Project tools: header contract, samples, card, binding written by audit (+ usage/) + run-privileged; gate-facts, journal-scan seeded from the skill's shipped cards
+    ├── tools/                      # Project tools: header contract, samples, card, binding written by audit (+ usage/) + run-privileged; gate-facts, journal-scan, arch-check seeded from the skill's shipped cards
     │   ├── _index.yaml             # Tool router — derived from the cards
     │   ├── samples/{tool}/         # Acceptance samples (samples.yaml + material)
     │   ├── cards/                  # Tool cards — contract copy, state, binding
     │   ├── usage/                  # Evidence state, run statistics, recent failures per tool
     │   └── prev/                   # Realization an Adapt fix/extend or a Seed reseed/retry/amend replaced, kept until audit binds the tool
+    ├── arch_sources.yaml           # Which graph source lists the dependencies of each language, or why none
     ├── roles/                      # Project role overlays & specialists (optional)
     │   └── _index.yaml
     ├── evidence/                   # Intervention ledger (absent → reconcile no-op)
@@ -463,7 +470,7 @@ dev-flow/
 ├── roles/          # AI-DSL subagent role definitions
 ├── templates/      # Document templates — concept, spec, plan, epic, spike, framework map, context files, project primer
 ├── references/     # Cross-cutting procedures and conventions
-├── tools/          # Shipped index and cards of the gather tools, samples inline — no code
+├── tools/          # Shipped index and cards of the gather tools and of the dependency check, samples inline — no code
 └── examples/       # End-to-end walkthrough
 ```
 
